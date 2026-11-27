@@ -139,10 +139,18 @@ class HomePage extends StatelessWidget {
               PopupMenuButton<String>(
                 onSelected: (value) {
                   if (value == 'info') showStatsInfoDialog(context);
+                  if (value == 'unit') {
+                    showUnitBaseDialog(
+                      context,
+                      controller.unitBase,
+                      controller.setUnitBase,
+                    );
+                  }
                   if (value == 'permissions') _openPermissions(context);
                 },
                 itemBuilder: (context) => const [
                   PopupMenuItem(value: 'info', child: Text('關於這些數字')),
+                  PopupMenuItem(value: 'unit', child: Text('流量單位')),
                   PopupMenuItem(
                     value: 'permissions',
                     child: Text('權限與 Shizuku'),
@@ -173,6 +181,7 @@ class HomePage extends StatelessWidget {
                         state: controller.cardFor(config),
                         now: now,
                         simLabel: controller.simLabel(config.sim),
+                        unitBase: controller.unitBase,
                         onTap: () => _openEditor(context, config),
                         onLongPress: () => _showActions(context, config),
                         onFixPermissions: () => _openPermissions(context),

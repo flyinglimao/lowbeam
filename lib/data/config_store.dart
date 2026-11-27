@@ -10,6 +10,8 @@ abstract class ConfigStore {
   Future<void> saveConfigs(List<WatchConfig> configs);
   Future<List<SavedSim>> loadSavedSims();
   Future<void> saveSavedSims(List<SavedSim> sims);
+  Future<int> loadUnitBase();
+  Future<void> saveUnitBase(int base);
   Future<bool> loadOnboarded();
   Future<void> saveOnboarded(bool value);
 }
@@ -22,6 +24,7 @@ abstract class ConfigStore {
 class SharedPrefsConfigStore implements ConfigStore {
   static const _configsKey = 'watch_configs';
   static const _simsKey = 'saved_sims';
+  static const _unitBaseKey = 'unit_base';
   static const _onboardedKey = 'onboarded';
   static const schemaVersion = 1;
 
@@ -45,6 +48,17 @@ class SharedPrefsConfigStore implements ConfigStore {
   @override
   Future<void> saveSavedSims(List<SavedSim> sims) async {
     await (await _prefs).setString(_simsKey, encodeSavedSims(sims));
+  }
+
+  @override
+  Future<int> loadUnitBase() async {
+    final v = (await _prefs).getInt(_unitBaseKey);
+    return v == 1000 ? 1000 : 1024;
+  }
+
+  @override
+  Future<void> saveUnitBase(int base) async {
+    await (await _prefs).setInt(_unitBaseKey, base == 1000 ? 1000 : 1024);
   }
 
   @override

@@ -14,6 +14,7 @@ class MemoryConfigStore implements ConfigStore {
 
   List<WatchConfig> configs;
   List<SavedSim> sims;
+  int unitBase = 1024;
   bool onboarded;
 
   @override
@@ -29,6 +30,12 @@ class MemoryConfigStore implements ConfigStore {
   @override
   Future<void> saveSavedSims(List<SavedSim> value) async =>
       sims = List.of(value);
+
+  @override
+  Future<int> loadUnitBase() async => unitBase;
+
+  @override
+  Future<void> saveUnitBase(int base) async => unitBase = base;
 
   @override
   Future<bool> loadOnboarded() async => onboarded;

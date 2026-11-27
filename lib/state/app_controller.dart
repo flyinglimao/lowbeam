@@ -60,6 +60,17 @@ class AppController extends ChangeNotifier {
   bool _initialized = false;
   bool get initialized => _initialized;
 
+  int _unitBase = 1024;
+
+  /// 流量顯示的進位方式（1024 或 1000），預設 1024。
+  int get unitBase => _unitBase;
+
+  Future<void> setUnitBase(int base) async {
+    _unitBase = base == 1000 ? 1000 : 1024;
+    await store.saveUnitBase(_unitBase);
+    notifyListeners();
+  }
+
   bool _onboarded = false;
   bool get onboarded => _onboarded;
 
@@ -96,6 +107,7 @@ class AppController extends ChangeNotifier {
     _configs = await store.loadConfigs();
     _savedSims = await store.loadSavedSims();
     await _migrateInlineImsi();
+    _unitBase = await store.loadUnitBase();
     _onboarded = await store.loadOnboarded();
     try {
       _permissions = await api.getPermissionStatus();

@@ -259,4 +259,16 @@ void main() {
     expect(q.start.toUtc(), DateTime.utc(2026, 10, 31, 15)); // 日本時間 11/01 00:00
     expect(q.end.toUtc(), DateTime.utc(2026, 11, 26, 15, 30));
   });
+
+  test('流量單位預設 1024，切換後會存起來', () async {
+    final store = MemoryConfigStore(onboarded: true);
+    final c = make(FakeNativeApi(), store);
+    await c.init();
+    expect(c.unitBase, 1024);
+    await c.setUnitBase(1000);
+    expect(store.unitBase, 1000);
+    final again = make(FakeNativeApi(), store);
+    await again.init();
+    expect(again.unitBase, 1000);
+  });
 }

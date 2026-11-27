@@ -15,6 +15,7 @@ class UsageCard extends StatelessWidget {
     required this.state,
     required this.now,
     required this.simLabel,
+    required this.unitBase,
     required this.onTap,
     required this.onLongPress,
     required this.onFixPermissions,
@@ -25,6 +26,9 @@ class UsageCard extends StatelessWidget {
 
   /// 已經套用「已儲存 SIM」名稱的 SIM 標籤文字。
   final String simLabel;
+
+  /// 流量進位（1024 或 1000）。
+  final int unitBase;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
   final VoidCallback onFixPermissions;
@@ -78,7 +82,7 @@ class UsageCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               if (result is UsageOk)
-                _Total(bytes: result.total)
+                _Total(bytes: result.total, base: unitBase)
               else if (state.loading || result == null)
                 SizedBox(
                   width: 20,
@@ -106,8 +110,8 @@ class UsageCard extends StatelessWidget {
               child: Wrap(
                 spacing: 16,
                 children: [
-                  Text('下載 ${formatBytes(result.rx)}'),
-                  Text('上傳 ${formatBytes(result.tx)}'),
+                  Text('下載 ${formatBytes(result.rx, base: unitBase)}'),
+                  Text('上傳 ${formatBytes(result.tx, base: unitBase)}'),
                 ],
               ),
             ),
@@ -129,14 +133,15 @@ class UsageCard extends StatelessWidget {
 }
 
 class _Total extends StatelessWidget {
-  const _Total({required this.bytes});
+  const _Total({required this.bytes, required this.base});
 
   final int bytes;
+  final int base;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final parts = formatBytes(bytes).split(' ');
+    final parts = formatBytes(bytes, base: base).split(' ');
     return Text.rich(
       TextSpan(
         text: parts.first,

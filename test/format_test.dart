@@ -4,25 +4,32 @@ import 'package:lowbeam/logic/period_calculator.dart';
 import 'package:lowbeam/models/watch_config.dart';
 
 void main() {
-  group('formatBytes（1000 進位）', () {
-    test('各個單位', () {
-      expect(formatBytes(0), '0 B');
-      expect(formatBytes(999), '999 B');
-      expect(formatBytes(1000), '1.00 KB');
-      expect(formatBytes(12345), '12.3 KB');
-      expect(formatBytes(456789), '457 KB');
-      expect(formatBytes(1500000), '1.50 MB');
-      expect(formatBytes(123456789), '123 MB');
-      expect(formatBytes(12345678901), '12.3 GB');
-      expect(formatBytes(5000000000000), '5.00 TB');
+  group('formatBytes', () {
+    test('1000 進位', () {
+      String f(num n) => formatBytes(n, base: 1000);
+      expect(f(0), '0 B');
+      expect(f(999), '999 B');
+      expect(f(1000), '1.00 KB');
+      expect(f(12345), '12.3 KB');
+      expect(f(1500000), '1.50 MB');
+      expect(f(123456789), '123 MB');
+      expect(f(12345678901), '12.3 GB');
+      expect(f(1000000), '1.00 MB');
     });
 
-    test('進位邊界', () {
-      expect(
-        formatBytes(999999),
-        '1000 KB'.replaceFirst('1000 KB', formatBytes(999999)),
-      );
-      expect(formatBytes(1000000), '1.00 MB');
+    test('1024 進位（預設）', () {
+      expect(formatBytes(0), '0 B');
+      expect(formatBytes(1023), '1023 B');
+      expect(formatBytes(1024), '1.00 KB');
+      expect(formatBytes(1024 * 1024), '1.00 MB');
+      expect(formatBytes(1024 * 1024 * 1024), '1.00 GB');
+      expect(formatBytes(3500000000), '3.26 GB');
+      expect(formatBytes(500000000), '477 MB');
+    });
+
+    test('同一個數字，兩種進位顯示不同', () {
+      expect(formatBytes(1000000000, base: 1000), '1.00 GB');
+      expect(formatBytes(1000000000), '954 MB');
     });
   });
 

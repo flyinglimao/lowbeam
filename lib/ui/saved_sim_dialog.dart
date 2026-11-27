@@ -84,7 +84,7 @@ class _SavedSimDialogState extends State<_SavedSimDialog> {
         case UsageOk(:final total, :final carrierMismatch):
           if (total > 0) {
             ok = true;
-            text = '查到近 90 天共 ${formatBytes(total)}，看起來正確。';
+            text = '查到近 90 天共 ${formatBytes(total, base: c.unitBase)}，看起來正確。';
           } else {
             text = '查到 0 B。可能是 IMSI 輸入錯誤，也可能這張卡近 90 天沒有用過行動數據。';
           }

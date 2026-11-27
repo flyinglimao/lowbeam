@@ -75,9 +75,9 @@ void main() {
     );
     expect(find.text('本月帳單'), findsOneWidget);
     expect(find.text('每月 1 日 00:00 重置 · 11/01 – 11/26'), findsOneWidget);
-    expect(find.text('3.50 GB'), findsOneWidget);
-    expect(find.text('下載 3.00 GB'), findsOneWidget);
-    expect(find.text('上傳 500 MB'), findsOneWidget);
+    expect(find.text('3.26 GB'), findsOneWidget);
+    expect(find.text('下載 2.79 GB'), findsOneWidget);
+    expect(find.text('上傳 477 MB'), findsOneWidget);
     expect(find.text('全部 SIM'), findsOneWidget);
     expect(find.text('僅漫遊'), findsOneWidget);
     expect(find.text('3 個應用'), findsOneWidget);
@@ -234,7 +234,7 @@ void main() {
       tester.getTopLeft(find.text('Big')).dy,
       lessThan(tester.getTopLeft(find.text('Small')).dy),
     );
-    expect(find.text('1.00 GB'), findsOneWidget);
+    expect(find.text('954 MB'), findsOneWidget);
 
     await tester.tap(find.text('Big'));
     await tester.tap(find.text('熱點分享'));
@@ -445,5 +445,21 @@ void main() {
     expect(controller.configs.single.utcOffsetMinutes, 540);
     // 卡片上標示時區。
     expect(find.textContaining('（UTC+09:00）'), findsOneWidget);
+  });
+
+  testWidgets('流量單位可以切換 1024 / 1000，並記住', (tester) async {
+    final controller = await pump(tester, configs: [monthly]);
+    expect(find.text('3.26 GB'), findsOneWidget); // 預設 1024
+
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('流量單位'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1 GB = 1000 MB'));
+    await tester.pumpAndSettle();
+
+    expect(controller.unitBase, 1000);
+    expect(find.text('3.50 GB'), findsOneWidget);
+    expect(find.text('下載 3.00 GB'), findsOneWidget);
   });
 }

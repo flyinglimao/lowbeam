@@ -193,7 +193,9 @@ class _AppPickerPageState extends State<AppPickerPage> {
     final showUsage = failure == null;
     final searching = _search.text.trim().isNotEmpty;
 
-    String usage(Traffic t) => showUsage ? formatBytes(t.total) : '—';
+    String usage(Traffic t) => showUsage
+        ? formatBytes(t.total, base: widget.controller.unitBase)
+        : '—';
 
     return ListView(
       children: [

@@ -2,13 +2,18 @@ import '../models/watch_config.dart';
 import 'period_calculator.dart';
 import 'time_zone.dart';
 
-/// 流量數字（10 進位，與電信業者計費一致）：1 GB = 1000 MB。
-String formatBytes(num bytes) {
+/// 流量進位方式：1024（1 GB = 1024 MB，部分業者的算法）或 1000（1 GB = 1000 MB，手機系統設定頁的算法）。
+/// 各家業者的算法不同，所以讓使用者自己選；預設 1024。
+const int kUnitBase1024 = 1024;
+const int kUnitBase1000 = 1000;
+
+/// 流量數字。單位一律寫 KB / MB / GB（業者與手機設定頁也都是這樣寫）。
+String formatBytes(num bytes, {int base = kUnitBase1024}) {
   const units = ['B', 'KB', 'MB', 'GB', 'TB'];
   var value = bytes.abs().toDouble();
   var unit = 0;
-  while (value >= 1000 && unit < units.length - 1) {
-    value /= 1000;
+  while (value >= base && unit < units.length - 1) {
+    value /= base;
     unit++;
   }
   final String text;
