@@ -84,6 +84,7 @@ class FakeNativeApi implements NativeApi {
   Future<AppUsageResult> queryUsageByApp({
     required DateTime start,
     required DateTime end,
+    required NetworkKind network,
     required RoamingMode roaming,
     required SimSelection sim,
   }) async => appUsage;

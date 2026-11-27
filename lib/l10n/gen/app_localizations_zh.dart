@@ -100,7 +100,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeEmptyBody => '一組設定就是一個「期間 + 條件」，例如「每月 1 日重置的全部流量」。';
 
   @override
-  String get homeFootnote => '只統計行動網路，不含 Wi-Fi。系統按時段分格記錄，期間邊緣的數字是按比例估算的。';
+  String get homeFootnote =>
+      '每組設定只統計行動網路或 Wi-Fi 其中一種。系統按時段分格記錄，期間邊緣的數字是按比例估算的。';
 
   @override
   String get permTitleGate => '開始之前';
@@ -110,7 +111,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get permIntro =>
-      'Lowbeam 只會讀取手機系統記錄的行動網路用量，不會連上網路，也不會把資料傳到任何地方。下面兩項是必要的。';
+      'Lowbeam 只會讀取手機系統記錄的流量用量，不會連上網路，也不會把資料傳到任何地方。下面兩項是必要的。';
 
   @override
   String get permUsageTitle => '查看使用情況';
@@ -196,7 +197,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get aboutTagline => '個人用的行動網路流量觀察 App。免費、開放原始碼。';
+  String get aboutTagline => '個人用的流量觀察 App。免費、開放原始碼。';
 
   @override
   String get aboutPrivacy => '本 App 不申請網路（INTERNET）權限，只讀取系統記錄的流量統計，不會傳出任何資料。';
@@ -254,6 +255,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get editSectionPeriod => '期間';
+
+  @override
+  String get editSectionNetwork => '網路';
+
+  @override
+  String get networkMobile => '行動網路';
+
+  @override
+  String get networkWifi => 'Wi-Fi（全部）';
+
+  @override
+  String get networkWifiNote => '計算所有 Wi-Fi 的合計。系統沒有開放只看某一個 Wi-Fi。';
 
   @override
   String get editSectionRoaming => '漫遊';

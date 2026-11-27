@@ -237,7 +237,8 @@ class AppController extends ChangeNotifier {
   }
 
   /// 重新讀取權限與每一組設定的用量。重複呼叫時，進行中的這輪結束後會再補跑一次。
-  Future<void> refresh() async {
+  /// [notifyWidgets] 為 false 時不通知桌面 widget（畫面上的定時更新用，免得每次都重算 widget）。
+  Future<void> refresh({bool notifyWidgets = true}) async {
     if (_refreshing) {
       _refreshQueued = true;
       return;
@@ -254,12 +255,12 @@ class AppController extends ChangeNotifier {
       _refreshing = false;
       _lastUpdated = _clock();
       notifyListeners();
-      _updateWidgets();
+      if (notifyWidgets) updateWidgets();
     }
   }
 
   /// 桌面 widget 自己會讀同一份設定；App 這邊有變動就通知它更新。
-  void _updateWidgets() {
+  void updateWidgets() {
     unawaited(api.updateWidgets().catchError((_) {}));
   }
 
@@ -296,6 +297,7 @@ class AppController extends ChangeNotifier {
           UsageQuery(
             start: period.start,
             end: period.effectiveEnd(now),
+            network: config.network,
             roaming: config.roaming,
             source: config.source,
             sim: sim,
@@ -339,7 +341,7 @@ class AppController extends ChangeNotifier {
     _cards.remove(id);
     await store.saveConfigs(_configs);
     notifyListeners();
-    _updateWidgets();
+    updateWidgets();
   }
 
   /// 複製一組設定，插在原本那組的後面。[copyName] 由畫面依語言產生複本的名稱。

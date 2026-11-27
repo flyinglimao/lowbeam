@@ -66,4 +66,19 @@ class ConfigJsonTest {
         assertEquals(listOf(SavedSimConfig("s1", "日本主卡", "440101234567890"), SavedSimConfig("s2", "6789", "466920123456789")), sims)
         assertTrue(ConfigJson.parseSavedSims("{bad").isEmpty())
     }
+
+    @Test
+    fun wifiConfig_dropsRoamingAndSim_andOldDataIsMobile() {
+        val raw = """{"configs":[
+            {"id":"w","network":"wifi","roaming":"only","sim":{"mode":"specific","key":"k","label":"x","savedId":"s"}},
+            {"id":"o","roaming":"only"}
+        ]}"""
+        val (wifi, old) = ConfigJson.parseConfigs(raw)
+        assertEquals("wifi", wifi.network)
+        assertEquals("all", wifi.roaming)
+        assertEquals(SimRequest.All, WidgetModel.simRequest(wifi, emptyList()))
+        assertEquals("Wi-Fi", WidgetModel.chips(wifi, emptyList(), testStrings("values")).single().label)
+        assertEquals("mobile", old.network)
+        assertEquals("only", old.roaming)
+    }
 }

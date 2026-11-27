@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 日本語 -->
 <resources>
-    <string name="widget_description">1つの観察設定のモバイルデータ通信量</string>
+    <string name="widget_description">1つの観察設定の通信量</string>
     <string name="widget_pick_title">どの観察設定を表示しますか？</string>
     <string name="widget_no_config">観察設定がまだありません。Lowbeam を開いて追加してから、もう一度ウィジェットを追加してください。</string>
     <string name="widget_open_app">Lowbeam を開く</string>

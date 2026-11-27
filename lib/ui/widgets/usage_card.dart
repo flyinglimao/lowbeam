@@ -279,7 +279,10 @@ class _Chips extends StatelessWidget {
       spacing: 6,
       runSpacing: 6,
       children: [
-        TagChip(label: simLabel, kind: ChipKind.sim),
+        TagChip(
+          label: config.network == NetworkKind.wifi ? 'Wi-Fi' : simLabel,
+          kind: ChipKind.sim,
+        ),
         if (roaming != null) TagChip(label: roaming, kind: ChipKind.roaming),
         for (final chip in sourceChips(config.source, l10n))
           TagChip(

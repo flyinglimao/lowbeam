@@ -5,10 +5,10 @@
 [![License: GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/flyinglimao)
 
-個人用的 Android 行動網路流量觀察 App（Flutter + Kotlin）。
+個人用的 Android 流量觀察 App（Flutter + Kotlin），主要用來看行動網路。
 
-新增多組「觀察設定」（期間 + 條件），主畫面用卡片顯示每一組在目前條件下的**行動網路**用量。
-不顯示即時網速、不發通知，也不統計 Wi-Fi；另外提供精簡版的桌面 widget。
+新增多組「觀察設定」（期間 + 條件），主畫面用卡片顯示每一組在目前條件下的**行動網路**或 **Wi-Fi** 用量。
+不顯示即時網速、不發通知；另外提供精簡版的桌面 widget。
 
 > ⚠️ **applicationId 固定為 `com.flyinglimao.lowbeam`，之後不能再改。**
 > Android 用 applicationId 認定「同一個 App」。改了它，已安裝的版本無法被更新，
@@ -35,7 +35,8 @@
     - 另有兩個特殊項目可以勾選：熱點分享（`tethering`）、已移除的應用（`removed`）
   - SIM：全部 SIM / 指定一張 SIM（用 Shizuku 讀取，或手動輸入一次 IMSI）
 - **主畫面**：每組設定一張卡片（名稱、期間說明、合計、下載、上傳、條件標籤）。
-  打開 App、回到前景、下拉、按重新整理都會重新讀取。查不到時（SIM 不在、Shizuku 未啟動、沒有權限）卡片會直接顯示原因。
+  打開 App、回到前景、下拉、按重新整理都會重新讀取；App 停在畫面上時另外每 30 秒自動讀一次，離開就停止。
+  查詢只讀手機裡的統計，不會用到網路流量。間隔不能短於 15 秒：系統在查詢時才更新統計，15 秒內只做一次，被擋下的查詢也會重新計時。查不到時（SIM 不在、Shizuku 未啟動、沒有權限）卡片會直接顯示原因。
 - **選擇應用**：搜尋、置頂的兩個特殊項目、所有已安裝應用（含圖示），並顯示這組設定期間各應用的用量（不套用來源篩選），依用量排序。
 - **權限引導**：第一次打開或缺少必要權限時出現，用一般人看得懂的說法說明每一項。
 
@@ -78,7 +79,9 @@ Android 10 以後，一般 App 讀不到 SIM 的訂閱者識別碼（`subscriber
 
 ### 流量查詢邏輯
 
-- 用 `NetworkStatsManager.querySummary(TYPE_MOBILE, subscriberId, start, end)`，逐一讀取每個 bucket，
+- 每組設定可選「行動網路」或「Wi-Fi（全部）」。Wi-Fi 沒有漫遊與 SIM 條件，而且只能看所有 Wi-Fi 合計：
+  依個別 Wi-Fi 篩選的 `NetworkTemplate` 是系統元件專用的 API。
+- 用 `NetworkStatsManager.querySummary(TYPE_MOBILE 或 TYPE_WIFI, subscriberId, start, end)`，逐一讀取每個 bucket，
   依 `uid` 與 `roaming` 在本地篩選後加總，分別得到下載（rx）、上傳（tx）與合計。
 - 刻意**不使用** `queryDetails*` 與 `querySummaryForDevice`：它們回傳的漫遊欄位一律是 `ROAMING_ALL`，無法篩選漫遊。
 - 熱點分享 = `UID_TETHERING`、已移除的應用 = `UID_REMOVED`；其他 UID 都當成一般應用，系統 UID（小於 10000）底下的 package 也一樣，在選擇應用畫面裡照一般方式列出、勾選。
@@ -117,6 +120,7 @@ Dart 端的期間計算（帳單週期、最近 N 天）在 `lib/logic/period_ca
 - **2 小時粒度**：系統按時段分格記錄流量（一格大約 2 小時）。`querySummary` 對只重疊一部分的格子**按時間比例分攤**
   （整格計入的是 `queryDetails*`，本 App 沒有用），所以區間開頭與結尾的數字是估算值，可能偏多也可能偏少（App 內有說明）。
   依據是 AOSP 的 [`NetworkStatsHistory.getValues`](https://android.googlesource.com/platform/packages/modules/Connectivity/+/refs/heads/main/framework-t/src/android/net/NetworkStatsHistory.java)；舊版系統與廠商版本沒有另外確認。
+  在 Android 17 模擬器上，分 App（UID）統計的 `bucketDuration` 是 7200 秒；新流量不用等滿一格，下一次查詢就看得到。
 - **資料保留期間**：系統只保留約 90 天。開始時間早於 90 天前的設定會標示「資料可能不完整」。
 - **漫遊依系統判定**：App 只是照系統當時記錄的標記來篩選，不做任何推測。標記不明（`ROAMING_ALL`）的區塊在篩選漫遊時不計入。
 - **指定 SIM 需要 Shizuku**，而且（非 root 的情況下）Shizuku 在手機重新開機後需要重新啟動。

@@ -609,4 +609,55 @@ void main() {
       expect(find.textContaining('開不起來'), findsOneWidget);
     });
   });
+
+  testWidgets('新增 Wi-Fi 設定：隱藏漫遊與 SIM，卡片標示 Wi-Fi', (tester) async {
+    final api = FakeNativeApi();
+    final controller = await pump(tester, api: api);
+    await tester.tap(find.text('新增設定').last);
+    await tester.pumpAndSettle();
+    expect(find.text('僅漫遊'), findsOneWidget);
+    expect(find.text('全部 SIM'), findsOneWidget);
+
+    await tester.tap(find.text('Wi-Fi（全部）'));
+    await tester.pumpAndSettle();
+    expect(find.text('僅漫遊'), findsNothing);
+    expect(find.text('全部 SIM'), findsNothing);
+
+    await tester.enterText(find.byType(TextFormField).first, '家裡');
+    await tester.tap(find.widgetWithText(FilledButton, '儲存'));
+    await tester.pumpAndSettle();
+    expect(controller.configs.single.network, NetworkKind.wifi);
+    expect(api.queries.last.network, NetworkKind.wifi);
+    expect(find.text('Wi-Fi'), findsOneWidget);
+    expect(find.text('全部 SIM'), findsNothing);
+  });
+
+  testWidgets('在前景每 30 秒自動重新整理，離開前景就停止', (tester) async {
+    final api = FakeNativeApi();
+    await pump(tester, api: api, configs: [monthly]);
+    final queries = api.queries.length;
+    final widgetUpdates = api.widgetUpdates;
+
+    await tester.pump(const Duration(seconds: 29));
+    expect(api.queries.length, queries);
+    await tester.pump(const Duration(seconds: 2));
+    expect(api.queries.length, queries + 1);
+    // 定時更新不通知 widget。
+    expect(api.widgetUpdates, widgetUpdates);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    expect(api.widgetUpdates, widgetUpdates + 1);
+    await tester.pump(const Duration(minutes: 5));
+    expect(api.queries.length, queries + 1);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(api.queries.length, queries + 2);
+    await tester.pump(const Duration(seconds: 31));
+    expect(api.queries.length, queries + 3);
+  });
 }

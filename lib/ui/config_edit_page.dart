@@ -44,6 +44,7 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
   late DateTime _fixedEnd;
   late TimeOfDay _billingTime;
 
+  late NetworkKind _network = _base.network;
   late RoamingMode _roaming = _base.roaming;
 
   late SourceMode _sourceMode = _base.source.mode;
@@ -198,6 +199,7 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
     return _base.copyWith(
       name: _name.text.trim(),
       period: period,
+      network: _network,
       roaming: _roaming,
       source: _source(),
       sim: _sim(),
@@ -272,8 +274,10 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
           controller: c,
           period: period,
           zoneOffset: _offset,
-          roaming: _roaming,
-          sim: _sim(),
+          network: _network,
+          // Wi-Fi 沒有漫遊與 SIM 條件。
+          roaming: _network == NetworkKind.wifi ? RoamingMode.all : _roaming,
+          sim: _network == NetworkKind.wifi ? const SimSelection.all() : _sim(),
           config: draft,
           initial: SourceSpec(
             mode: SourceMode.apps,
@@ -344,27 +348,59 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
                     ),
                     _SectionTitle(l10n.editSectionPeriod),
                     _periodSection(context),
-                    _SectionTitle(l10n.editSectionRoaming),
+                    _SectionTitle(l10n.editSectionNetwork),
                     SizedBox(
                       width: double.infinity,
-                      child: SegmentedButton<RoamingMode>(
+                      child: SegmentedButton<NetworkKind>(
                         showSelectedIcon: false,
                         segments: [
-                          for (final m in RoamingMode.values)
-                            ButtonSegment(
-                              value: m,
-                              label: Text(roamingLabel(m, l10n)),
-                            ),
+                          ButtonSegment(
+                            value: NetworkKind.mobile,
+                            label: Text(l10n.networkMobile),
+                          ),
+                          ButtonSegment(
+                            value: NetworkKind.wifi,
+                            label: Text(l10n.networkWifi),
+                          ),
                         ],
-                        selected: {_roaming},
+                        selected: {_network},
                         onSelectionChanged: (s) =>
-                            setState(() => _roaming = s.first),
+                            setState(() => _network = s.first),
                       ),
                     ),
+                    if (_network == NetworkKind.wifi)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          l10n.networkWifiNote,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      )
+                    else ...[
+                      _SectionTitle(l10n.editSectionRoaming),
+                      SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<RoamingMode>(
+                          showSelectedIcon: false,
+                          segments: [
+                            for (final m in RoamingMode.values)
+                              ButtonSegment(
+                                value: m,
+                                label: Text(roamingLabel(m, l10n)),
+                              ),
+                          ],
+                          selected: {_roaming},
+                          onSelectionChanged: (s) =>
+                              setState(() => _roaming = s.first),
+                        ),
+                      ),
+                    ],
                     _SectionTitle(l10n.editSectionSource),
                     _sourceSection(context),
-                    _SectionTitle(l10n.editSectionSim),
-                    _simSection(context),
+                    if (_network == NetworkKind.mobile) ...[
+                      _SectionTitle(l10n.editSectionSim),
+                      _simSection(context),
+                    ],
                   ],
                 ),
               ),

@@ -102,7 +102,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get homeFootnote =>
-      'モバイルデータ通信のみ集計します（Wi-Fi は含みません）。システムは時間ブロックごとに記録するため、期間の端の数値は時間の割合による推定値です。';
+      '各観察設定はモバイルデータか Wi-Fi のどちらかを集計します。システムは時間ブロックごとに記録するため、期間の端の数値は時間の割合による推定値です。';
 
   @override
   String get permTitleGate => 'はじめに';
@@ -112,7 +112,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get permIntro =>
-      'Lowbeam は、端末のシステムが記録しているモバイルデータ通信量を読み取るだけです。インターネットには接続せず、データをどこにも送信しません。下の2項目は必須です。';
+      'Lowbeam は、端末のシステムが記録している通信量を読み取るだけです。インターネットには接続せず、データをどこにも送信しません。下の2項目は必須です。';
 
   @override
   String get permUsageTitle => '使用状況へのアクセス';
@@ -201,7 +201,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get aboutTagline => '個人向けのモバイルデータ通信量ウォッチャー。無料・オープンソース。';
+  String get aboutTagline => '個人向けの通信量ウォッチャー。無料・オープンソース。';
 
   @override
   String get aboutPrivacy =>
@@ -260,6 +260,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get editSectionPeriod => '期間';
+
+  @override
+  String get editSectionNetwork => 'ネットワーク';
+
+  @override
+  String get networkMobile => 'モバイルデータ';
+
+  @override
+  String get networkWifi => 'Wi-Fi（すべて）';
+
+  @override
+  String get networkWifiNote =>
+      'すべての Wi-Fi の合計を集計します。特定の Wi-Fi だけを集計する機能は、システムがアプリに公開していません。';
 
   @override
   String get editSectionRoaming => 'ローミング';

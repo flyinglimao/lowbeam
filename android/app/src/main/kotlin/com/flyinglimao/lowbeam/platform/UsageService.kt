@@ -30,6 +30,7 @@ data class UsageRequest(
     val roaming: RoamingFilter,
     val source: SourceSpec,
     val sim: SimRequest,
+    val wifi: Boolean = false,
 )
 
 data class AppUsageRequest(
@@ -37,6 +38,7 @@ data class AppUsageRequest(
     val endMillis: Long,
     val roaming: RoamingFilter,
     val sim: SimRequest,
+    val wifi: Boolean = false,
 )
 
 private sealed interface Prepared {
@@ -60,7 +62,7 @@ class UsageService(
         val warning = prepared.warning
 
         val buckets = try {
-            readBuckets(subscriberId, request.startMillis, request.endMillis)
+            readBuckets(request.wifi, subscriberId, request.startMillis, request.endMillis)
         } catch (e: SecurityException) {
             return errorMap(Prepared.Failed(UsageError.USAGE_ACCESS))
         } catch (e: Throwable) {
@@ -83,6 +85,7 @@ class UsageService(
         } else {
             try {
                 val buckets = readBuckets(
+                    request.wifi,
                     (prepared as Prepared.Ready).subscriberId,
                     request.startMillis,
                     request.endMillis,
@@ -167,11 +170,13 @@ class UsageService(
      * 刻意只用 querySummary：queryDetails* 與 querySummaryForDevice 回傳的
      * roaming 欄位一律是 ROAMING_ALL，無法篩選漫遊。
      */
-    private fun readBuckets(subscriberId: String?, start: Long, end: Long): List<TrafficBucket> {
+    private fun readBuckets(wifi: Boolean, subscriberId: String?, start: Long, end: Long): List<TrafficBucket> {
         val manager = context.getSystemService(NetworkStatsManager::class.java)
             ?: throw IllegalStateException("NetworkStatsManager is unavailable")
         if (end <= start) return emptyList()
-        val stats = manager.querySummary(ConnectivityManager.TYPE_MOBILE, subscriberId, start, end)
+        // Wi-Fi 的 subscriberId 為 null = 所有 Wi-Fi 合計。
+        val type = if (wifi) ConnectivityManager.TYPE_WIFI else ConnectivityManager.TYPE_MOBILE
+        val stats = manager.querySummary(type, subscriberId, start, end)
         val out = ArrayList<TrafficBucket>()
         val bucket = NetworkStats.Bucket()
         try {

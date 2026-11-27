@@ -145,7 +145,7 @@ class HomePage extends StatelessWidget {
                 IconButton(
                   tooltip: l10n.homeRefresh,
                   icon: const Icon(Icons.refresh_rounded),
-                  onPressed: controller.refresh,
+                  onPressed: () => controller.refresh(),
                 ),
               PopupMenuButton<String>(
                 onSelected: (value) {
@@ -179,7 +179,7 @@ class HomePage extends StatelessWidget {
             ],
           ),
           body: RefreshIndicator(
-            onRefresh: controller.refresh,
+            onRefresh: () => controller.refresh(),
             child: configs.isEmpty
                 ? _EmptyState(onAdd: () => _openEditor(context, null))
                 : ListView.separated(

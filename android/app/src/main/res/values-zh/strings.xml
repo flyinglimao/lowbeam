@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 中文。要和 values-zh-rTW 完全相同 -->
 <resources>
-    <string name="widget_description">單一觀察設定的行動網路用量</string>
+    <string name="widget_description">單一觀察設定的流量用量</string>
     <string name="widget_pick_title">要顯示哪一組設定？</string>
     <string name="widget_no_config">還沒有觀察設定。請先打開 Lowbeam 新增一組，再回來加入 widget。</string>
     <string name="widget_open_app">開啟 Lowbeam</string>

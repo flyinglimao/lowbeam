@@ -271,7 +271,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeFootnote.
   ///
   /// In zh, this message translates to:
-  /// **'只統計行動網路，不含 Wi-Fi。系統按時段分格記錄，期間邊緣的數字是按比例估算的。'**
+  /// **'每組設定只統計行動網路或 Wi-Fi 其中一種。系統按時段分格記錄，期間邊緣的數字是按比例估算的。'**
   String get homeFootnote;
 
   /// No description provided for @permTitleGate.
@@ -289,7 +289,7 @@ abstract class AppLocalizations {
   /// No description provided for @permIntro.
   ///
   /// In zh, this message translates to:
-  /// **'Lowbeam 只會讀取手機系統記錄的行動網路用量，不會連上網路，也不會把資料傳到任何地方。下面兩項是必要的。'**
+  /// **'Lowbeam 只會讀取手機系統記錄的流量用量，不會連上網路，也不會把資料傳到任何地方。下面兩項是必要的。'**
   String get permIntro;
 
   /// No description provided for @permUsageTitle.
@@ -451,7 +451,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutTagline.
   ///
   /// In zh, this message translates to:
-  /// **'個人用的行動網路流量觀察 App。免費、開放原始碼。'**
+  /// **'個人用的流量觀察 App。免費、開放原始碼。'**
   String get aboutTagline;
 
   /// No description provided for @aboutPrivacy.
@@ -561,6 +561,30 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'期間'**
   String get editSectionPeriod;
+
+  /// No description provided for @editSectionNetwork.
+  ///
+  /// In zh, this message translates to:
+  /// **'網路'**
+  String get editSectionNetwork;
+
+  /// No description provided for @networkMobile.
+  ///
+  /// In zh, this message translates to:
+  /// **'行動網路'**
+  String get networkMobile;
+
+  /// No description provided for @networkWifi.
+  ///
+  /// In zh, this message translates to:
+  /// **'Wi-Fi（全部）'**
+  String get networkWifi;
+
+  /// No description provided for @networkWifiNote.
+  ///
+  /// In zh, this message translates to:
+  /// **'計算所有 Wi-Fi 的合計。系統沒有開放只看某一個 Wi-Fi。'**
+  String get networkWifiNote;
 
   /// No description provided for @editSectionRoaming.
   ///

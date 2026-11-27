@@ -287,4 +287,39 @@ void main() {
     await c.remove('a');
     expect(api.widgetUpdates, before + 1);
   });
+
+  test('Wi-Fi 設定不帶漫遊與 SIM 條件，查詢指定 Wi-Fi', () async {
+    const config = WatchConfig(
+      id: 'w',
+      name: 'wifi',
+      period: RecentPeriod(days: 7),
+      network: NetworkKind.wifi,
+      roaming: RoamingMode.only,
+      sim: SimSelection.specific(key: 'saved:s', label: 'x', savedId: 's'),
+    );
+    expect(config.roaming, RoamingMode.all);
+    expect(config.sim, const SimSelection.all());
+    expect(WatchConfig.fromJson(config.toJson()), config);
+
+    final api = FakeNativeApi();
+    final c = AppController(
+      api: api,
+      store: MemoryConfigStore(configs: [config], onboarded: true),
+    );
+    await c.init();
+    expect(api.queries.single.toArgs()['network'], 'wifi');
+    expect(c.configsUsingSim('s'), 0);
+  });
+
+  test('舊版沒有 network 欄位的設定當成行動網路', () {
+    final old = const WatchConfig(
+      id: 'o',
+      name: 'old',
+      period: RecentPeriod(days: 7),
+      roaming: RoamingMode.only,
+    ).toJson()..remove('network');
+    final parsed = WatchConfig.fromJson(old);
+    expect(parsed.network, NetworkKind.mobile);
+    expect(parsed.roaming, RoamingMode.only);
+  });
 }

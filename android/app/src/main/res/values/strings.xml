@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 預設（中文、日文以外的語言）：English -->
 <resources>
-    <string name="widget_description">Mobile data usage for one watch</string>
+    <string name="widget_description">Data usage for one watch</string>
     <string name="widget_pick_title">Which watch should this widget show?</string>
     <string name="widget_no_config">No watches yet. Open Lowbeam and create one, then add the widget again.</string>
     <string name="widget_open_app">Open Lowbeam</string>

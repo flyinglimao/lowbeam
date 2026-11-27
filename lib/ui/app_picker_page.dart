@@ -28,6 +28,7 @@ class AppPickerPage extends StatefulWidget {
     required this.controller,
     required this.period,
     this.zoneOffset,
+    required this.network,
     required this.roaming,
     required this.sim,
     required this.config,
@@ -41,6 +42,7 @@ class AppPickerPage extends StatefulWidget {
 
   /// 顯示日期用的時區（null = 裝置時區）。
   final Duration? zoneOffset;
+  final NetworkKind network;
   final RoamingMode roaming;
   final SimSelection sim;
 
@@ -82,6 +84,7 @@ class _AppPickerPageState extends State<AppPickerPage> {
       final result = await widget.controller.api.queryUsageByApp(
         start: widget.period.start,
         end: widget.period.effectiveEnd(now),
+        network: widget.network,
         roaming: widget.roaming,
         // 參照的已儲存 SIM 被刪掉時不能退回「全部 SIM」：交給原生回報錯誤，應用清單仍然會列出。
         sim:

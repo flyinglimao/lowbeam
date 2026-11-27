@@ -104,7 +104,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeFootnote =>
-      'Mobile data only (no Wi-Fi). Android records usage in time blocks, so figures at the edges of a period are pro-rated estimates.';
+      'Each watch counts either mobile data or Wi-Fi. Android records usage in time blocks, so figures at the edges of a period are pro-rated estimates.';
 
   @override
   String get permTitleGate => 'Before you start';
@@ -114,7 +114,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permIntro =>
-      'Lowbeam only reads the mobile-data usage that your phone’s system already records. It never connects to the internet and never sends your data anywhere. The two items below are required.';
+      'Lowbeam only reads the data usage that your phone’s system already records. It never connects to the internet and never sends your data anywhere. The two items below are required.';
 
   @override
   String get permUsageTitle => 'Usage access';
@@ -209,7 +209,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutTagline =>
-      'A personal mobile-data usage watcher. Free and open source.';
+      'A personal data usage watcher. Free and open source.';
 
   @override
   String get aboutPrivacy =>
@@ -270,6 +270,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editSectionPeriod => 'Period';
+
+  @override
+  String get editSectionNetwork => 'Network';
+
+  @override
+  String get networkMobile => 'Mobile data';
+
+  @override
+  String get networkWifi => 'Wi-Fi (all)';
+
+  @override
+  String get networkWifiNote =>
+      'Counts all Wi-Fi networks combined. Android doesn’t let apps pick out a single Wi-Fi network.';
 
   @override
   String get editSectionRoaming => 'Roaming';

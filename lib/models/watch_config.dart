@@ -2,6 +2,20 @@ import 'dart:math';
 
 import '../logic/imsi.dart';
 
+/// 統計哪一種網路。Wi-Fi 只能看全部合計：系統沒有開放依個別 Wi-Fi 篩選。
+enum NetworkKind {
+  mobile('mobile'),
+  wifi('wifi');
+
+  const NetworkKind(this.wire);
+  final String wire;
+
+  static NetworkKind parse(Object? value) => NetworkKind.values.firstWhere(
+    (n) => n.wire == value,
+    orElse: () => NetworkKind.mobile,
+  );
+}
+
 /// 漫遊篩選。
 enum RoamingMode {
   all('all'),
@@ -343,15 +357,23 @@ final class WatchConfig {
     required this.id,
     required this.name,
     required this.period,
-    this.roaming = RoamingMode.all,
+    this.network = NetworkKind.mobile,
+    RoamingMode roaming = RoamingMode.all,
     this.source = const SourceSpec(),
-    this.sim = const SimSelection.all(),
+    SimSelection sim = const SimSelection.all(),
     this.utcOffsetMinutes,
-  });
+  }) : // 漫遊與 SIM 只對行動網路有意義；Wi-Fi 一律不帶這兩個條件。
+       roaming = identical(network, NetworkKind.wifi)
+           ? RoamingMode.all
+           : roaming,
+       sim = identical(network, NetworkKind.wifi)
+           ? const SimSelection.all()
+           : sim;
 
   final String id;
   final String name;
   final PeriodSpec period;
+  final NetworkKind network;
   final RoamingMode roaming;
   final SourceSpec source;
   final SimSelection sim;
@@ -374,6 +396,7 @@ final class WatchConfig {
     String? id,
     String? name,
     PeriodSpec? period,
+    NetworkKind? network,
     RoamingMode? roaming,
     SourceSpec? source,
     SimSelection? sim,
@@ -383,6 +406,7 @@ final class WatchConfig {
     id: id ?? this.id,
     name: name ?? this.name,
     period: period ?? this.period,
+    network: network ?? this.network,
     roaming: roaming ?? this.roaming,
     source: source ?? this.source,
     sim: sim ?? this.sim,
@@ -396,6 +420,7 @@ final class WatchConfig {
     'id': id,
     'name': name,
     'period': period.toJson(),
+    'network': network.wire,
     'roaming': roaming.wire,
     'source': source.toJson(),
     'sim': sim.toJson(),
@@ -406,6 +431,7 @@ final class WatchConfig {
     id: json['id'] is String ? json['id']! as String : newId(),
     name: json['name'] is String ? json['name']! as String : '',
     period: PeriodSpec.fromJson(_asMap(json['period'])),
+    network: NetworkKind.parse(json['network']),
     roaming: RoamingMode.parse(json['roaming']),
     source: SourceSpec.fromJson(_asMap(json['source'])),
     sim: SimSelection.fromJson(_asMap(json['sim'])),
@@ -420,14 +446,23 @@ final class WatchConfig {
       other.id == id &&
       other.name == name &&
       other.period == period &&
+      other.network == network &&
       other.roaming == roaming &&
       other.source == source &&
       other.sim == sim &&
       other.utcOffsetMinutes == utcOffsetMinutes;
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, period, roaming, source, sim, utcOffsetMinutes);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    period,
+    network,
+    roaming,
+    source,
+    sim,
+    utcOffsetMinutes,
+  );
 
   static final _random = Random();
 

@@ -55,7 +55,8 @@ object WidgetModel {
     }
 
     fun chips(config: WatchConfigModel, savedSims: List<SavedSimConfig>, strings: WidgetStrings): List<WidgetChip> {
-        val out = mutableListOf(WidgetChip(ChipKind.SIM, simLabel(config, savedSims, strings)))
+        val first = if (config.network == "wifi") "Wi-Fi" else simLabel(config, savedSims, strings)
+        val out = mutableListOf(WidgetChip(ChipKind.SIM, first))
         when (config.roaming) {
             "only" -> out += WidgetChip(ChipKind.ROAMING, strings.get(R.string.widget_roaming_only))
             "none" -> out += WidgetChip(ChipKind.ROAMING, strings.get(R.string.widget_roaming_none))

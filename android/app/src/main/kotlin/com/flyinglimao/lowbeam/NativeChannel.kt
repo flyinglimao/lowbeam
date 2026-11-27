@@ -138,6 +138,7 @@ class NativeChannel(
                 includeRemoved = source["removed"] as? Boolean ?: false,
             ),
             sim = parseSim(call),
+            wifi = call.argument<String>("network") == "wifi",
         )
     }
 
@@ -146,6 +147,7 @@ class NativeChannel(
         endMillis = call.longArg("end"),
         roaming = RoamingFilter.parse(call.argument("roaming")),
         sim = parseSim(call),
+        wifi = call.argument<String>("network") == "wifi",
     )
 
     private fun parseSim(call: MethodCall): SimRequest {

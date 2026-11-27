@@ -127,6 +127,7 @@ class UsageWidgetProvider : AppWidgetProvider() {
                     includeRemoved = config.source.removed,
                 ),
                 sim = sim,
+                wifi = config.network == "wifi",
             )
             val result = usageService(ctx).query(request)
             return if (result["status"] == "ok") {

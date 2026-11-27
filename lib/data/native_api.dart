@@ -116,6 +116,7 @@ class UsageQuery {
   const UsageQuery({
     required this.start,
     required this.end,
+    this.network = NetworkKind.mobile,
     required this.roaming,
     required this.source,
     required this.sim,
@@ -123,6 +124,7 @@ class UsageQuery {
 
   final DateTime start;
   final DateTime end;
+  final NetworkKind network;
   final RoamingMode roaming;
   final SourceSpec source;
   final SimSelection sim;
@@ -130,6 +132,7 @@ class UsageQuery {
   Map<String, Object?> toArgs() => {
     'start': start.millisecondsSinceEpoch,
     'end': end.millisecondsSinceEpoch,
+    'network': network.wire,
     'roaming': roaming.wire,
     'source': source.toJson(),
     'sim': sim.toJson(),
@@ -308,6 +311,7 @@ abstract class NativeApi {
   Future<AppUsageResult> queryUsageByApp({
     required DateTime start,
     required DateTime end,
+    required NetworkKind network,
     required RoamingMode roaming,
     required SimSelection sim,
   });
@@ -399,12 +403,14 @@ class MethodChannelNativeApi implements NativeApi {
   Future<AppUsageResult> queryUsageByApp({
     required DateTime start,
     required DateTime end,
+    required NetworkKind network,
     required RoamingMode roaming,
     required SimSelection sim,
   }) async {
     final m = await _map('queryUsageByApp', {
       'start': start.millisecondsSinceEpoch,
       'end': end.millisecondsSinceEpoch,
+      'network': network.wire,
       'roaming': roaming.wire,
       'sim': sim.toJson(),
     });

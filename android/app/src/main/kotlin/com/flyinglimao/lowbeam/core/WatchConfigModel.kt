@@ -40,6 +40,7 @@ data class WatchConfigModel(
     val sim: SimConfig,
     /** 固定 UTC 偏移（分鐘）；null = 裝置時區。 */
     val utcOffsetMinutes: Int?,
+    val network: String = "mobile",
 )
 
 object ConfigJson {
@@ -74,15 +75,18 @@ object ConfigJson {
     private fun parseConfig(o: JSONObject): WatchConfigModel? {
         val id = o.optString("id")
         if (id.isEmpty()) return null
+        val wifi = o.optString("network") == "wifi"
         return WatchConfigModel(
             id = id,
             name = o.optString("name"),
             period = parsePeriod(o.optJSONObject("period")),
-            roaming = o.optString("roaming", "all"),
+            // 漫遊與 SIM 只對行動網路有意義（同 Dart 端的 WatchConfig）。
+            roaming = if (wifi) "all" else o.optString("roaming", "all"),
             source = parseSource(o.optJSONObject("source")),
-            sim = parseSim(o.optJSONObject("sim")),
+            sim = parseSim(if (wifi) null else o.optJSONObject("sim")),
             utcOffsetMinutes = if (o.has("utcOffsetMinutes") && !o.isNull("utcOffsetMinutes"))
                 o.optInt("utcOffsetMinutes").coerceIn(-720, 840) else null,
+            network = if (wifi) "wifi" else "mobile",
         )
     }
 
