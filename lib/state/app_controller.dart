@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/config_store.dart';
 import '../data/native_api.dart';
+import '../l10n/l10n.dart';
 import '../logic/imsi.dart';
 import '../logic/period_calculator.dart';
 import '../models/watch_config.dart';
@@ -197,8 +198,8 @@ class AppController extends ChangeNotifier {
   }
 
   /// 卡片與清單上顯示的 SIM 名稱（跟著 SIM 清單裡的名稱走）。
-  String simLabel(SimSelection sim) {
-    if (!sim.specific) return '全部 SIM';
+  String simLabel(SimSelection sim, AppLocalizations l10n) {
+    if (!sim.specific) return l10n.simAll;
     final id = sim.savedId;
     if (id != null) return savedSimById(id)?.name ?? sim.label ?? 'SIM';
     return sim.label ?? 'SIM';
@@ -322,14 +323,17 @@ class AppController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// 複製一組設定，插在原本那組的後面。
-  Future<WatchConfig?> duplicate(String id) async {
+  /// 複製一組設定，插在原本那組的後面。[copyName] 由畫面依語言產生複本的名稱。
+  Future<WatchConfig?> duplicate(
+    String id, {
+    required String Function(String name) copyName,
+  }) async {
     final index = _configs.indexWhere((c) => c.id == id);
     if (index < 0) return null;
     final source = _configs[index];
     final copy = source.copyWith(
       id: WatchConfig.newId(),
-      name: '${source.name} 複本',
+      name: copyName(source.name),
     );
     final next = List<WatchConfig>.of(_configs)..insert(index + 1, copy);
     _configs = next;

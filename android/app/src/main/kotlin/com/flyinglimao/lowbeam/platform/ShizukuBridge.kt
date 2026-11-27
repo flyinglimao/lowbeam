@@ -137,7 +137,7 @@ class ShizukuBridge(private val context: Context) {
 
     private fun transact(subscriptionId: Int): Lookup {
         val binder = ensureService()
-            ?: return Lookup(null, lastBindError ?: "無法連上 Shizuku 服務")
+            ?: return Lookup(null, lastBindError ?: "Could not connect to the Shizuku service")
         val data = Parcel.obtain()
         val reply = Parcel.obtain()
         return try {
@@ -147,7 +147,7 @@ class ShizukuBridge(private val context: Context) {
             reply.readException()
             val value = reply.readString()
             val error = reply.readString()
-            Lookup(value, if (value == null) (error ?: "未知原因") else null)
+            Lookup(value, if (value == null) (error ?: "unknown reason") else null)
         } catch (t: Throwable) {
             Lookup(null, "${t.javaClass.simpleName}: ${t.message}")
         } finally {
@@ -161,7 +161,7 @@ class ShizukuBridge(private val context: Context) {
         service?.takeIf { it.pingBinder() }?.let { return it }
         lastBindError = null
         if (state() != ShizukuState.READY) {
-            lastBindError = "Shizuku 尚未就緒"
+            lastBindError = "Shizuku is not ready"
             return null
         }
         val latch = CountDownLatch(1)
@@ -169,10 +169,10 @@ class ShizukuBridge(private val context: Context) {
         try {
             Shizuku.bindUserService(serviceArgs, connection)
             if (!latch.await(BIND_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
-                lastBindError = "Shizuku 服務啟動逾時（${BIND_TIMEOUT_SECONDS} 秒）"
+                lastBindError = "Shizuku service start timed out (${BIND_TIMEOUT_SECONDS} s)"
             }
         } catch (t: Throwable) {
-            lastBindError = "Shizuku 服務啟動失敗：${t.javaClass.simpleName}: ${t.message}"
+            lastBindError = "Shizuku service failed to start: ${t.javaClass.simpleName}: ${t.message}"
             return null
         } finally {
             pendingLatch = null

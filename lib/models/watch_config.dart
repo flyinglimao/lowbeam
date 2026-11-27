@@ -4,13 +4,12 @@ import '../logic/imsi.dart';
 
 /// 漫遊篩選。
 enum RoamingMode {
-  all('all', '全部'),
-  only('only', '僅漫遊'),
-  none('none', '僅非漫遊');
+  all('all'),
+  only('only'),
+  none('none');
 
-  const RoamingMode(this.wire, this.label);
+  const RoamingMode(this.wire);
   final String wire;
-  final String label;
 
   static RoamingMode parse(Object? value) => RoamingMode.values.firstWhere(
     (m) => m.wire == value,
@@ -20,14 +19,13 @@ enum RoamingMode {
 
 /// 流量來源篩選。
 enum SourceMode {
-  all('all', '全部'),
-  excludeTethering('excludeTethering', '排除熱點分享'),
-  onlyTethering('onlyTethering', '僅熱點分享'),
-  apps('apps', '指定應用');
+  all('all'),
+  excludeTethering('excludeTethering'),
+  onlyTethering('onlyTethering'),
+  apps('apps');
 
-  const SourceMode(this.wire, this.label);
+  const SourceMode(this.wire);
   final String wire;
-  final String label;
 
   static SourceMode parse(Object? value) => SourceMode.values.firstWhere(
     (m) => m.wire == value,

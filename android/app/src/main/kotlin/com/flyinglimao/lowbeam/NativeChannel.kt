@@ -80,7 +80,7 @@ class NativeChannel(
                 if (permissions.phoneStateGranted()) {
                     result.success(mapOf("granted" to true, "permanentlyDenied" to false))
                 } else if (pendingPhoneResult != null) {
-                    result.error("busy", "已有一個授權要求正在進行", null)
+                    result.error("busy", "A permission request is already in progress", null)
                 } else {
                     pendingPhoneResult = result
                     activity.requestPermissions(arrayOf(Manifest.permission.READ_PHONE_STATE), REQUEST_PHONE)
@@ -96,6 +96,12 @@ class NativeChannel(
             "launchShizuku" -> result.success(permissions.launchApp(activity, ShizukuBridge.SHIZUKU_PACKAGE))
 
             "openUrl" -> result.success(permissions.openUrl(activity, call.argument<String>("url").orEmpty()))
+
+            "getAppVersion" -> result.success(
+                runCatching {
+                    activity.packageManager.getPackageInfo(activity.packageName, 0).versionName
+                }.getOrNull(),
+            )
 
             "listSims" -> async(result) { sims.listActive().map { it.toMap() } }
 

@@ -135,7 +135,7 @@ class UsageService(
                 if (!SimKey.isPlausibleImsi(imsi)) {
                     return Prepared.Failed(
                         UsageError.SIM_ID_UNAVAILABLE,
-                        detail = "IMSI 格式不正確（應為 14–15 位數字）",
+                        detail = "Invalid IMSI format (expected 14–15 digits)",
                     )
                 }
                 val mismatch = QueryPlanner.carrierMismatch(imsi, sims.activePlmns())
@@ -169,7 +169,7 @@ class UsageService(
      */
     private fun readBuckets(subscriberId: String?, start: Long, end: Long): List<TrafficBucket> {
         val manager = context.getSystemService(NetworkStatsManager::class.java)
-            ?: throw IllegalStateException("NetworkStatsManager 無法使用")
+            ?: throw IllegalStateException("NetworkStatsManager is unavailable")
         if (end <= start) return emptyList()
         val stats = manager.querySummary(ConnectivityManager.TYPE_MOBILE, subscriberId, start, end)
         val out = ArrayList<TrafficBucket>()

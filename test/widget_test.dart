@@ -1,8 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lowbeam/app.dart';
+import 'package:lowbeam/app_info.dart';
 import 'package:lowbeam/data/native_api.dart';
+import 'package:lowbeam/l10n/l10n.dart';
 import 'package:lowbeam/models/watch_config.dart';
 import 'package:lowbeam/state/app_controller.dart';
+import 'package:lowbeam/ui/widgets/usage_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fakes.dart';
@@ -22,6 +25,7 @@ void main() {
     List<WatchConfig> configs = const [],
     List<SavedSim> sims = const [],
     bool onboarded = true,
+    Locale locale = kTraditionalChinese,
   }) async {
     // 夠高的螢幕，ListView 才會把整頁都建出來。
     tester.view.physicalSize = const Size(1080, 4000);
@@ -36,7 +40,7 @@ void main() {
       ),
       clock: () => now,
     );
-    await tester.pumpWidget(LowbeamApp(controller: controller));
+    await tester.pumpWidget(LowbeamApp(controller: controller, locale: locale));
     await tester.pumpAndSettle();
     return controller;
   }
@@ -445,5 +449,148 @@ void main() {
     expect(controller.configs.single.utcOffsetMinutes, 540);
     // 卡片上標示時區。
     expect(find.textContaining('（UTC+09:00）'), findsOneWidget);
+  });
+
+  group('多語系', () {
+    testWidgets('英文：主畫面與卡片', (tester) async {
+      await pump(
+        tester,
+        locale: const Locale('en'),
+        configs: [
+          monthly.copyWith(
+            roaming: RoamingMode.only,
+            source: const SourceSpec(
+              mode: SourceMode.apps,
+              packages: ['a', 'b', 'c'],
+            ),
+          ),
+        ],
+      );
+      expect(
+        find.text('Resets on day 1 at 00:00 · 11/01 – 11/26'),
+        findsOneWidget,
+      );
+      expect(find.text('Down 3.00 GB'), findsOneWidget);
+      expect(find.text('Up 500 MB'), findsOneWidget);
+      expect(find.text('All SIMs'), findsOneWidget);
+      expect(find.text('Roaming only'), findsOneWidget);
+      expect(find.text('3 apps'), findsOneWidget);
+      expect(find.text('New watch'), findsOneWidget);
+      expect(find.textContaining('Updated'), findsOneWidget);
+    });
+
+    testWidgets('日文：權限引導與卡片', (tester) async {
+      await pump(tester, locale: const Locale('ja'), onboarded: false);
+      expect(find.text('はじめに'), findsOneWidget);
+      expect(find.text('使用状況へのアクセス'), findsOneWidget);
+      expect(find.text('使い始める'), findsOneWidget);
+    });
+
+    testWidgets('日文：編輯畫面', (tester) async {
+      await pump(tester, locale: const Locale('ja'));
+      await tester.tap(find.text('観察設定を追加').last);
+      await tester.pumpAndSettle();
+      expect(find.text('観察設定を追加'), findsOneWidget);
+      expect(find.text('請求サイクル'), findsOneWidget);
+      expect(find.textContaining('端末のタイムゾーン'), findsOneWidget);
+      expect(find.text('保存'), findsOneWidget);
+    });
+
+    testWidgets('跟著系統語言：中文（含簡體）→ 正體中文、日文 → 日文、其他 → 英文', (tester) async {
+      Future<void> expectHomeSubtitle(Locale system, String text) async {
+        tester.platformDispatcher.localesTestValue = [system];
+        tester.platformDispatcher.localeTestValue = system;
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        final controller = AppController(
+          api: FakeNativeApi(),
+          store: MemoryConfigStore(onboarded: true),
+          clock: () => now,
+        );
+        // 換一個 key，才會重新建立 State（否則會沿用上一個 controller）。
+        await tester.pumpWidget(
+          LowbeamApp(key: UniqueKey(), controller: controller),
+        );
+        await tester.pumpAndSettle();
+        expect(find.textContaining(text), findsWidgets, reason: '$system');
+      }
+
+      await expectHomeSubtitle(const Locale('zh', 'CN'), '最後更新');
+      await expectHomeSubtitle(const Locale('ja', 'JP'), '最終更新');
+      await expectHomeSubtitle(const Locale('fr', 'FR'), 'Updated');
+    });
+  });
+
+  group('窄螢幕（360dp）不會溢出', () {
+    for (final locale in [
+      kTraditionalChinese,
+      const Locale('en'),
+      const Locale('ja'),
+    ]) {
+      testWidgets('$locale：主畫面、編輯畫面、SIM 對話框', (tester) async {
+        final controller = await pump(
+          tester,
+          locale: locale,
+          configs: [
+            monthly.copyWith(
+              roaming: RoamingMode.none,
+              source: const SourceSpec(
+                mode: SourceMode.apps,
+                packages: ['a'],
+                tethering: true,
+                removed: true,
+              ),
+            ),
+          ],
+        );
+        tester.view.physicalSize = const Size(1080, 2400); // 360 x 800 dp
+        tester.view.devicePixelRatio = 3.0;
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+
+        await tester.tap(find.byType(UsageCard).first);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+
+        // 「最近 N 天」那一列的文字最長，英文也要排得下。
+        final recent = lookupAppLocalizations(locale).periodTypeRecent;
+        await tester.tap(find.text(recent));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(controller.configs, isNotEmpty);
+      });
+    }
+  });
+
+  group('關於', () {
+    testWidgets('顯示版本、原始碼、贊助連結，點了會開啟網址', (tester) async {
+      final api = FakeNativeApi();
+      await pump(tester, api: api, locale: const Locale('en'));
+      await tester.tap(find.byType(PopupMenuButton<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('About Lowbeam'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Version 1.2.3'), findsOneWidget);
+      expect(find.text(kRepoUrl), findsOneWidget);
+      expect(find.text('Sponsor the author'), findsOneWidget);
+      expect(find.text('Open-source licenses'), findsOneWidget);
+
+      await tester.tap(find.text('Sponsor the author'));
+      await tester.pumpAndSettle();
+      expect(api.openedUrls, [kSponsorUrl]);
+    });
+
+    testWidgets('網址開不起來時，顯示網址讓使用者自己前往', (tester) async {
+      final api = FakeNativeApi()..openUrlResult = false;
+      await pump(tester, api: api);
+      await tester.tap(find.byType(PopupMenuButton<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('關於 Lowbeam'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('原始碼'));
+      await tester.pump();
+      expect(find.textContaining(kRepoUrl), findsWidgets);
+      expect(find.textContaining('開不起來'), findsOneWidget);
+    });
   });
 }

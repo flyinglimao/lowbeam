@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/native_api.dart';
+import '../l10n/l10n.dart';
 import '../logic/format.dart';
 import '../logic/imsi.dart';
 import '../models/watch_config.dart';
@@ -63,6 +64,7 @@ class _SavedSimDialogState extends State<_SavedSimDialog> {
   /// 用輸入的 IMSI 查近 90 天，讓使用者當場確認有沒有查到流量。
   Future<void> _verify() async {
     final c = widget.controller;
+    final l10n = context.l10n;
     final now = c.now();
     setState(() {
       _verifying = true;
@@ -84,22 +86,23 @@ class _SavedSimDialogState extends State<_SavedSimDialog> {
         case UsageOk(:final total, :final carrierMismatch):
           if (total > 0) {
             ok = true;
-            text = '查到近 90 天共 ${formatBytes(total)}，看起來正確。';
+            text = l10n.simVerifyOk(formatBytes(total));
           } else {
-            text = '查到 0 B。可能是 IMSI 輸入錯誤，也可能這張卡近 90 天沒有用過行動數據。';
+            text = l10n.simVerifyZero;
           }
           if (carrierMismatch) {
-            text += '\n注意：目前插著的 SIM 和這個 IMSI 不是同一家電信。';
+            text += l10n.simVerifyMismatch;
           }
         case UsageFailure():
           final m = describeFailure(
             result,
             const WatchConfig(id: '', name: '', period: RecentPeriod(days: 1)),
+            l10n,
           );
-          text = '${m.title}：${m.body}';
+          text = l10n.failTitleBody(m.body, m.title);
       }
     } catch (e) {
-      text = '驗證失敗：$e';
+      text = l10n.simVerifyError('$e');
     }
     if (!mounted) return;
     setState(() {
@@ -128,23 +131,24 @@ class _SavedSimDialogState extends State<_SavedSimDialog> {
   Future<void> _delete() async {
     final existing = widget.existing!;
     final used = widget.controller.configsUsingSim(existing.id);
+    final l10n = context.l10n;
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('刪除「${existing.name}」？'),
+        title: Text(l10n.simDialogDeleteTitle(existing.name)),
         content: Text(
           used == 0
-              ? '會從已儲存的 SIM 刪除，無法復原。'
-              : '有 $used 組觀察設定正在使用這張 SIM，刪除後它們會顯示「這張 SIM 已被刪除」，需要重新選擇。',
+              ? l10n.simDialogDeleteUnused
+              : l10n.simDialogDeleteUsed(used),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('取消'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('刪除'),
+            child: Text(l10n.commonDelete),
           ),
         ],
       ),
@@ -157,28 +161,25 @@ class _SavedSimDialogState extends State<_SavedSimDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final scheme = theme.colorScheme;
     final editing = widget.existing != null;
     return AlertDialog(
-      title: Text(editing ? '修改 SIM' : '新增 SIM'),
+      title: Text(editing ? l10n.simDialogTitleEdit : l10n.simDialogTitleNew),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              '輸入 SIM 的 IMSI（用戶識別碼），系統的流量統計就是靠它區分是哪一張卡。'
-              '只要輸入一次，存好之後所有觀察設定都能直接選，也不需要 Shizuku。只會存在這支手機裡。',
-              style: theme.textTheme.bodyMedium,
-            ),
+            Text(l10n.simDialogIntro, style: theme.textTheme.bodyMedium),
             const SizedBox(height: 16),
             TextField(
               controller: _name,
               textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(
-                labelText: '名稱（選填）',
-                hintText: '例如：日本主卡、旅遊 SIM',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.simDialogNameLabel,
+                hintText: l10n.simDialogNameHint,
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),
@@ -190,30 +191,21 @@ class _SavedSimDialogState extends State<_SavedSimDialog> {
               ],
               maxLength: 20,
               decoration: InputDecoration(
-                labelText: 'IMSI（14–15 位數字）',
+                labelText: l10n.simDialogImsiLabel,
                 border: const OutlineInputBorder(),
                 errorText: _imsiText.text.isNotEmpty && !_valid
-                    ? '應為 14–15 位數字'
+                    ? l10n.simDialogImsiError
                     : null,
               ),
               onChanged: (_) => setState(() => _verifyResult = null),
             ),
             ExpansionTile(
               tilePadding: EdgeInsets.zero,
-              title: const Text('怎麼找到 IMSI？'),
+              title: Text(l10n.simDialogHowTitle),
               childrenPadding: EdgeInsets.zero,
               expandedCrossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  '沒有一個所有手機都通用的位置，下面是常見的幾種，依機型不一定有：\n'
-                  '1. 打開撥號畫面，輸入 *#*#4636#*#*（有些機型打完就會跳出，有些要再按撥號鍵），'
-                  '進入「手機資訊」，看有沒有 IMSI 或「訂閱者 ID」。\n'
-                  '2. 設定 → 關於手機 →「SIM 卡狀態」（或「SIM 卡資訊」），有些廠牌會列出 IMSI。\n'
-                  '3. 電信業者的 App 或客服。\n\n'
-                  '如果以上都找不到，就只能改用 Shizuku 讓 App 自己讀取。\n\n'
-                  'IMSI 開頭是 3 碼國碼（台灣 466、日本 440 / 441）加 2–3 碼電信代碼，共 15 碼。',
-                  style: theme.textTheme.bodySmall,
-                ),
+                Text(l10n.simDialogHowBody, style: theme.textTheme.bodySmall),
                 const SizedBox(height: 8),
               ],
             ),
@@ -226,7 +218,7 @@ class _SavedSimDialogState extends State<_SavedSimDialog> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.fact_check_outlined),
-              label: const Text('驗證（查近 90 天）'),
+              label: Text(l10n.simDialogVerify),
             ),
             if (_verifyResult != null) ...[
               const SizedBox(height: 8),
@@ -245,13 +237,16 @@ class _SavedSimDialogState extends State<_SavedSimDialog> {
           TextButton(
             onPressed: _delete,
             style: TextButton.styleFrom(foregroundColor: scheme.error),
-            child: const Text('刪除'),
+            child: Text(l10n.commonDelete),
           ),
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('取消'),
+          child: Text(l10n.commonCancel),
         ),
-        FilledButton(onPressed: _valid ? _save : null, child: const Text('確定')),
+        FilledButton(
+          onPressed: _valid ? _save : null,
+          child: Text(l10n.commonOk),
+        ),
       ],
     );
   }

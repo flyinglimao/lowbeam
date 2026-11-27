@@ -12,7 +12,8 @@ import java.lang.reflect.Field
  * 用 raw binder transaction 呼叫 `iphonesubinfo` 的 `getSubscriberIdForSubscriber`。
  *
  * transaction code 隨 Android 版本不同，所以執行時才從 `IPhoneSubInfo$Stub`
- * 的 `TRANSACTION_<method>` 欄位讀出來（做法參考 leekleak/traffic-light，MIT）。
+ * 的 `TRANSACTION_<method>` 欄位讀出來。這段查找做法與 leekleak/traffic-light
+ * （GPL-3.0）的 `getTransactionCode` 非常接近，視為改寫自該專案；因此本專案採 GPL-3.0-or-later。
  *
  * 回覆格式：writeNoException、值（失敗時為 null）、錯誤說明（成功時為 null）。
  * 失敗原因會一路帶回畫面，不再只說「讀不到」。
@@ -29,7 +30,7 @@ class SubscriberIdService : Binder() {
         var error: String? = null
         try {
             value = readSubscriberId(subscriptionId)
-            if (value == null) error = "系統回傳空值（subId=$subscriptionId）"
+            if (value == null) error = "The system returned an empty value (subId=$subscriptionId)"
         } catch (t: Throwable) {
             error = "${t.javaClass.simpleName}: ${t.message}"
         }
@@ -41,9 +42,9 @@ class SubscriberIdService : Binder() {
 
     private fun readSubscriberId(subscriptionId: Int): String? {
         val binder = SystemServiceHelper.getSystemService("iphonesubinfo")
-            ?: throw IllegalStateException("找不到 iphonesubinfo 服務")
+            ?: throw IllegalStateException("iphonesubinfo service not found")
         val txCode = transactionCode(PHONE_SUB_INFO_STUB, METHOD)
-            ?: throw IllegalStateException("找不到 TRANSACTION_$METHOD")
+            ?: throw IllegalStateException("TRANSACTION_$METHOD not found")
         val data = Parcel.obtain()
         val reply = Parcel.obtain()
         try {

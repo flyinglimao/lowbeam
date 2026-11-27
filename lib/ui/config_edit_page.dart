@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/native_api.dart';
+import '../l10n/l10n.dart';
 import '../logic/format.dart';
 import '../logic/imsi.dart';
 import '../logic/time_zone.dart';
@@ -12,7 +13,6 @@ import 'app_picker_page.dart';
 import 'saved_sim_dialog.dart';
 import 'theme.dart';
 import 'permission_page.dart';
-import 'widgets/stats_info.dart';
 
 const String _addSimToken = '__add_sim__';
 
@@ -208,14 +208,15 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
 
   Future<void> _save() async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     if (!_formKey.currentState!.validate()) return;
     final config = _build();
     if (config == null) {
-      messenger.showSnackBar(const SnackBar(content: Text('期間的設定有誤，請檢查')));
+      messenger.showSnackBar(SnackBar(content: Text(l10n.editPeriodInvalid)));
       return;
     }
     if (_sourceMode == SourceMode.apps && config.source.isAppsSelectionEmpty) {
-      messenger.showSnackBar(const SnackBar(content: Text('請至少選擇一個應用或特殊項目')));
+      messenger.showSnackBar(SnackBar(content: Text(l10n.editPickAtLeastOne)));
       return;
     }
     await c.upsert(config);
@@ -307,8 +308,11 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
   @override
   Widget build(BuildContext context) {
     final isNew = widget.initial == null;
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(isNew ? '新增設定' : '編輯設定')),
+      appBar: AppBar(
+        title: Text(isNew ? l10n.editTitleNew : l10n.editTitleEdit),
+      ),
       // 自己處理鍵盤高度：內容區底部讓出鍵盤的空間，儲存按鈕固定在最下方，
       // 鍵盤彈出時按鈕會被推到鍵盤上方，不會被蓋住。
       resizeToAvoidBottomInset: false,
@@ -328,34 +332,38 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
                   children: [
                     TextFormField(
                       controller: _name,
-                      decoration: const InputDecoration(
-                        labelText: '名稱',
-                        hintText: '例如：本月帳單、旅遊漫遊',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: l10n.editNameLabel,
+                        hintText: l10n.editNameHint,
+                        border: const OutlineInputBorder(),
                       ),
                       textInputAction: TextInputAction.done,
-                      validator: (v) =>
-                          (v == null || v.trim().isEmpty) ? '請輸入名稱' : null,
+                      validator: (v) => (v == null || v.trim().isEmpty)
+                          ? l10n.editNameRequired
+                          : null,
                     ),
-                    const _SectionTitle('期間'),
+                    _SectionTitle(l10n.editSectionPeriod),
                     _periodSection(context),
-                    const _SectionTitle('漫遊'),
+                    _SectionTitle(l10n.editSectionRoaming),
                     SizedBox(
                       width: double.infinity,
                       child: SegmentedButton<RoamingMode>(
                         showSelectedIcon: false,
                         segments: [
                           for (final m in RoamingMode.values)
-                            ButtonSegment(value: m, label: Text(m.label)),
+                            ButtonSegment(
+                              value: m,
+                              label: Text(roamingLabel(m, l10n)),
+                            ),
                         ],
                         selected: {_roaming},
                         onSelectionChanged: (s) =>
                             setState(() => _roaming = s.first),
                       ),
                     ),
-                    const _SectionTitle('流量來源'),
+                    _SectionTitle(l10n.editSectionSource),
                     _sourceSection(context),
-                    const _SectionTitle('SIM'),
+                    _SectionTitle(l10n.editSectionSim),
                     _simSection(context),
                   ],
                 ),
@@ -370,7 +378,7 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
                   width: double.infinity,
                   child: FilledButton(
                     onPressed: _save,
-                    child: const Text('儲存'),
+                    child: Text(l10n.editSave),
                   ),
                 ),
               ),
@@ -384,6 +392,7 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
   /// 時區：預設跟著手機；用國外門號漫遊時，可以改成該門號所在地的時區。
   Widget _zonePicker(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final deviceMinutes = deviceOffsetMinutes(c.now());
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -392,18 +401,18 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
           key: const ValueKey('zone'),
           initialValue: _zoneMinutes ?? kDeviceZoneChoice,
           isExpanded: true,
-          decoration: const InputDecoration(
-            labelText: '時區',
-            border: OutlineInputBorder(),
+          decoration: InputDecoration(
+            labelText: l10n.zoneLabel,
+            border: const OutlineInputBorder(),
             isDense: true,
           ),
           items: [
             DropdownMenuItem(
               value: kDeviceZoneChoice,
-              child: Text('裝置時區（目前 ${offsetLabel(deviceMinutes)}）'),
+              child: Text(l10n.zoneDevice(offsetLabel(deviceMinutes))),
             ),
             for (final m in kOffsetChoicesMinutes)
-              DropdownMenuItem(value: m, child: Text(zoneChoiceLabel(m))),
+              DropdownMenuItem(value: m, child: Text(zoneChoiceLabel(m, l10n))),
           ],
           onChanged: (v) => setState(
             () =>
@@ -413,8 +422,7 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
         Padding(
           padding: const EdgeInsets.only(top: 4, left: 4),
           child: Text(
-            '帳單週期的重置時間與固定區間的時間，都依這個時區計算。'
-            '不含夏令時間，實施夏令時間的地區請依目前的偏移選擇。',
+            l10n.zoneHelp,
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -426,12 +434,12 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
 
   Widget _periodSection(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final now = c.now();
     final period = _period();
     final resolved = period == null
         ? null
         : resolvePeriod(period, now, zoneOffset: _offset);
-    final wallNow = toZoneWall(now, _offset);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -439,10 +447,19 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
           width: double.infinity,
           child: SegmentedButton<PeriodType>(
             showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: PeriodType.fixed, label: Text('固定區間')),
-              ButtonSegment(value: PeriodType.billing, label: Text('帳單週期')),
-              ButtonSegment(value: PeriodType.recent, label: Text('最近 N 天')),
+            segments: [
+              ButtonSegment(
+                value: PeriodType.fixed,
+                label: Text(l10n.periodTypeFixed),
+              ),
+              ButtonSegment(
+                value: PeriodType.billing,
+                label: Text(l10n.periodTypeBilling),
+              ),
+              ButtonSegment(
+                value: PeriodType.recent,
+                label: Text(l10n.periodTypeRecent),
+              ),
             ],
             selected: {_type},
             onSelectionChanged: (s) => setState(() => _type = s.first),
@@ -454,15 +471,23 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
         switch (_type) {
           PeriodType.fixed => Column(
             children: [
-              _DateTimeTile(label: '開始', value: _fixedStart, onTap: _pickStart),
-              _DateTimeTile(label: '結束', value: _fixedEnd, onTap: _pickEnd),
+              _DateTimeTile(
+                label: l10n.editStart,
+                value: _fixedStart,
+                onTap: _pickStart,
+              ),
+              _DateTimeTile(
+                label: l10n.editEnd,
+                value: _fixedEnd,
+                onTap: _pickEnd,
+              ),
               if (!_fixedEnd.isAfter(_fixedStart))
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Padding(
                     padding: const EdgeInsets.only(left: 16, top: 4),
                     child: Text(
-                      '結束時間必須晚於開始時間',
+                      l10n.editEndBeforeStart,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.error,
                       ),
@@ -475,7 +500,7 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
             children: [
               Row(
                 children: [
-                  const Text('每月第'),
+                  Flexible(child: Text(l10n.editBillingPrefix)),
                   const SizedBox(width: 12),
                   SizedBox(
                     width: 72,
@@ -496,18 +521,18 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Text('日重置'),
+                  Flexible(child: Text(l10n.editBillingSuffix)),
                 ],
               ),
               _TimeTile(
-                label: '重置時間',
+                label: l10n.editBillingTime,
                 value: _billingTime,
                 onTap: _pickBillingTime,
               ),
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  '大於當月天數時用月底（例如設 31 日，2 月會在 28 或 29 日重置）。',
+                  l10n.editBillingNote,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -517,7 +542,7 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
           ),
           PeriodType.recent => Row(
             children: [
-              const Text('最近'),
+              Flexible(child: Text(l10n.editRecentPrefix)),
               const SizedBox(width: 12),
               SizedBox(
                 width: 96,
@@ -538,7 +563,7 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
                 ),
               ),
               const SizedBox(width: 12),
-              const Text('天（從現在往回推）'),
+              Flexible(child: Text(l10n.editRecentSuffix)),
             ],
           ),
         },
@@ -555,16 +580,15 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '目前會查詢：'
-                  '${formatMonthDayTime(toZoneWall(resolved.start, _offset), wallNow)} – '
-                  '${formatMonthDayTime(toZoneWall(resolved.effectiveEnd(now), _offset), wallNow)}'
-                  '${_zoneMinutes == null ? '' : '（${offsetLabel(_zoneMinutes!)}）'}',
+                  l10n.editWillQuery(
+                    describeRange(resolved, now, l10n, zoneOffset: _offset),
+                  ),
                   style: theme.textTheme.bodyMedium,
                 ),
                 if (isPossiblyIncomplete(resolved.start, now)) ...[
                   const SizedBox(height: 4),
                   Text(
-                    '開始時間早於 $kStatsRetentionDays 天前，資料可能不完整。',
+                    l10n.editPossiblyIncomplete(kStatsRetentionDays),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: LowbeamColors.of(context).warning,
                     ),
@@ -572,7 +596,7 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
                 ],
                 const SizedBox(height: 4),
                 Text(
-                  kGranularityNote,
+                  l10n.statsInfoGranularity,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -585,7 +609,8 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
   }
 
   Widget _sourceSection(BuildContext context) {
-    final parts = appSelectionParts(_source());
+    final l10n = context.l10n;
+    final parts = appSelectionParts(_source(), l10n);
     return Column(
       children: [
         RadioGroup<SourceMode>(
@@ -599,7 +624,7 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
               for (final mode in SourceMode.values)
                 RadioListTile<SourceMode>(
                   value: mode,
-                  title: Text(mode.label),
+                  title: Text(sourceModeLabel(mode, l10n)),
                   contentPadding: EdgeInsets.zero,
                 ),
             ],
@@ -612,12 +637,17 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
               leading: const Icon(Icons.apps_rounded),
               title: Text(
                 _packages.isEmpty && !_tethering && !_removed
-                    ? '尚未選擇應用'
-                    : '已選 ${_packages.length} 個應用',
+                    ? l10n.editAppsNone
+                    : l10n.editAppsSelected(_packages.length),
               ),
               subtitle: parts.length > (_packages.isEmpty ? 0 : 1)
                   ? Text(
-                      '另含：${[if (_tethering) '熱點分享', if (_removed) '已移除的應用'].join('、')}',
+                      l10n.editAlsoIncludes(
+                        [
+                          if (_tethering) l10n.specialTethering,
+                          if (_removed) l10n.specialRemoved,
+                        ].join(l10n.commonListSeparator),
+                      ),
                     )
                   : null,
               trailing: const Icon(Icons.chevron_right_rounded),
@@ -630,6 +660,7 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
 
   Widget _simSection(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final permissions = c.permissions;
     final shizukuReady = permissions?.shizukuReady ?? false;
     final sims = _sims;
@@ -642,9 +673,9 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
     final savedGone = _savedId != null && c.savedSimById(_savedId!) == null;
 
     final options = <Widget>[
-      const RadioListTile<String>(
+      RadioListTile<String>(
         value: '',
-        title: Text('全部 SIM'),
+        title: Text(l10n.simAll),
         contentPadding: EdgeInsets.zero,
       ),
       for (final sim in sims ?? const <SimInfo>[])
@@ -655,10 +686,10 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
           title: Text(sim.label),
           subtitle: Text(
             !shizukuReady
-                ? '需要 Shizuku'
+                ? l10n.simNeedsShizuku
                 : sim.key == null
-                ? '讀不到這張卡的識別碼：${sim.keyError ?? '原因不明'}'
-                : '只計算這張卡的流量',
+                ? l10n.simKeyError(sim.keyError ?? l10n.simUnknownReason)
+                : l10n.simOnlyThisCard,
           ),
         ),
       if (shizukuKeyMissing)
@@ -666,7 +697,7 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
           value: _simKey!,
           contentPadding: EdgeInsets.zero,
           title: Text(_simLabel ?? 'SIM'),
-          subtitle: Text(sims == null ? '讀取中…' : '目前沒有偵測到這張卡'),
+          subtitle: Text(sims == null ? l10n.simLoading : l10n.simNotDetected),
         ),
       // 已儲存的 SIM：輸入一次，所有設定都能選。
       for (final saved in c.savedSims)
@@ -674,9 +705,9 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
           value: 'saved:${saved.id}',
           contentPadding: EdgeInsets.zero,
           title: Text(saved.name),
-          subtitle: Text('${imsiLabel(saved.imsi)} · 不需要 Shizuku'),
+          subtitle: Text(l10n.simSavedSubtitle(imsiLabel(saved.imsi))),
           secondary: IconButton(
-            tooltip: '修改或刪除這張 SIM',
+            tooltip: l10n.simEditTooltip,
             icon: const Icon(Icons.edit_outlined),
             onPressed: () => _editSim(saved),
           ),
@@ -685,14 +716,14 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
         RadioListTile<String>(
           value: _simKey!,
           contentPadding: EdgeInsets.zero,
-          title: Text('${_simLabel ?? 'SIM'}（已刪除）'),
-          subtitle: const Text('這張 SIM 已經從清單刪除，請改選別張'),
+          title: Text(l10n.simDeletedTitle(_simLabel ?? 'SIM')),
+          subtitle: Text(l10n.simDeletedSubtitle),
         ),
-      const RadioListTile<String>(
+      RadioListTile<String>(
         value: _addSimToken,
         contentPadding: EdgeInsets.zero,
-        title: Text('新增 SIM（手動輸入 IMSI）'),
-        subtitle: Text('輸入一次，之後所有設定都能直接選'),
+        title: Text(l10n.simAddTitle),
+        subtitle: Text(l10n.simAddSubtitle),
       ),
     ];
 
@@ -728,34 +759,33 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
           },
           child: Column(children: options),
         ),
-        if (_simsFailed) Text('讀取 SIM 清單失敗。', style: theme.textTheme.bodySmall),
+        if (_simsFailed)
+          Text(l10n.simLoadFailed, style: theme.textTheme.bodySmall),
         if (permissions != null && !permissions.phoneState)
           _SimNote(
             icon: Icons.sim_card_alert_outlined,
-            text: '還沒有允許「電話」權限，看不到目前插著的 SIM。',
-            action: '前往設定',
+            text: l10n.simNoPhonePermission,
+            action: l10n.commonOpenSettings,
             onAction: _openPermissions,
           )
         else if (!shizukuReady)
           _SimNote(
             icon: Icons.vpn_key_outlined,
-            text:
-                '指定單一張 SIM 需要 Shizuku：Android 不讓一般 App 讀取 SIM 的識別資料，'
-                '要透過 Shizuku 取得。${_shizukuHint(permissions?.shizuku)}'
-                '也可以改用「新增 SIM（手動輸入 IMSI）」，輸入一次就好。',
-            action: '查看 Shizuku 狀態',
+            text: l10n.simShizukuNote(_shizukuHint(permissions?.shizuku, l10n)),
+            action: l10n.simViewShizuku,
             onAction: _openPermissions,
           ),
       ],
     );
   }
 
-  String _shizukuHint(ShizukuStatus? status) => switch (status) {
-    ShizukuStatus.notInstalled => '目前手機上沒有安裝。',
-    ShizukuStatus.notRunning => '目前已安裝但沒有執行。',
-    ShizukuStatus.noPermission => '目前還沒允許本 App。',
-    _ => '',
-  };
+  String _shizukuHint(ShizukuStatus? status, AppLocalizations l10n) =>
+      switch (status) {
+        ShizukuStatus.notInstalled => l10n.simShizukuHintNotInstalled,
+        ShizukuStatus.notRunning => l10n.simShizukuHintNotRunning,
+        ShizukuStatus.noPermission => l10n.simShizukuHintNoPermission,
+        _ => '',
+      };
 }
 
 class _SectionTitle extends StatelessWidget {

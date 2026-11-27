@@ -44,6 +44,10 @@ class FakeNativeApi implements NativeApi {
     shizuku: ShizukuStatus.notInstalled,
   );
 
+  /// openUrl 的紀錄與回傳值。
+  final List<String> openedUrls = [];
+  bool openUrlResult = true;
+
   /// 每次查詢的紀錄。
   final List<UsageQuery> queries = [];
 
@@ -99,5 +103,11 @@ class FakeNativeApi implements NativeApi {
   Future<bool> launchShizuku() async => true;
 
   @override
-  Future<bool> openUrl(String url) async => true;
+  Future<bool> openUrl(String url) async {
+    openedUrls.add(url);
+    return openUrlResult;
+  }
+
+  @override
+  Future<String?> getAppVersion() async => '1.2.3';
 }

@@ -237,7 +237,7 @@ class AppUsageEntry {
   final Traffic traffic;
 
   String get label => packages.map((p) => p.label).toSet().join(' / ');
-  String get packageNames => packages.map((p) => p.packageName).join('、');
+  String get packageNames => packages.map((p) => p.packageName).join(', ');
 }
 
 /// 選擇應用畫面的資料：所有已安裝應用 + 這段期間的用量。
@@ -300,6 +300,9 @@ abstract class NativeApi {
   Future<ShizukuPermissionResult> requestShizukuPermission();
   Future<bool> launchShizuku();
   Future<bool> openUrl(String url);
+
+  /// 這個 App 的版本名稱（versionName）；查不到時回傳 null。
+  Future<String?> getAppVersion();
   Future<List<SimInfo>> listSims();
   Future<UsageResult> queryUsage(UsageQuery query);
   Future<AppUsageResult> queryUsageByApp({
@@ -369,6 +372,10 @@ class MethodChannelNativeApi implements NativeApi {
   @override
   Future<bool> openUrl(String url) async =>
       await _channel.invokeMethod<bool>('openUrl', {'url': url}) ?? false;
+
+  @override
+  Future<String?> getAppVersion() =>
+      _channel.invokeMethod<String>('getAppVersion');
 
   @override
   Future<List<SimInfo>> listSims() async {

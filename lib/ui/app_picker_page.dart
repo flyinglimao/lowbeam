@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/native_api.dart';
+import '../l10n/l10n.dart';
 import '../logic/format.dart';
 import '../logic/period_calculator.dart';
-import '../logic/time_zone.dart';
 import '../models/watch_config.dart';
 import '../state/app_controller.dart';
 import 'messages.dart';
@@ -140,19 +140,22 @@ class _AppPickerPageState extends State<AppPickerPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final result = _result;
     final count = _selected.length + (_tethering ? 1 : 0) + (_removed ? 1 : 0);
     return Scaffold(
       appBar: AppBar(
-        title: Text(count == 0 ? '選擇應用' : '選擇應用（已選 $count 項）'),
-        actions: [TextButton(onPressed: _done, child: const Text('完成'))],
+        title: Text(
+          count == 0 ? l10n.pickerTitle : l10n.pickerTitleCount(count),
+        ),
+        actions: [TextButton(onPressed: _done, child: Text(l10n.commonDone))],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(64),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: SearchBar(
               controller: _search,
-              hintText: '搜尋應用名稱或 package',
+              hintText: l10n.pickerSearchHint,
               leading: const Icon(Icons.search_rounded),
               elevation: const WidgetStatePropertyAll(0),
               onChanged: (_) => setState(() {}),
@@ -172,7 +175,7 @@ class _AppPickerPageState extends State<AppPickerPage> {
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Text(
-                  '讀取應用清單失敗：$_loadError',
+                  l10n.pickerLoadFailed('$_loadError'),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -188,6 +191,7 @@ class _AppPickerPageState extends State<AppPickerPage> {
     ThemeData theme,
     AppUsageResult result,
   ) {
+    final l10n = context.l10n;
     final apps = _visibleApps(result);
     final failure = result.failure;
     final showUsage = failure == null;
@@ -206,16 +210,16 @@ class _AppPickerPageState extends State<AppPickerPage> {
         ),
         _SpecialTile(
           icon: Icons.wifi_tethering_rounded,
-          title: '熱點分享',
-          subtitle: '分享給其他裝置的流量（tethering）',
+          title: l10n.specialTethering,
+          subtitle: l10n.pickerTetheringSubtitle,
           usage: usage(result.tethering),
           value: _tethering,
           onChanged: (v) => setState(() => _tethering = v),
         ),
         _SpecialTile(
           icon: Icons.delete_sweep_outlined,
-          title: '已移除的應用',
-          subtitle: '已經解除安裝的應用留下的流量（removed）',
+          title: l10n.specialRemoved,
+          subtitle: l10n.pickerRemovedSubtitle,
           usage: usage(result.removed),
           value: _removed,
           onChanged: (v) => setState(() => _removed = v),
@@ -226,7 +230,7 @@ class _AppPickerPageState extends State<AppPickerPage> {
             padding: const EdgeInsets.all(32),
             child: Center(
               child: Text(
-                searching ? '沒有符合的應用' : '沒有找到已安裝的應用',
+                searching ? l10n.pickerNoMatch : l10n.pickerNoApps,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -247,7 +251,7 @@ class _AppPickerPageState extends State<AppPickerPage> {
             ),
             subtitle: Text(
               app.packages.length > 1
-                  ? '共用同一個 UID：${app.packageNames}'
+                  ? l10n.pickerSharedUid(app.packageNames)
                   : app.packages.first.packageName,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -288,13 +292,18 @@ class _UsageHint extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final scheme = theme.colorScheme;
     final failure = this.failure;
-    final text = failure == null
-        ? '用量為 ${formatMonthDayTime(toZoneWall(period.start, zoneOffset), toZoneWall(now, zoneOffset))} – '
-              '${formatMonthDayTime(toZoneWall(period.effectiveEnd(now), zoneOffset), toZoneWall(now, zoneOffset))}'
-              '${zoneOffset == null ? '' : '（${offsetLabel(zoneOffset!.inMinutes)}）'}（不套用來源篩選），依用量排序。'
-        : '${describeFailure(failure, config).title}：${describeFailure(failure, config).body}';
+    final String text;
+    if (failure == null) {
+      text = l10n.pickerUsageHint(
+        describeRange(period, now, l10n, zoneOffset: zoneOffset),
+      );
+    } else {
+      final message = describeFailure(failure, config, l10n);
+      text = l10n.failTitleBody(message.body, message.title);
+    }
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
       padding: const EdgeInsets.all(12),
