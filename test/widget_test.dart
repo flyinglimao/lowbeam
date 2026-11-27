@@ -426,4 +426,24 @@ void main() {
       );
     });
   });
+
+  testWidgets('可以替設定選時區（例如日本時間），並存起來', (tester) async {
+    final controller = await pump(tester);
+    await tester.tap(find.text('新增設定').last);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('裝置時區'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('zone')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('UTC+09:00（日本、韓國）').last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('（UTC+09:00）'), findsWidgets);
+
+    await tester.enterText(find.byType(TextFormField).first, '日本門號');
+    await tester.tap(find.widgetWithText(FilledButton, '儲存'));
+    await tester.pumpAndSettle();
+    expect(controller.configs.single.utcOffsetMinutes, 540);
+    // 卡片上標示時區。
+    expect(find.textContaining('（UTC+09:00）'), findsOneWidget);
+  });
 }

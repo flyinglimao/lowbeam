@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/native_api.dart';
 import '../logic/format.dart';
 import '../logic/period_calculator.dart';
+import '../logic/time_zone.dart';
 import '../models/watch_config.dart';
 import '../state/app_controller.dart';
 import 'messages.dart';
@@ -26,6 +27,7 @@ class AppPickerPage extends StatefulWidget {
     super.key,
     required this.controller,
     required this.period,
+    this.zoneOffset,
     required this.roaming,
     required this.sim,
     required this.config,
@@ -36,6 +38,9 @@ class AppPickerPage extends StatefulWidget {
 
   /// 顯示用量所用的期間、漫遊與 SIM（來自正在編輯的設定，不套用來源篩選）。
   final ResolvedPeriod period;
+
+  /// 顯示日期用的時區（null = 裝置時區）。
+  final Duration? zoneOffset;
   final RoamingMode roaming;
   final SimSelection sim;
 
@@ -193,6 +198,7 @@ class _AppPickerPageState extends State<AppPickerPage> {
     return ListView(
       children: [
         _UsageHint(
+          zoneOffset: widget.zoneOffset,
           period: widget.period,
           now: widget.controller.now(),
           failure: failure,
@@ -266,12 +272,14 @@ class _AppPickerPageState extends State<AppPickerPage> {
 
 class _UsageHint extends StatelessWidget {
   const _UsageHint({
+    required this.zoneOffset,
     required this.period,
     required this.now,
     required this.failure,
     required this.config,
   });
 
+  final Duration? zoneOffset;
   final ResolvedPeriod period;
   final DateTime now;
   final UsageFailure? failure;
@@ -283,8 +291,9 @@ class _UsageHint extends StatelessWidget {
     final scheme = theme.colorScheme;
     final failure = this.failure;
     final text = failure == null
-        ? '用量為 ${formatMonthDayTime(period.start, now)} – '
-              '${formatMonthDayTime(period.effectiveEnd(now), now)}（不套用來源篩選），依用量排序。'
+        ? '用量為 ${formatMonthDayTime(toZoneWall(period.start, zoneOffset), toZoneWall(now, zoneOffset))} – '
+              '${formatMonthDayTime(toZoneWall(period.effectiveEnd(now), zoneOffset), toZoneWall(now, zoneOffset))}'
+              '${zoneOffset == null ? '' : '（${offsetLabel(zoneOffset!.inMinutes)}）'}（不套用來源篩選），依用量排序。'
         : '${describeFailure(failure, config).title}：${describeFailure(failure, config).body}';
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),

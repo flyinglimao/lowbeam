@@ -1,4 +1,5 @@
 import '../models/watch_config.dart';
+import 'time_zone.dart';
 
 /// 系統只保留約 90 天的統計；開始時間比這更早就可能不完整。
 const int kStatsRetentionDays = 90;
@@ -27,8 +28,15 @@ final class ResolvedPeriod {
   String toString() => 'ResolvedPeriod($start – $end)';
 }
 
-/// 把期間設定依 [now] 換算成實際區間。全部用本地時間。
-ResolvedPeriod resolvePeriod(PeriodSpec spec, DateTime now) => switch (spec) {
+/// 把期間設定依 [now] 換算成實際區間。
+///
+/// [zoneOffset] 是這組設定指定的時區（固定 UTC 偏移）；null 代表裝置時區。
+/// 帳單週期的「每月 N 日 HH:mm」就是依這個時區的牆上時間算的。
+ResolvedPeriod resolvePeriod(
+  PeriodSpec spec,
+  DateTime now, {
+  Duration? zoneOffset,
+}) => switch (spec) {
   FixedPeriod(:final start, :final end) => ResolvedPeriod(
     start: start,
     end: end,
@@ -37,26 +45,43 @@ ResolvedPeriod resolvePeriod(PeriodSpec spec, DateTime now) => switch (spec) {
     start: now.subtract(Duration(days: days)),
     end: now,
   ),
-  BillingPeriod() => _resolveBilling(spec, now),
+  BillingPeriod() => _resolveBilling(spec, now, zoneOffset),
 };
 
-ResolvedPeriod _resolveBilling(BillingPeriod spec, DateTime now) {
+ResolvedPeriod _resolveBilling(
+  BillingPeriod spec,
+  DateTime now,
+  Duration? offset,
+) {
+  final utc = offset != null;
+  final wallNow = toZoneWall(now, offset);
   // 本月的重置時間點；還沒到的話，這一期從上個月的重置時間點開始。
-  final thisMonth = billingResetAt(now.year, now.month, spec);
-  final start = thisMonth.isAfter(now)
-      ? billingResetAt(now.year, now.month - 1, spec)
+  final thisMonth = billingResetAt(wallNow.year, wallNow.month, spec, utc: utc);
+  final start = thisMonth.isAfter(wallNow)
+      ? billingResetAt(wallNow.year, wallNow.month - 1, spec, utc: utc)
       : thisMonth;
-  final end = billingResetAt(start.year, start.month + 1, spec);
-  return ResolvedPeriod(start: start, end: end);
+  final end = billingResetAt(start.year, start.month + 1, spec, utc: utc);
+  return ResolvedPeriod(
+    start: fromZoneWall(start, offset),
+    end: fromZoneWall(end, offset),
+  );
 }
 
-/// 某年某月的重置時間點。[day] 超過該月天數時用月底。
-/// [month] 允許超出 1..12（會自動進退位）。
-DateTime billingResetAt(int year, int month, BillingPeriod spec) {
+/// 某年某月的重置時間點（牆上時間）。[day] 超過該月天數時用月底。
+/// [month] 允許超出 1..12（會自動進退位）。[utc] 為 true 時回傳 UTC 旗標的 DateTime，
+/// 用來表示「指定時區的牆上時間」，避免被裝置時區的夏令時間影響。
+DateTime billingResetAt(
+  int year,
+  int month,
+  BillingPeriod spec, {
+  bool utc = false,
+}) {
   // DateTime(year, month + 1, 0) 是該月最後一天。
-  final daysInMonth = DateTime(year, month + 1, 0).day;
+  final daysInMonth = DateTime.utc(year, month + 1, 0).day;
   final day = spec.day > daysInMonth ? daysInMonth : spec.day;
-  return DateTime(year, month, day, spec.hour, spec.minute);
+  return utc
+      ? DateTime.utc(year, month, day, spec.hour, spec.minute)
+      : DateTime(year, month, day, spec.hour, spec.minute);
 }
 
 /// 區間開始時間是否早於系統保留期限，統計可能不完整。

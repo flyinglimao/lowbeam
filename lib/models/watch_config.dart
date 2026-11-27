@@ -348,6 +348,7 @@ final class WatchConfig {
     this.roaming = RoamingMode.all,
     this.source = const SourceSpec(),
     this.sim = const SimSelection.all(),
+    this.utcOffsetMinutes,
   });
 
   final String id;
@@ -356,6 +357,13 @@ final class WatchConfig {
   final RoamingMode roaming;
   final SourceSpec source;
   final SimSelection sim;
+
+  /// 這組設定使用的時區（固定 UTC 偏移，分鐘）；null = 裝置時區。
+  /// 影響帳單週期的重置時間點，以及固定區間輸入的時間、畫面上顯示的日期。
+  final int? utcOffsetMinutes;
+
+  Duration? get zoneOffset =>
+      utcOffsetMinutes == null ? null : Duration(minutes: utcOffsetMinutes!);
 
   /// 預設：每月 1 日 00:00 重置的帳單週期。
   factory WatchConfig.draft() => WatchConfig(
@@ -371,6 +379,8 @@ final class WatchConfig {
     RoamingMode? roaming,
     SourceSpec? source,
     SimSelection? sim,
+    int? utcOffsetMinutes,
+    bool useDeviceZone = false,
   }) => WatchConfig(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -378,6 +388,10 @@ final class WatchConfig {
     roaming: roaming ?? this.roaming,
     source: source ?? this.source,
     sim: sim ?? this.sim,
+    // 要把時區改回「裝置時區」（null）時傳 useDeviceZone: true。
+    utcOffsetMinutes: useDeviceZone
+        ? null
+        : (utcOffsetMinutes ?? this.utcOffsetMinutes),
   );
 
   Map<String, Object?> toJson() => {
@@ -387,6 +401,7 @@ final class WatchConfig {
     'roaming': roaming.wire,
     'source': source.toJson(),
     'sim': sim.toJson(),
+    if (utcOffsetMinutes != null) 'utcOffsetMinutes': utcOffsetMinutes,
   };
 
   factory WatchConfig.fromJson(Map<String, Object?> json) => WatchConfig(
@@ -396,6 +411,9 @@ final class WatchConfig {
     roaming: RoamingMode.parse(json['roaming']),
     source: SourceSpec.fromJson(_asMap(json['source'])),
     sim: SimSelection.fromJson(_asMap(json['sim'])),
+    utcOffsetMinutes: json['utcOffsetMinutes'] is num
+        ? (json['utcOffsetMinutes']! as num).toInt().clamp(-720, 840)
+        : null,
   );
 
   @override
@@ -406,10 +424,12 @@ final class WatchConfig {
       other.period == period &&
       other.roaming == roaming &&
       other.source == source &&
-      other.sim == sim;
+      other.sim == sim &&
+      other.utcOffsetMinutes == utcOffsetMinutes;
 
   @override
-  int get hashCode => Object.hash(id, name, period, roaming, source, sim);
+  int get hashCode =>
+      Object.hash(id, name, period, roaming, source, sim, utcOffsetMinutes);
 
   static final _random = Random();
 

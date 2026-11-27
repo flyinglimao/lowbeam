@@ -256,7 +256,11 @@ class AppController extends ChangeNotifier {
 
   Future<void> _queryOne(WatchConfig config) async {
     final now = _clock();
-    final period = resolvePeriod(config.period, now);
+    final period = resolvePeriod(
+      config.period,
+      now,
+      zoneOffset: config.zoneOffset,
+    );
     UsageResult result;
     final sim = resolveSim(config.sim);
     if (sim == null) {
