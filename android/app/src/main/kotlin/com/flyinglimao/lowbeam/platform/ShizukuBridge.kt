@@ -19,7 +19,6 @@ class ShizukuBridge(private val context: Context) {
 
     // 短時間快取，避免每次重新整理都跑一趟 binder；過期後重讀，換卡也不會讀到舊值。
     private val imsiCache = HashMap<Int, Pair<String, Long>>()
-    private val iccidCache = HashMap<Int, Pair<String, Long>>()
 
     private val connection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName, binder: IBinder?) {
@@ -36,6 +35,9 @@ class ShizukuBridge(private val context: Context) {
 
     @Volatile
     private var pendingLatch: CountDownLatch? = null
+
+    @Volatile
+    private var lastBindError: String? = null
 
     private val serviceArgs by lazy {
         Shizuku.UserServiceArgs(
@@ -115,40 +117,39 @@ class ShizukuBridge(private val context: Context) {
         }
     }
 
-    /** 讀取訂閱者識別碼（IMSI）。Shizuku 沒準備好或讀不到時回傳 null。會阻塞，請在背景執行緒呼叫。 */
-    fun subscriberId(subscriptionId: Int): String? =
-        cached(imsiCache, subscriptionId) { transact(SubscriberIdService.CODE_SUBSCRIBER_ID, subscriptionId) }
+    /** 一次讀取的結果：成功有 [value]，失敗有 [error]（給使用者看的原因）。 */
+    data class Lookup(val value: String?, val error: String?)
 
-    /** 讀取 SIM 序號（ICCID）。 */
-    fun iccid(subscriptionId: Int): String? =
-        cached(iccidCache, subscriptionId) { transact(SubscriberIdService.CODE_ICCID, subscriptionId) }
-
-    private inline fun cached(
-        cache: HashMap<Int, Pair<String, Long>>,
-        key: Int,
-        load: () -> String?,
-    ): String? {
+    /** 讀取訂閱者識別碼（IMSI）。會阻塞，請在背景執行緒呼叫。 */
+    fun subscriberId(subscriptionId: Int): Lookup {
         val now = System.currentTimeMillis()
-        synchronized(cache) {
-            cache[key]?.let { (value, at) -> if (now - at < CACHE_TTL_MS) return value }
+        synchronized(imsiCache) {
+            imsiCache[subscriptionId]?.let { (value, at) ->
+                if (now - at < CACHE_TTL_MS) return Lookup(value, null)
+            }
         }
-        val value = load() ?: return null
-        synchronized(cache) { cache[key] = value to now }
-        return value
+        val result = transact(subscriptionId)
+        result.value?.let { value ->
+            synchronized(imsiCache) { imsiCache[subscriptionId] = value to now }
+        }
+        return result
     }
 
-    private fun transact(code: Int, subscriptionId: Int): String? {
-        val binder = ensureService() ?: return null
+    private fun transact(subscriptionId: Int): Lookup {
+        val binder = ensureService()
+            ?: return Lookup(null, lastBindError ?: "無法連上 Shizuku 服務")
         val data = Parcel.obtain()
         val reply = Parcel.obtain()
         return try {
             data.writeInterfaceToken(SubscriberIdService.DESCRIPTOR)
             data.writeInt(subscriptionId)
-            binder.transact(code, data, reply, 0)
+            binder.transact(SubscriberIdService.CODE_SUBSCRIBER_ID, data, reply, 0)
             reply.readException()
-            reply.readString()
-        } catch (_: Throwable) {
-            null
+            val value = reply.readString()
+            val error = reply.readString()
+            Lookup(value, if (value == null) (error ?: "未知原因") else null)
+        } catch (t: Throwable) {
+            Lookup(null, "${t.javaClass.simpleName}: ${t.message}")
         } finally {
             data.recycle()
             reply.recycle()
@@ -158,13 +159,20 @@ class ShizukuBridge(private val context: Context) {
     @Synchronized
     private fun ensureService(): IBinder? {
         service?.takeIf { it.pingBinder() }?.let { return it }
-        if (state() != ShizukuState.READY) return null
+        lastBindError = null
+        if (state() != ShizukuState.READY) {
+            lastBindError = "Shizuku 尚未就緒"
+            return null
+        }
         val latch = CountDownLatch(1)
         pendingLatch = latch
         try {
             Shizuku.bindUserService(serviceArgs, connection)
-            latch.await(BIND_TIMEOUT_SECONDS, TimeUnit.SECONDS)
-        } catch (_: Throwable) {
+            if (!latch.await(BIND_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
+                lastBindError = "Shizuku 服務啟動逾時（${BIND_TIMEOUT_SECONDS} 秒）"
+            }
+        } catch (t: Throwable) {
+            lastBindError = "Shizuku 服務啟動失敗：${t.javaClass.simpleName}: ${t.message}"
             return null
         } finally {
             pendingLatch = null

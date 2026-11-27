@@ -218,7 +218,7 @@ final class SimSelection {
 
   final bool specific;
 
-  /// 穩定識別（ICCID）。指定 SIM 時一定有值。
+  /// 穩定識別（由 IMSI 雜湊而來）。指定 SIM 時一定有值。
   final String? key;
 
   /// 儲存當下的顯示名稱；那張卡不在時還能顯示給使用者看。

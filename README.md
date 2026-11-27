@@ -43,7 +43,8 @@ Android 10 以後，一般 App 讀不到 SIM 的訂閱者識別碼（`subscriber
 - Shizuku 沒安裝 / 沒執行 / 沒授權時：
   - 編輯畫面裡指定 SIM 的選項會停用，並說明原因；
   - 已經指定 SIM 的卡片會顯示「需要 Shizuku」。**不會偷偷改成全部 SIM 的數字**（這個行為有單元測試）。
-- 指定 SIM 的設定存的是 **ICCID**（外加儲存當下的顯示名稱）。那張卡不在了，卡片會顯示「找不到這張 SIM」。
+- 指定 SIM 的設定存的是由 IMSI 算出的**雜湊識別**（不存 IMSI 原值），外加儲存當下的顯示名稱。那張卡不在了，卡片會顯示「找不到這張 SIM」。
+- 讀不到識別碼時，畫面會顯示具體原因（例如 Shizuku 服務逾時、系統回傳空值）。
 
 ## 技術選擇
 
@@ -75,7 +76,7 @@ Dart 端的期間計算（帳單週期、最近 N 天）在 `lib/logic/period_ca
 - **指定 SIM 需要 Shizuku**，而且（非 root 的情況下）Shizuku 在手機重新開機後需要重新啟動。
 - 沒有任何已安裝 package 對應的系統 UID（例如 root、DNS 解析等）不會出現在選擇應用畫面，它們的流量只會算在「全部」裡。
 - 與其他 package 共用 UID 的應用，用量是整個 UID 的總和，無法再細分。
-- SIM 識別用 ICCID；eSIM 換 profile 後 ICCID 會變，等同換了一張卡。
+- SIM 識別來自 IMSI；eSIM 換 profile 後 IMSI 會變，等同換了一張卡。
 - 數字以 1000 為進位（1 GB = 1000 MB），與電信業者計費一致。
 - 只處理主要使用者（user 0）的應用；工作資料夾等其他使用者的 UID 會被視為其他來源，不會出現在應用清單。
 
@@ -183,7 +184,7 @@ build universal APK → Kotlin 單元測試 → 用 `apksigner verify --print-ce
 如果之前選了「拒絕且不再詢問」，要打開 Shizuku，到授權管理裡手動允許 Lowbeam。
 
 實作上，Lowbeam 透過 Shizuku 的 UserService 在 shell 身分的程序裡，直接對 `iphonesubinfo` 做 binder transaction
-（`getSubscriberIdForSubscriber`、`getIccSerialNumberForSubscriber`）；transaction code 在執行時從
+（`getSubscriberIdForSubscriber`）；transaction code 在執行時從
 `IPhoneSubInfo$Stub` 讀取，所以不綁定 Android 版本。做法參考開源專案
 [leekleak/traffic-light](https://github.com/leekleak/traffic-light)（MIT）。
 
