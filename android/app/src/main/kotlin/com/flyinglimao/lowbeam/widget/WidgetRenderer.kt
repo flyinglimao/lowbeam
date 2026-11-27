@@ -69,7 +69,7 @@ object WidgetRenderer {
         ctx, widgetId,
         WidgetState(
             name = "Lowbeam",
-            periodText = "點一下開啟 App",
+            periodText = ctx.getString(R.string.widget_tap_to_open),
             total = null,
             chips = emptyList(),
             message = message,

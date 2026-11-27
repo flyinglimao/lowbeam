@@ -9,6 +9,7 @@ import java.time.Instant
 import java.time.ZoneOffset
 
 class WidgetModelTest {
+    private val zh = testStrings("values-zh-rTW")
     private val now = Instant.parse("2026-11-26T12:00:00Z")
     private val utc = ZoneOffset.UTC
 
@@ -25,7 +26,7 @@ class WidgetModelTest {
 
     @Test
     fun ok_showsTotalOnly_withoutSplittingUpAndDown() {
-        val s = WidgetModel.build(config(), emptyList(), 1024, now, utc, UsageOutcome.Ok(3_000_000_000L, 500_000_000L))
+        val s = WidgetModel.build(config(), emptyList(), 1024, now, utc, UsageOutcome.Ok(3_000_000_000L, 500_000_000L), zh)
         assertEquals("3.26 GB", s.total)
         assertEquals("本月帳單", s.name)
         assertEquals("每月 1 日 00:00 重置 · 11/01 – 11/26", s.periodText)
@@ -35,7 +36,7 @@ class WidgetModelTest {
 
     @Test
     fun unitBaseIsRespected() {
-        val s = WidgetModel.build(config(), emptyList(), 1000, now, utc, UsageOutcome.Ok(3_000_000_000L, 500_000_000L))
+        val s = WidgetModel.build(config(), emptyList(), 1000, now, utc, UsageOutcome.Ok(3_000_000_000L, 500_000_000L), zh)
         assertEquals("3.50 GB", s.total)
     }
 
@@ -54,17 +55,17 @@ class WidgetModelTest {
                 WidgetChip(ChipKind.TETHER, "熱點分享"),
                 WidgetChip(ChipKind.NEUTRAL, "已移除的應用"),
             ),
-            WidgetModel.chips(c, emptyList()),
+            WidgetModel.chips(c, emptyList(), zh),
         )
         assertEquals(
             WidgetChip(ChipKind.TETHER, "僅熱點分享"),
-            WidgetModel.chips(config(source = SourceConfig("onlyTethering", emptyList(), false, false)), emptyList())[1],
+            WidgetModel.chips(config(source = SourceConfig("onlyTethering", emptyList(), false, false)), emptyList(), zh)[1],
         )
         assertEquals(
             WidgetChip(ChipKind.NEUTRAL, "未選擇應用"),
-            WidgetModel.chips(config(source = SourceConfig("apps", emptyList(), false, false)), emptyList())[1],
+            WidgetModel.chips(config(source = SourceConfig("apps", emptyList(), false, false)), emptyList(), zh)[1],
         )
-        assertEquals(WidgetChip(ChipKind.ROAMING, "僅非漫遊"), WidgetModel.chips(config(roaming = "none"), emptyList())[1])
+        assertEquals(WidgetChip(ChipKind.ROAMING, "僅非漫遊"), WidgetModel.chips(config(roaming = "none"), emptyList(), zh)[1])
     }
 
     @Test
@@ -72,7 +73,7 @@ class WidgetModelTest {
         val c = config(sim = SimConfig(true, "saved:s1", "舊名稱", null, "s1"))
         val req = WidgetModel.simRequest(c, listOf(savedJapan))
         assertEquals(SimRequest.Specific("saved:s1", "440101234567890"), req)
-        assertEquals("日本主卡", WidgetModel.simLabel(c, listOf(savedJapan)))
+        assertEquals("日本主卡", WidgetModel.simLabel(c, listOf(savedJapan), zh))
     }
 
     @Test
@@ -82,6 +83,7 @@ class WidgetModelTest {
         val s = WidgetModel.build(
             c, emptyList(), 1024, now, utc,
             UsageOutcome.Fail("sim_missing", WidgetModel.KEY_DELETED_SIM),
+            zh,
         )
         assertEquals("這張 SIM 已被刪除", s.message)
         assertNull(s.total)
@@ -97,19 +99,20 @@ class WidgetModelTest {
 
     @Test
     fun failureMessages_areShortAndPlain() {
-        assertEquals("需要 Shizuku", WidgetModel.failureMessage(UsageOutcome.Fail("shizuku_required")))
-        assertEquals("找不到這張 SIM", WidgetModel.failureMessage(UsageOutcome.Fail("sim_missing")))
-        assertEquals("尚未允許存取使用情況", WidgetModel.failureMessage(UsageOutcome.Fail("usage_access")))
-        assertEquals("查詢失敗", WidgetModel.failureMessage(UsageOutcome.Fail("query_failed")))
+        assertEquals("需要 Shizuku", WidgetModel.failureMessage(UsageOutcome.Fail("shizuku_required"), zh))
+        assertEquals("找不到這張 SIM", WidgetModel.failureMessage(UsageOutcome.Fail("sim_missing"), zh))
+        assertEquals("尚未允許存取使用情況", WidgetModel.failureMessage(UsageOutcome.Fail("usage_access"), zh))
+        assertEquals("查詢失敗", WidgetModel.failureMessage(UsageOutcome.Fail("query_failed"), zh))
     }
 
     @Test
     fun notes_forCarrierMismatchAndIncompleteData() {
-        val mismatch = WidgetModel.build(config(), emptyList(), 1024, now, utc, UsageOutcome.Ok(1, 1, "carrier_mismatch"))
+        val mismatch = WidgetModel.build(config(), emptyList(), 1024, now, utc, UsageOutcome.Ok(1, 1, "carrier_mismatch"), zh)
         assertEquals("可能已經換卡", mismatch.message)
         assertEquals(false, mismatch.isFailure)
         val old = WidgetModel.build(
             config(period = PeriodSpec.Recent(120)), emptyList(), 1024, now, utc, UsageOutcome.Ok(1, 1),
+            zh,
         )
         assertEquals("資料可能不完整", old.message)
     }
@@ -119,13 +122,14 @@ class WidgetModelTest {
         val s = WidgetModel.build(
             config(offset = 540), emptyList(), 1024,
             Instant.parse("2026-11-26T15:30:00Z"), ZoneOffset.UTC, UsageOutcome.Ok(0, 0),
+            zh,
         )
         assertEquals("每月 1 日 00:00 重置 · 11/01 – 11/27（UTC+09:00）", s.periodText)
     }
 
     @Test
     fun emptyName_showsPlaceholder() {
-        assertEquals("未命名", WidgetModel.build(config(name = ""), emptyList(), 1024, now, utc, UsageOutcome.Ok(0, 0)).name)
-        assertNotNull(WidgetModel.build(config(), emptyList(), 1024, now, utc, UsageOutcome.Ok(0, 0)))
+        assertEquals("未命名", WidgetModel.build(config(name = ""), emptyList(), 1024, now, utc, UsageOutcome.Ok(0, 0), zh).name)
+        assertNotNull(WidgetModel.build(config(), emptyList(), 1024, now, utc, UsageOutcome.Ok(0, 0), zh))
     }
 }

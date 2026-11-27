@@ -1,8 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 預設（中文、日文以外的語言）：English -->
 <resources>
-    <string name="widget_description">單一觀察設定的行動網路用量</string>
-    <string name="widget_pick_title">要顯示哪一組設定？</string>
-    <string name="widget_no_config">還沒有觀察設定。請先打開 Lowbeam 新增一組，再回來加入 widget。</string>
-    <string name="widget_open_app">開啟 Lowbeam</string>
-    <string name="widget_refresh">重新整理</string>
+    <string name="widget_description">Mobile data usage for one watch</string>
+    <string name="widget_pick_title">Which watch should this widget show?</string>
+    <string name="widget_no_config">No watches yet. Open Lowbeam and create one, then add the widget again.</string>
+    <string name="widget_open_app">Open Lowbeam</string>
+    <string name="widget_refresh">Refresh</string>
+    <string name="widget_tap_to_open">Tap to open the app</string>
+    <string name="widget_update_failed">Update failed</string>
+    <string name="widget_not_bound">No watch selected yet</string>
+    <string name="widget_config_deleted">This watch was deleted</string>
+    <string name="widget_unnamed">Untitled</string>
+    <string name="widget_sim_all">All SIMs</string>
+    <string name="widget_roaming_only">Roaming only</string>
+    <string name="widget_roaming_none">Non-roaming only</string>
+    <string name="widget_exclude_tethering">Exclude tethering</string>
+    <string name="widget_only_tethering">Tethering only</string>
+    <string name="widget_app_count_one">%1$d app</string>
+    <string name="widget_app_count_other">%1$d apps</string>
+    <string name="widget_tethering">Tethering</string>
+    <string name="widget_removed_apps">Uninstalled apps</string>
+    <string name="widget_no_apps">No apps selected</string>
+    <string name="widget_fail_usage_access">Usage access isn’t allowed yet</string>
+    <string name="widget_fail_phone">Phone permission isn’t allowed yet</string>
+    <string name="widget_fail_shizuku">Shizuku required</string>
+    <string name="widget_fail_sim_deleted">This SIM was deleted</string>
+    <string name="widget_fail_sim_missing">Can’t find this SIM</string>
+    <string name="widget_fail_sim_id">Can’t read this SIM’s data</string>
+    <string name="widget_fail_query">Query failed</string>
+    <string name="widget_note_carrier_mismatch">The SIM may have been swapped</string>
+    <string name="widget_note_incomplete">Data may be incomplete</string>
+    <string name="widget_period_fixed">Fixed range · %1$s – %2$s</string>
+    <string name="widget_period_billing">Resets on day %1$d at %2$s · %3$s – %4$s</string>
+    <string name="widget_period_recent_one">Last %1$d day · %2$s – %3$s</string>
+    <string name="widget_period_recent_other">Last %1$d days · %2$s – %3$s</string>
+    <string name="widget_zone_suffix">" (%1$s)"</string>
 </resources>

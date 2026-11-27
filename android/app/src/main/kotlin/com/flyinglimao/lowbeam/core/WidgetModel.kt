@@ -1,5 +1,6 @@
 package com.flyinglimao.lowbeam.core
 
+import com.flyinglimao.lowbeam.R
 import java.time.Instant
 import java.time.ZoneId
 
@@ -47,43 +48,49 @@ object WidgetModel {
         return SimRequest.Specific(sim.key.orEmpty(), sim.imsi)
     }
 
-    fun simLabel(config: WatchConfigModel, savedSims: List<SavedSimConfig>): String {
+    fun simLabel(config: WatchConfigModel, savedSims: List<SavedSimConfig>, strings: WidgetStrings): String {
         val sim = config.sim
-        if (!sim.specific) return "全部 SIM"
+        if (!sim.specific) return strings.get(R.string.widget_sim_all)
         return savedSimOf(config, savedSims)?.name ?: sim.label ?: "SIM"
     }
 
-    fun chips(config: WatchConfigModel, savedSims: List<SavedSimConfig>): List<WidgetChip> {
-        val out = mutableListOf(WidgetChip(ChipKind.SIM, simLabel(config, savedSims)))
+    fun chips(config: WatchConfigModel, savedSims: List<SavedSimConfig>, strings: WidgetStrings): List<WidgetChip> {
+        val out = mutableListOf(WidgetChip(ChipKind.SIM, simLabel(config, savedSims, strings)))
         when (config.roaming) {
-            "only" -> out += WidgetChip(ChipKind.ROAMING, "僅漫遊")
-            "none" -> out += WidgetChip(ChipKind.ROAMING, "僅非漫遊")
+            "only" -> out += WidgetChip(ChipKind.ROAMING, strings.get(R.string.widget_roaming_only))
+            "none" -> out += WidgetChip(ChipKind.ROAMING, strings.get(R.string.widget_roaming_none))
         }
         val s = config.source
         when (s.mode) {
-            "excludeTethering" -> out += WidgetChip(ChipKind.TETHER, "排除熱點分享")
-            "onlyTethering" -> out += WidgetChip(ChipKind.TETHER, "僅熱點分享")
+            "excludeTethering" -> out += WidgetChip(ChipKind.TETHER, strings.get(R.string.widget_exclude_tethering))
+            "onlyTethering" -> out += WidgetChip(ChipKind.TETHER, strings.get(R.string.widget_only_tethering))
             "apps" -> {
                 val parts = buildList {
-                    if (s.packages.isNotEmpty()) add(WidgetChip(ChipKind.NEUTRAL, "${s.packages.size} 個應用"))
-                    if (s.tethering) add(WidgetChip(ChipKind.TETHER, "熱點分享"))
-                    if (s.removed) add(WidgetChip(ChipKind.NEUTRAL, "已移除的應用"))
+                    if (s.packages.isNotEmpty()) {
+                        val count = s.packages.size
+                        val id = if (count == 1) R.string.widget_app_count_one else R.string.widget_app_count_other
+                        add(WidgetChip(ChipKind.NEUTRAL, strings.get(id, count)))
+                    }
+                    if (s.tethering) add(WidgetChip(ChipKind.TETHER, strings.get(R.string.widget_tethering)))
+                    if (s.removed) add(WidgetChip(ChipKind.NEUTRAL, strings.get(R.string.widget_removed_apps)))
                 }
-                out += parts.ifEmpty { listOf(WidgetChip(ChipKind.NEUTRAL, "未選擇應用")) }
+                out += parts.ifEmpty { listOf(WidgetChip(ChipKind.NEUTRAL, strings.get(R.string.widget_no_apps))) }
             }
         }
         return out
     }
 
     /** 查不到時顯示的一行說明（簡短版）。 */
-    fun failureMessage(fail: UsageOutcome.Fail): String = when (fail.code) {
-        "usage_access" -> "尚未允許存取使用情況"
-        "phone_permission" -> "尚未允許電話權限"
-        "shizuku_required" -> "需要 Shizuku"
-        "sim_missing" -> if (fail.detail == KEY_DELETED_SIM) "這張 SIM 已被刪除" else "找不到這張 SIM"
-        "sim_id_unavailable" -> "讀不到這張 SIM 的資料"
-        else -> "查詢失敗"
-    }
+    fun failureMessage(fail: UsageOutcome.Fail, strings: WidgetStrings): String = strings.get(
+        when (fail.code) {
+            "usage_access" -> R.string.widget_fail_usage_access
+            "phone_permission" -> R.string.widget_fail_phone
+            "shizuku_required" -> R.string.widget_fail_shizuku
+            "sim_missing" -> if (fail.detail == KEY_DELETED_SIM) R.string.widget_fail_sim_deleted else R.string.widget_fail_sim_missing
+            "sim_id_unavailable" -> R.string.widget_fail_sim_id
+            else -> R.string.widget_fail_query
+        },
+    )
 
     fun build(
         config: WatchConfigModel,
@@ -92,18 +99,19 @@ object WidgetModel {
         now: Instant,
         deviceZone: ZoneId,
         outcome: UsageOutcome,
+        strings: WidgetStrings,
     ): WidgetState {
         val zone = PeriodCalc.zoneFor(config.utcOffsetMinutes, deviceZone)
         val period = PeriodCalc.resolve(config.period, now, zone)
-        val periodText = Formatting.describePeriod(config.period, period, now, zone, config.utcOffsetMinutes)
-        val name = config.name.ifEmpty { "未命名" }
-        val chips = chips(config, savedSims)
+        val periodText = Formatting.describePeriod(config.period, period, now, zone, config.utcOffsetMinutes, strings)
+        val name = config.name.ifEmpty { strings.get(R.string.widget_unnamed) }
+        val chips = chips(config, savedSims, strings)
         return when (outcome) {
-            is UsageOutcome.Fail -> WidgetState(name, periodText, null, chips, failureMessage(outcome), true)
+            is UsageOutcome.Fail -> WidgetState(name, periodText, null, chips, failureMessage(outcome, strings), true)
             is UsageOutcome.Ok -> {
                 val note = when {
-                    outcome.warning == "carrier_mismatch" -> "可能已經換卡"
-                    PeriodCalc.isPossiblyIncomplete(period.start, now) -> "資料可能不完整"
+                    outcome.warning == "carrier_mismatch" -> strings.get(R.string.widget_note_carrier_mismatch)
+                    PeriodCalc.isPossiblyIncomplete(period.start, now) -> strings.get(R.string.widget_note_incomplete)
                     else -> null
                 }
                 WidgetState(

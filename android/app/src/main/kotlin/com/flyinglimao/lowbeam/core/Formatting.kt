@@ -1,5 +1,6 @@
 package com.flyinglimao.lowbeam.core
 
+import com.flyinglimao.lowbeam.R
 import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
@@ -50,18 +51,32 @@ object Formatting {
         now: Instant,
         zone: ZoneId,
         explicitOffsetMinutes: Int?,
+        strings: WidgetStrings,
     ): String {
         val nowYear = now.atZone(zone).year
         val end = resolved.effectiveEnd(now)
-        val suffix = if (explicitOffsetMinutes == null) "" else "（${offsetLabel(explicitOffsetMinutes)}）"
-        return when (spec) {
-            is PeriodSpec.Fixed ->
-                "固定區間 · ${monthDayTime(resolved.start, nowYear, zone)} – ${monthDayTime(resolved.end, nowYear, zone)}$suffix"
-            is PeriodSpec.Billing ->
-                "每月 ${spec.day} 日 ${two(spec.hour)}:${two(spec.minute)} 重置 · " +
-                    "${monthDay(resolved.start, nowYear, zone)} – ${monthDay(end, nowYear, zone)}$suffix"
-            is PeriodSpec.Recent ->
-                "最近 ${spec.days} 天 · ${monthDay(resolved.start, nowYear, zone)} – ${monthDay(end, nowYear, zone)}$suffix"
+        val suffix = if (explicitOffsetMinutes == null) "" else {
+            strings.get(R.string.widget_zone_suffix, offsetLabel(explicitOffsetMinutes))
         }
+        return when (spec) {
+            is PeriodSpec.Fixed -> strings.get(
+                R.string.widget_period_fixed,
+                monthDayTime(resolved.start, nowYear, zone),
+                monthDayTime(resolved.end, nowYear, zone),
+            )
+            is PeriodSpec.Billing -> strings.get(
+                R.string.widget_period_billing,
+                spec.day,
+                "${two(spec.hour)}:${two(spec.minute)}",
+                monthDay(resolved.start, nowYear, zone),
+                monthDay(end, nowYear, zone),
+            )
+            is PeriodSpec.Recent -> strings.get(
+                if (spec.days == 1) R.string.widget_period_recent_one else R.string.widget_period_recent_other,
+                spec.days,
+                monthDay(resolved.start, nowYear, zone),
+                monthDay(end, nowYear, zone),
+            )
+        } + suffix
     }
 }

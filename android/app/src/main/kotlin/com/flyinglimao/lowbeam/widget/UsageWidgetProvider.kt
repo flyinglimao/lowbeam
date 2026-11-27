@@ -5,11 +5,13 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import com.flyinglimao.lowbeam.R
 import com.flyinglimao.lowbeam.core.PeriodCalc
 import com.flyinglimao.lowbeam.core.RoamingFilter
 import com.flyinglimao.lowbeam.core.UsageOutcome
 import com.flyinglimao.lowbeam.core.WatchConfigModel
 import com.flyinglimao.lowbeam.core.WidgetModel
+import com.flyinglimao.lowbeam.core.WidgetStrings
 import com.flyinglimao.lowbeam.platform.InstalledApps
 import com.flyinglimao.lowbeam.platform.Permissions
 import com.flyinglimao.lowbeam.platform.ShizukuBridge
@@ -76,7 +78,7 @@ class UsageWidgetProvider : AppWidgetProvider() {
                         val views = try {
                             build(app, id)
                         } catch (t: Throwable) {
-                            WidgetRenderer.missing(app, id, "更新失敗")
+                            WidgetRenderer.missing(app, id, app.getString(R.string.widget_update_failed))
                         }
                         manager.updateAppWidget(id, views)
                     }
@@ -88,14 +90,15 @@ class UsageWidgetProvider : AppWidgetProvider() {
 
         private fun build(ctx: Context, widgetId: Int): android.widget.RemoteViews {
             val configId = WidgetStore.boundConfigId(ctx, widgetId)
-                ?: return WidgetRenderer.missing(ctx, widgetId, "尚未選擇要顯示的設定")
+                ?: return WidgetRenderer.missing(ctx, widgetId, ctx.getString(R.string.widget_not_bound))
             val config = WidgetStore.configs(ctx).firstOrNull { it.id == configId }
-                ?: return WidgetRenderer.missing(ctx, widgetId, "這組設定已被刪除")
+                ?: return WidgetRenderer.missing(ctx, widgetId, ctx.getString(R.string.widget_config_deleted))
             val savedSims = WidgetStore.savedSims(ctx)
             val now = Instant.now()
             val deviceZone = ZoneId.systemDefault()
             val outcome = query(ctx, config, savedSims, now, deviceZone)
-            val state = WidgetModel.build(config, savedSims, WidgetStore.unitBase(ctx), now, deviceZone, outcome)
+            val strings = WidgetStrings { id, args -> ctx.getString(id, *args) }
+            val state = WidgetModel.build(config, savedSims, WidgetStore.unitBase(ctx), now, deviceZone, outcome, strings)
             return WidgetRenderer.render(ctx, widgetId, state)
         }
 

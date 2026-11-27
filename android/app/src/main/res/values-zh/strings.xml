@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 中文。要和 values-zh-rTW 完全相同 -->
+<resources>
+    <string name="widget_description">單一觀察設定的行動網路用量</string>
+    <string name="widget_pick_title">要顯示哪一組設定？</string>
+    <string name="widget_no_config">還沒有觀察設定。請先打開 Lowbeam 新增一組，再回來加入 widget。</string>
+    <string name="widget_open_app">開啟 Lowbeam</string>
+    <string name="widget_refresh">重新整理</string>
+    <string name="widget_tap_to_open">點一下開啟 App</string>
+    <string name="widget_update_failed">更新失敗</string>
+    <string name="widget_not_bound">尚未選擇要顯示的設定</string>
+    <string name="widget_config_deleted">這組設定已被刪除</string>
+    <string name="widget_unnamed">未命名</string>
+    <string name="widget_sim_all">全部 SIM</string>
+    <string name="widget_roaming_only">僅漫遊</string>
+    <string name="widget_roaming_none">僅非漫遊</string>
+    <string name="widget_exclude_tethering">排除熱點分享</string>
+    <string name="widget_only_tethering">僅熱點分享</string>
+    <string name="widget_app_count_one">%1$d 個應用</string>
+    <string name="widget_app_count_other">%1$d 個應用</string>
+    <string name="widget_tethering">熱點分享</string>
+    <string name="widget_removed_apps">已移除的應用</string>
+    <string name="widget_no_apps">未選擇應用</string>
+    <string name="widget_fail_usage_access">尚未允許存取使用情況</string>
+    <string name="widget_fail_phone">尚未允許電話權限</string>
+    <string name="widget_fail_shizuku">需要 Shizuku</string>
+    <string name="widget_fail_sim_deleted">這張 SIM 已被刪除</string>
+    <string name="widget_fail_sim_missing">找不到這張 SIM</string>
+    <string name="widget_fail_sim_id">讀不到這張 SIM 的資料</string>
+    <string name="widget_fail_query">查詢失敗</string>
+    <string name="widget_note_carrier_mismatch">可能已經換卡</string>
+    <string name="widget_note_incomplete">資料可能不完整</string>
+    <string name="widget_period_fixed">固定區間 · %1$s – %2$s</string>
+    <string name="widget_period_billing">每月 %1$d 日 %2$s 重置 · %3$s – %4$s</string>
+    <string name="widget_period_recent_one">最近 %1$d 天 · %2$s – %3$s</string>
+    <string name="widget_period_recent_other">最近 %1$d 天 · %2$s – %3$s</string>
+    <string name="widget_zone_suffix">（%1$s）</string>
+</resources>

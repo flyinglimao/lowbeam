@@ -55,7 +55,7 @@ class WidgetConfigActivity : Activity() {
             val list = ListView(this)
             list.adapter = ArrayAdapter(
                 this, android.R.layout.simple_list_item_1,
-                configs.map { it.name.ifEmpty { "未命名" } },
+                configs.map { it.name.ifEmpty { getString(R.string.widget_unnamed) } },
             )
             list.setOnItemClickListener { _, _, position, _ ->
                 WidgetStore.bind(this, widgetId, configs[position].id)

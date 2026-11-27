@@ -8,7 +8,7 @@
 A personal **mobile-data usage watcher** for Android (Flutter + Kotlin).
 
 Create any number of "watches" (a period + conditions) and the home screen shows one card per watch with the **mobile-data** usage under those conditions.
-No live speed meter, no notifications, and Wi-Fi is not counted. A compact home-screen widget is included (its text is currently Traditional Chinese only).
+No live speed meter, no notifications, and Wi-Fi is not counted. A compact home-screen widget is included.
 
 - Android only. `minSdk 26`, `targetSdk 37`. Material 3.
 - UI languages: 正體中文, English, 日本語 (follows the system language; on Android 13+ you can also set it per app in system settings).

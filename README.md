@@ -131,7 +131,8 @@ Dart 端的期間計算（帳單週期、最近 N 天）在 `lib/logic/period_ca
 - 系統語言是任何中文（含簡體、香港）都會顯示正體中文；日文顯示日文；其他語言顯示英文。
 - 在畫面中使用：`context.l10n.xxx`；不是 Widget 的邏輯函式（例如 `describePeriod`）由呼叫端傳入 `AppLocalizations`。
 - 新增或修改字串：先改 `app_zh.arb`（範本，要有 `@key` 的 placeholder 定義），再同步 `app_en.arb`、`app_ja.arb`，最後執行 `flutter gen-l10n`。
-- 新增語言：加一個 `app_<語言代碼>.arb`、在 `resolveAppLocale`（`lib/l10n/l10n.dart`）與 `android/app/src/main/res/xml/locales_config.xml` 補上該語言。
+- 新增語言：加一個 `app_<語言代碼>.arb`、widget 的 `values-<語言代碼>/strings.xml`、在 `resolveAppLocale`（`lib/l10n/l10n.dart`）與 `android/app/src/main/res/xml/locales_config.xml` 補上該語言。
+- 桌面 widget 不經過 Dart，字串在 `android/app/src/main/res/values*/strings.xml`：`values` 是英文（預設）、`values-ja` 是日文，`values-zh` 與 `values-zh-rTW` 是內容相同的兩份正體中文（有單元測試檢查）。換語言後，widget 在下一次更新時套用。
 - 原生（Kotlin）端回傳的診斷訊息（例如 Shizuku 的錯誤原因）是英文技術訊息；固定的說明句子都在 Dart 端翻譯。
 
 ## 開發

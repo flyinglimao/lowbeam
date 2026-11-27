@@ -7,6 +7,7 @@ import java.time.ZoneOffset
 
 /** 與 test/format_test.dart 對應。 */
 class FormattingTest {
+    private val zh = testStrings("values-zh-rTW")
     @Test
     fun formatBytes_base1024() {
         assertEquals("0 B", Formatting.formatBytes(0))
@@ -40,12 +41,12 @@ class FormattingTest {
         val r = PeriodCalc.resolve(billing, now, zone)
         assertEquals(
             "每月 1 日 00:00 重置 · 11/01 – 11/27（UTC+09:00）",
-            Formatting.describePeriod(billing, r, now, zone, 540),
+            Formatting.describePeriod(billing, r, now, zone, 540, zh),
         )
         // 沒指定時區就不標示
         assertEquals(
             "每月 1 日 00:00 重置 · 11/01 – 11/27",
-            Formatting.describePeriod(billing, r, now, zone, null),
+            Formatting.describePeriod(billing, r, now, zone, null, zh),
         )
     }
 
@@ -59,12 +60,12 @@ class FormattingTest {
         )
         assertEquals(
             "固定區間 · 11/10 09:00 – 11/15 22:00（UTC+09:00）",
-            Formatting.describePeriod(fixed, PeriodCalc.resolve(fixed, now, zone), now, zone, 540),
+            Formatting.describePeriod(fixed, PeriodCalc.resolve(fixed, now, zone), now, zone, 540, zh),
         )
         val recent = PeriodSpec.Recent(30)
         assertEquals(
             "最近 30 天 · 10/27 – 11/26",
-            Formatting.describePeriod(recent, PeriodCalc.resolve(recent, now, zone), now, zone, null),
+            Formatting.describePeriod(recent, PeriodCalc.resolve(recent, now, zone), now, zone, null, zh),
         )
     }
 }
