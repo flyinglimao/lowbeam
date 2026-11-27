@@ -1,0 +1,370 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+
+import '../models/watch_config.dart';
+
+enum ShizukuStatus {
+  notInstalled('notInstalled'),
+  notRunning('notRunning'),
+  noPermission('noPermission'),
+  ready('ready');
+
+  const ShizukuStatus(this.wire);
+  final String wire;
+
+  static ShizukuStatus parse(Object? value) => ShizukuStatus.values.firstWhere(
+        (s) => s.wire == value,
+        orElse: () => ShizukuStatus.notInstalled,
+      );
+}
+
+@immutable
+class PermissionState {
+  const PermissionState({
+    required this.usageAccess,
+    required this.phoneState,
+    required this.shizuku,
+  });
+
+  final bool usageAccess;
+  final bool phoneState;
+  final ShizukuStatus shizuku;
+
+  /// 兩個必要權限都有了。
+  bool get requiredGranted => usageAccess && phoneState;
+
+  bool get shizukuReady => shizuku == ShizukuStatus.ready;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PermissionState &&
+      other.usageAccess == usageAccess &&
+      other.phoneState == phoneState &&
+      other.shizuku == shizuku;
+
+  @override
+  int get hashCode => Object.hash(usageAccess, phoneState, shizuku);
+}
+
+@immutable
+class PhonePermissionResult {
+  const PhonePermissionResult({required this.granted, required this.permanentlyDenied});
+  final bool granted;
+  final bool permanentlyDenied;
+}
+
+@immutable
+class ShizukuPermissionResult {
+  const ShizukuPermissionResult({required this.granted, required this.canAskAgain});
+  final bool granted;
+  final bool canAskAgain;
+}
+
+@immutable
+class SimInfo {
+  const SimInfo({
+    required this.subscriptionId,
+    required this.slotIndex,
+    required this.displayName,
+    required this.carrierName,
+    required this.key,
+  });
+
+  final int subscriptionId;
+  final int slotIndex;
+  final String displayName;
+  final String carrierName;
+
+  /// 穩定識別（ICCID）。讀不到時為 null，這張卡就不能被指定。
+  final String? key;
+
+  String get slotLabel => 'SIM ${slotIndex + 1}';
+
+  /// 選單與卡片標籤用的名稱，例如「SIM 1 · Chunghwa」。
+  String get label {
+    final name = displayName.trim().isEmpty ? carrierName.trim() : displayName.trim();
+    return name.isEmpty ? slotLabel : '$slotLabel · $name';
+  }
+
+  factory SimInfo.fromMap(Map<Object?, Object?> map) => SimInfo(
+        subscriptionId: (map['subscriptionId'] as num?)?.toInt() ?? -1,
+        slotIndex: (map['slotIndex'] as num?)?.toInt() ?? 0,
+        displayName: map['displayName'] as String? ?? '',
+        carrierName: map['carrierName'] as String? ?? '',
+        key: (map['key'] as String?)?.isEmpty ?? true ? null : map['key'] as String?,
+      );
+}
+
+/// 一次流量查詢需要的所有條件（時間已換算成毫秒）。
+@immutable
+class UsageQuery {
+  const UsageQuery({
+    required this.start,
+    required this.end,
+    required this.roaming,
+    required this.source,
+    required this.sim,
+  });
+
+  final DateTime start;
+  final DateTime end;
+  final RoamingMode roaming;
+  final SourceSpec source;
+  final SimSelection sim;
+
+  Map<String, Object?> toArgs() => {
+        'start': start.millisecondsSinceEpoch,
+        'end': end.millisecondsSinceEpoch,
+        'roaming': roaming.wire,
+        'source': source.toJson(),
+        'sim': sim.toJson(),
+      };
+}
+
+enum UsageErrorCode {
+  usageAccess('usage_access'),
+  phonePermission('phone_permission'),
+  shizukuRequired('shizuku_required'),
+  simMissing('sim_missing'),
+  simIdUnavailable('sim_id_unavailable'),
+  queryFailed('query_failed');
+
+  const UsageErrorCode(this.wire);
+  final String wire;
+
+  static UsageErrorCode parse(Object? value) => UsageErrorCode.values.firstWhere(
+        (c) => c.wire == value,
+        orElse: () => UsageErrorCode.queryFailed,
+      );
+}
+
+/// 流量查詢結果：成功（[UsageOk]）或失敗並附原因（[UsageFailure]）。
+sealed class UsageResult {
+  const UsageResult();
+
+  factory UsageResult.fromMap(Map<Object?, Object?> map) {
+    if (map['status'] == 'ok') {
+      return UsageOk(
+        rx: (map['rx'] as num?)?.toInt() ?? 0,
+        tx: (map['tx'] as num?)?.toInt() ?? 0,
+      );
+    }
+    return UsageFailure(
+      code: UsageErrorCode.parse(map['code']),
+      shizuku: map['shizuku'] == null ? null : ShizukuStatus.parse(map['shizuku']),
+      detail: map['detail'] as String?,
+    );
+  }
+}
+
+final class UsageOk extends UsageResult {
+  const UsageOk({required this.rx, required this.tx});
+
+  /// 下載（bytes）。
+  final int rx;
+
+  /// 上傳（bytes）。
+  final int tx;
+
+  int get total => rx + tx;
+}
+
+final class UsageFailure extends UsageResult {
+  const UsageFailure({required this.code, this.shizuku, this.detail});
+
+  final UsageErrorCode code;
+  final ShizukuStatus? shizuku;
+  final String? detail;
+}
+
+@immutable
+class Traffic {
+  const Traffic({this.rx = 0, this.tx = 0});
+  final int rx;
+  final int tx;
+  int get total => rx + tx;
+
+  factory Traffic.fromMap(Object? map) => map is Map
+      ? Traffic(rx: (map['rx'] as num?)?.toInt() ?? 0, tx: (map['tx'] as num?)?.toInt() ?? 0)
+      : const Traffic();
+}
+
+@immutable
+class PackageRef {
+  const PackageRef({required this.packageName, required this.label});
+  final String packageName;
+  final String label;
+}
+
+/// 共用同一個 UID 的 package 合併成一列。
+@immutable
+class AppUsageEntry {
+  const AppUsageEntry({required this.uid, required this.packages, required this.traffic});
+
+  final int uid;
+  final List<PackageRef> packages;
+  final Traffic traffic;
+
+  String get label => packages.map((p) => p.label).toSet().join(' / ');
+  String get packageNames => packages.map((p) => p.packageName).join('、');
+}
+
+/// 選擇應用畫面的資料：所有已安裝應用 + 這段期間的用量。
+@immutable
+class AppUsageResult {
+  const AppUsageResult({
+    required this.apps,
+    required this.system,
+    required this.tethering,
+    required this.removed,
+    this.failure,
+  });
+
+  final List<AppUsageEntry> apps;
+  final Traffic system;
+  final Traffic tethering;
+  final Traffic removed;
+
+  /// 不為 null 時代表用量查不到（應用清單仍然有）。
+  final UsageFailure? failure;
+
+  factory AppUsageResult.fromMap(Map<Object?, Object?> map) {
+    final apps = <AppUsageEntry>[];
+    for (final raw in (map['apps'] as List? ?? const [])) {
+      if (raw is! Map) continue;
+      apps.add(AppUsageEntry(
+        uid: (raw['uid'] as num?)?.toInt() ?? 0,
+        packages: [
+          for (final p in (raw['packages'] as List? ?? const []))
+            if (p is Map)
+              PackageRef(
+                packageName: p['packageName'] as String? ?? '',
+                label: p['label'] as String? ?? '',
+              ),
+        ],
+        traffic: Traffic(
+          rx: (raw['rx'] as num?)?.toInt() ?? 0,
+          tx: (raw['tx'] as num?)?.toInt() ?? 0,
+        ),
+      ));
+    }
+    final failure = map['status'] == 'ok'
+        ? null
+        : UsageResult.fromMap(map) as UsageFailure;
+    return AppUsageResult(
+      apps: apps,
+      system: Traffic.fromMap(map['system']),
+      tethering: Traffic.fromMap(map['tethering']),
+      removed: Traffic.fromMap(map['removed']),
+      failure: failure,
+    );
+  }
+}
+
+/// 與原生（Kotlin）溝通的介面；測試時可替換成假的實作。
+abstract class NativeApi {
+  Future<PermissionState> getPermissionStatus();
+  Future<void> openUsageAccessSettings();
+  Future<void> openAppSettings();
+  Future<PhonePermissionResult> requestPhonePermission();
+  Future<ShizukuPermissionResult> requestShizukuPermission();
+  Future<bool> launchShizuku();
+  Future<bool> openUrl(String url);
+  Future<List<SimInfo>> listSims();
+  Future<UsageResult> queryUsage(UsageQuery query);
+  Future<AppUsageResult> queryUsageByApp({
+    required DateTime start,
+    required DateTime end,
+    required RoamingMode roaming,
+    required SimSelection sim,
+  });
+  Future<Uint8List?> getAppIcon(String packageName, {int sizePx = 96});
+}
+
+class MethodChannelNativeApi implements NativeApi {
+  MethodChannelNativeApi([MethodChannel? channel])
+      : _channel = channel ?? const MethodChannel('com.flyinglimao.lowbeam/native');
+
+  final MethodChannel _channel;
+
+  Future<Map<Object?, Object?>> _map(String method, [Object? args]) async {
+    final result = await _channel.invokeMethod<Map<Object?, Object?>>(method, args);
+    return result ?? const {};
+  }
+
+  @override
+  Future<PermissionState> getPermissionStatus() async {
+    final m = await _map('getPermissionStatus');
+    return PermissionState(
+      usageAccess: m['usageAccess'] == true,
+      phoneState: m['phoneState'] == true,
+      shizuku: ShizukuStatus.parse(m['shizuku']),
+    );
+  }
+
+  @override
+  Future<void> openUsageAccessSettings() =>
+      _channel.invokeMethod<void>('openUsageAccessSettings');
+
+  @override
+  Future<void> openAppSettings() => _channel.invokeMethod<void>('openAppSettings');
+
+  @override
+  Future<PhonePermissionResult> requestPhonePermission() async {
+    final m = await _map('requestPhonePermission');
+    return PhonePermissionResult(
+      granted: m['granted'] == true,
+      permanentlyDenied: m['permanentlyDenied'] == true,
+    );
+  }
+
+  @override
+  Future<ShizukuPermissionResult> requestShizukuPermission() async {
+    final m = await _map('requestShizukuPermission');
+    return ShizukuPermissionResult(
+      granted: m['granted'] == true,
+      canAskAgain: m['canAskAgain'] != false,
+    );
+  }
+
+  @override
+  Future<bool> launchShizuku() async =>
+      await _channel.invokeMethod<bool>('launchShizuku') ?? false;
+
+  @override
+  Future<bool> openUrl(String url) async =>
+      await _channel.invokeMethod<bool>('openUrl', {'url': url}) ?? false;
+
+  @override
+  Future<List<SimInfo>> listSims() async {
+    final list = await _channel.invokeListMethod<Map<Object?, Object?>>('listSims');
+    return [for (final m in list ?? const <Map<Object?, Object?>>[]) SimInfo.fromMap(m)];
+  }
+
+  @override
+  Future<UsageResult> queryUsage(UsageQuery query) async =>
+      UsageResult.fromMap(await _map('queryUsage', query.toArgs()));
+
+  @override
+  Future<AppUsageResult> queryUsageByApp({
+    required DateTime start,
+    required DateTime end,
+    required RoamingMode roaming,
+    required SimSelection sim,
+  }) async {
+    final m = await _map('queryUsageByApp', {
+      'start': start.millisecondsSinceEpoch,
+      'end': end.millisecondsSinceEpoch,
+      'roaming': roaming.wire,
+      'sim': sim.toJson(),
+    });
+    return AppUsageResult.fromMap(m);
+  }
+
+  @override
+  Future<Uint8List?> getAppIcon(String packageName, {int sizePx = 96}) =>
+      _channel.invokeMethod<Uint8List>('getAppIcon', {
+        'packageName': packageName,
+        'sizePx': sizePx,
+      });
+}

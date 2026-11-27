@@ -1,0 +1,206 @@
+# Lowbeam
+
+個人用的 Android 行動網路流量觀察 App（Flutter + Kotlin）。
+
+新增多組「觀察設定」（期間 + 條件），主畫面用卡片顯示每一組在目前條件下的**行動網路**用量。
+不顯示即時網速、不發通知、沒有桌面小工具，也不統計 Wi-Fi。
+
+> ⚠️ **applicationId 固定為 `com.flyinglimao.lowbeam`，之後不能再改。**
+> Android 用 applicationId 認定「同一個 App」。改了它，已安裝的版本無法被更新，
+> 使用者會得到另一個全新的 App，原本的設定也會一併消失。
+> 它出現在 `android/app/build.gradle.kts`（`applicationId` / `namespace`）與 Kotlin 原始碼的 package 路徑。
+
+- 只做 Android，`minSdk 26`，`targetSdk 37`
+- Material 3，介面文字為正體中文
+- **不申請 `INTERNET` 權限**（release APK 內沒有；CI 會檢查）。App 不連網，也不會傳出任何資料。
+  - 例外：debug / profile 建置會由 Flutter 工具另外加上 `INTERNET`，那是 hot reload 與除錯需要的，不會進到 release。
+- 只供個人側載，不上架 Play（因此宣告了 `QUERY_ALL_PACKAGES`）
+
+## 功能
+
+- **觀察設定**（可新增多組、編輯、複製、刪除）
+  - 名稱
+  - 期間，三選一：
+    - 固定區間：開始與結束的日期時間
+    - 帳單週期：每月第 N 日的 HH:mm 重置，顯示目前這一期（N 大於當月天數時用月底）
+    - 最近 N 天：從現在往回推
+  - 漫遊：全部 / 僅漫遊 / 僅非漫遊
+  - 流量來源：全部 / 排除熱點分享 / 僅熱點分享 / 指定應用
+    - 指定應用以 **package name** 儲存（不存 UID，重裝後 UID 可能改變）
+    - 另有兩個特殊項目可以勾選：熱點分享（`tethering`）、已移除的應用（`removed`）
+  - SIM：全部 SIM / 指定一張 SIM（需要 Shizuku）
+- **主畫面**：每組設定一張卡片（名稱、期間說明、合計、下載、上傳、條件標籤）。
+  打開 App、回到前景、下拉、按重新整理都會重新讀取。查不到時（SIM 不在、Shizuku 未啟動、沒有權限）卡片會直接顯示原因。
+- **選擇應用**：搜尋、置頂的兩個特殊項目、所有已安裝應用（含圖示），並顯示這組設定期間各應用的用量（不套用來源篩選），依用量排序。
+- **權限引導**：第一次打開或缺少必要權限時出現，用一般人看得懂的說法說明每一項。
+
+### 指定 SIM 與 Shizuku
+
+Android 10 以後，一般 App 讀不到 SIM 的訂閱者識別碼（`subscriberId`），而用單一 SIM 查詢流量需要它。
+所以「指定一張 SIM」要靠 [Shizuku](https://shizuku.rikka.app/)：App 透過 Shizuku 以 shell 身分向系統讀取 SIM 的識別資料。
+
+- 選「全部 SIM」不需要 Shizuku。
+- Shizuku 沒安裝 / 沒執行 / 沒授權時：
+  - 編輯畫面裡指定 SIM 的選項會停用，並說明原因；
+  - 已經指定 SIM 的卡片會顯示「需要 Shizuku」。**不會偷偷改成全部 SIM 的數字**（這個行為有單元測試）。
+- 指定 SIM 的設定存的是 **ICCID**（外加儲存當下的顯示名稱）。那張卡不在了，卡片會顯示「找不到這張 SIM」。
+
+## 技術選擇
+
+| 項目 | 選擇 | 理由 |
+| --- | --- | --- |
+| 流量 / SIM / 應用清單 | Kotlin 原生 + `MethodChannel` | 規格要求；不使用第三方 Flutter 流量套件 |
+| 狀態管理 | `ChangeNotifier` + `ListenableBuilder` | 只有一個全域狀態，不需要額外套件 |
+| 本地儲存 | `shared_preferences` + 一份 JSON | 資料只有幾組小設定，整份讀寫、不需要查詢或關聯；比 drift（程式碼產生、schema migration）簡單，也沒有原生函式庫的風險。JSON 帶有 `version` 欄位，格式要改時可以遷移。壞掉的資料會被當成空清單，不會讓 App 打不開 |
+| UI 套件 | `material_ui`（Flutter 3.50 起 Material 已拆成獨立套件） | `package:flutter/material.dart` 已被標為 deprecated |
+
+### 流量查詢邏輯
+
+- 用 `NetworkStatsManager.querySummary(TYPE_MOBILE, subscriberId, start, end)`，逐一讀取每個 bucket，
+  依 `uid` 與 `roaming` 在本地篩選後加總，分別得到下載（rx）、上傳（tx）與合計。
+- 刻意**不使用** `queryDetails*` 與 `querySummaryForDevice`：它們回傳的漫遊欄位一律是 `ROAMING_ALL`，無法篩選漫遊。
+- 熱點分享 = `UID_TETHERING`、已移除的應用 = `UID_REMOVED`；UID（取 appId 後）小於 10000 的歸成「系統服務」一項。
+- `subscriberId`：全部 SIM 傳 `null`；指定 SIM 用 Shizuku 取得該卡的 IMSI。
+- package → UID 用已安裝清單解析；共用同一個 UID 的 package 在選擇畫面合併成一列，勾選任何一個等於勾選整個 UID。
+
+核心（篩選、加總、UID 分組、查詢前置條件判斷）是不依賴 Android 的純 Kotlin（`android/app/src/main/kotlin/.../core/`），有 JVM 單元測試。
+Dart 端的期間計算（帳單週期、最近 N 天）在 `lib/logic/period_calculator.dart`，也有單元測試。
+
+## 已知限制
+
+- **2 小時粒度**：系統大約每 2 小時才記錄一個統計區塊。查詢會包含與區間重疊的**整個**區塊，
+  所以區間開頭與結尾的數字可能比實際多一些（App 內有說明）。
+- **資料保留期間**：系統只保留約 90 天。開始時間早於 90 天前的設定會標示「資料可能不完整」。
+- **漫遊依系統判定**：App 只是照系統當時記錄的標記來篩選，不做任何推測。標記不明（`ROAMING_ALL`）的區塊在篩選漫遊時不計入。
+- **指定 SIM 需要 Shizuku**，而且（非 root 的情況下）Shizuku 在手機重新開機後需要重新啟動。
+- **系統服務無法單獨勾選**：它會顯示在選擇應用的清單裡讓你看用量，但規格只有「熱點分享」與「已移除的應用」兩個特殊項目可以勾選。
+- 與其他 package 共用 UID 的應用，用量是整個 UID 的總和，無法再細分。
+- SIM 識別用 ICCID；eSIM 換 profile 後 ICCID 會變，等同換了一張卡。
+- 數字以 1000 為進位（1 GB = 1000 MB），與電信業者計費一致。
+- 只處理主要使用者（user 0）的應用；工作資料夾等其他使用者的 UID 會被視為其他來源，不會出現在應用清單。
+
+## 開發
+
+需要 Flutter（stable）、JDK 17+、Android SDK（platform 37）。
+
+```bash
+flutter pub get
+flutter analyze
+flutter test                                          # Dart 單元測試 + widget 測試
+(cd android && ./gradlew :app:testDebugUnitTest)      # Kotlin 單元測試
+flutter run                                           # 接上手機（debug build）
+```
+
+Release build（沒有 `android/key.properties` 時本機會退回 debug key 並印出警告；在 CI 上則直接失敗）：
+
+```bash
+flutter build apk --release --build-name 0.1.0 --build-number 100
+```
+
+## 簽章
+
+`android/app/build.gradle.kts` 的 release 簽章從 `android/key.properties` 讀取：
+
+```properties
+storeFile=upload-keystore.jks      # 相對於 android/app/
+storePassword=...
+keyAlias=...
+keyPassword=...
+```
+
+- 檔案**不存在**：本機 release build 退回 debug key 並輸出警告；環境變數 `CI=true` 時 release build 直接失敗。
+- `*.jks`、`*.keystore`、`android/key.properties` 都在 `.gitignore` 裡，**不要 commit**。
+
+### 產生 keystore
+
+```bash
+keytool -genkeypair -v \
+  -keystore lowbeam-release.jks \
+  -alias lowbeam \
+  -keyalg RSA -keysize 4096 -validity 36500
+```
+
+**keystore 與密碼請備份在安全的地方。** 弄丟的話，已安裝的版本就再也無法更新（簽章不同）。
+
+### 設定 GitHub secrets
+
+到 repository 的 Settings → Secrets and variables → Actions，新增四個 repository secret：
+
+| Secret | 內容 |
+| --- | --- |
+| `ANDROID_KEYSTORE_BASE64` | keystore 檔案的 base64（單行） |
+| `ANDROID_KEYSTORE_PASSWORD` | keystore 密碼 |
+| `ANDROID_KEY_ALIAS` | key alias（上面例子是 `lowbeam`） |
+| `ANDROID_KEY_PASSWORD` | key 密碼 |
+
+用 [GitHub CLI](https://cli.github.com/) 設定：
+
+```bash
+base64 -w0 lowbeam-release.jks | gh secret set ANDROID_KEYSTORE_BASE64      # macOS 用 base64 -i lowbeam-release.jks | tr -d '\n'
+gh secret set ANDROID_KEYSTORE_PASSWORD
+gh secret set ANDROID_KEY_ALIAS
+gh secret set ANDROID_KEY_PASSWORD
+```
+
+任何一個缺少，workflow 會在**第一步**就失敗，並指出缺了哪一個。
+
+## 發版
+
+版本號由 tag 決定。`vX.Y.Z` 對應：
+
+- build-name：`X.Y.Z`
+- versionCode：`X*10000 + Y*100 + Z`（例如 `v1.2.3` → `10203`）
+
+所以只要版號往上走，versionCode 就一定遞增。Y、Z 必須在 0–99（超過會讓不同版號算出相同的 versionCode，腳本會直接拒絕）。
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+`.github/workflows/release.yml` 會依序：檢查 secrets → checkout → JDK 17 → Flutter stable → `pub get` →
+`flutter analyze` → `flutter test` → 還原 keystore 並產生 `key.properties` →
+build universal APK → Kotlin 單元測試 → 用 `apksigner verify --print-certs` 印出簽章指紋 →
+檢查 APK 版本與權限（沒有 `INTERNET`、不是 debug key）→
+命名為 `lowbeam-vX.Y.Z.apk` 並產生 `.sha256` → 建立 GitHub Release（自動產生 release notes）。
+
+**每次發版後，看一下 log 裡的 `SHA-256 digest`：只要和上次一樣，就表示用的是同一把 key。**
+指紋不同的 APK 無法覆蓋安裝舊版。
+
+在 Actions 頁面手動執行（`workflow_dispatch`）時，只會建置並上傳 artifact，不會發 Release。
+手動執行用 `pubspec.yaml` 的版號。
+
+## Shizuku 設定
+
+只有要「指定單一張 SIM」才需要，其他功能都用不到。
+
+1. 安裝 Shizuku（[官網](https://shizuku.rikka.app/) 有 Google Play 與 GitHub 的下載連結）。
+2. 啟動 Shizuku。Android 11 以上可以用「無線偵錯」直接在手機上啟動；也可以用 adb 或 root。
+   步驟請看 Shizuku 的 App 內說明。
+3. 打開 Lowbeam →「權限與 Shizuku」→ 按 Shizuku 那一欄的「允許」，在跳出的對話框按允許。
+4. 回到編輯畫面，SIM 清單裡的選項就會啟用。
+
+如果之前選了「拒絕且不再詢問」，要打開 Shizuku，到授權管理裡手動允許 Lowbeam。
+
+實作上，Lowbeam 透過 Shizuku 的 UserService 在 shell 身分的程序裡，直接對 `iphonesubinfo` 做 binder transaction
+（`getSubscriberIdForSubscriber`、`getIccSerialNumberForSubscriber`）；transaction code 在執行時從
+`IPhoneSubInfo$Stub` 讀取，所以不綁定 Android 版本。做法參考開源專案
+[leekleak/traffic-light](https://github.com/leekleak/traffic-light)（MIT）。
+
+## 專案結構
+
+```
+lib/
+  models/watch_config.dart      資料模型與 JSON
+  logic/period_calculator.dart  期間計算（帳單週期、最近 N 天…）
+  logic/format.dart             流量與日期的顯示格式
+  data/native_api.dart          與 Kotlin 溝通的介面（MethodChannel）
+  data/config_store.dart        shared_preferences 儲存
+  state/app_controller.dart     重新整理、增刪改
+  ui/                           主畫面、編輯、選擇應用、權限引導
+android/app/src/main/kotlin/com/flyinglimao/lowbeam/
+  core/                         純 Kotlin：篩選加總、UID 分組、查詢前置條件
+  platform/                     Android 與 Shizuku 的實作
+  NativeChannel.kt              MethodChannel 入口
+scripts/version-from-tag.sh     tag → build-name / versionCode
+```

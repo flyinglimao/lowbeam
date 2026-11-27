@@ -1,0 +1,91 @@
+import 'dart:typed_data';
+
+import 'package:lowbeam/data/config_store.dart';
+import 'package:lowbeam/data/native_api.dart';
+import 'package:lowbeam/models/watch_config.dart';
+
+class MemoryConfigStore implements ConfigStore {
+  MemoryConfigStore({List<WatchConfig> configs = const [], this.onboarded = false})
+      : configs = List.of(configs);
+
+  List<WatchConfig> configs;
+  bool onboarded;
+
+  @override
+  Future<List<WatchConfig>> loadConfigs() async => List.of(configs);
+
+  @override
+  Future<void> saveConfigs(List<WatchConfig> value) async => configs = List.of(value);
+
+  @override
+  Future<bool> loadOnboarded() async => onboarded;
+
+  @override
+  Future<void> saveOnboarded(bool value) async => onboarded = value;
+}
+
+class FakeNativeApi implements NativeApi {
+  PermissionState permissions = const PermissionState(
+    usageAccess: true,
+    phoneState: true,
+    shizuku: ShizukuStatus.notInstalled,
+  );
+
+  /// 每次查詢的紀錄。
+  final List<UsageQuery> queries = [];
+
+  UsageResult Function(UsageQuery query) onQuery =
+      (_) => const UsageOk(rx: 3000000000, tx: 500000000);
+
+  List<SimInfo> sims = const [];
+  AppUsageResult appUsage = const AppUsageResult(
+    apps: [],
+    system: Traffic(),
+    tethering: Traffic(),
+    removed: Traffic(),
+  );
+
+  @override
+  Future<PermissionState> getPermissionStatus() async => permissions;
+
+  @override
+  Future<UsageResult> queryUsage(UsageQuery query) async {
+    queries.add(query);
+    return onQuery(query);
+  }
+
+  @override
+  Future<List<SimInfo>> listSims() async => sims;
+
+  @override
+  Future<AppUsageResult> queryUsageByApp({
+    required DateTime start,
+    required DateTime end,
+    required RoamingMode roaming,
+    required SimSelection sim,
+  }) async =>
+      appUsage;
+
+  @override
+  Future<Uint8List?> getAppIcon(String packageName, {int sizePx = 96}) async => null;
+
+  @override
+  Future<void> openUsageAccessSettings() async {}
+
+  @override
+  Future<void> openAppSettings() async {}
+
+  @override
+  Future<PhonePermissionResult> requestPhonePermission() async =>
+      const PhonePermissionResult(granted: true, permanentlyDenied: false);
+
+  @override
+  Future<ShizukuPermissionResult> requestShizukuPermission() async =>
+      const ShizukuPermissionResult(granted: true, canAskAgain: true);
+
+  @override
+  Future<bool> launchShizuku() async => true;
+
+  @override
+  Future<bool> openUrl(String url) async => true;
+}

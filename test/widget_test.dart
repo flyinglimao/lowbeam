@@ -1,0 +1,220 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lowbeam/app.dart';
+import 'package:lowbeam/data/native_api.dart';
+import 'package:lowbeam/models/watch_config.dart';
+import 'package:lowbeam/state/app_controller.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'fakes.dart';
+
+void main() {
+  final now = DateTime(2026, 11, 26, 12);
+
+  Future<AppController> pump(
+    WidgetTester tester, {
+    FakeNativeApi? api,
+    List<WatchConfig> configs = const [],
+    bool onboarded = true,
+  }) async {
+    // 夠高的螢幕，ListView 才會把整頁都建出來。
+    tester.view.physicalSize = const Size(1080, 4000);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    final controller = AppController(
+      api: api ?? FakeNativeApi(),
+      store: MemoryConfigStore(configs: configs, onboarded: onboarded),
+      clock: () => now,
+    );
+    await tester.pumpWidget(LowbeamApp(controller: controller));
+    await tester.pumpAndSettle();
+    return controller;
+  }
+
+  const monthly = WatchConfig(
+    id: 'm',
+    name: '本月帳單',
+    period: BillingPeriod(day: 1, hour: 0, minute: 0),
+  );
+
+  testWidgets('第一次打開顯示權限引導', (tester) async {
+    await pump(tester, onboarded: false);
+    expect(find.text('開始之前'), findsOneWidget);
+    expect(find.text('查看使用情況'), findsOneWidget);
+    expect(find.text('電話'), findsOneWidget);
+    expect(find.textContaining('Shizuku'), findsWidgets);
+    // 引導頁不寫 API 名稱或權限代碼
+    expect(find.textContaining('READ_PHONE_STATE'), findsNothing);
+    expect(find.textContaining('PACKAGE_USAGE_STATS'), findsNothing);
+    expect(find.textContaining('NetworkStats'), findsNothing);
+    expect(find.text('開始使用'), findsOneWidget);
+  });
+
+  testWidgets('主畫面顯示卡片：名稱、期間、合計與上下傳、條件標籤', (tester) async {
+    await pump(tester, configs: [
+      monthly.copyWith(
+        roaming: RoamingMode.only,
+        source: const SourceSpec(mode: SourceMode.apps, packages: ['a', 'b', 'c']),
+      ),
+    ]);
+    expect(find.text('本月帳單'), findsOneWidget);
+    expect(find.text('每月 1 日 00:00 重置 · 11/01 – 11/26'), findsOneWidget);
+    expect(find.text('3.50 GB'), findsOneWidget);
+    expect(find.text('下載 3.00 GB'), findsOneWidget);
+    expect(find.text('上傳 500 MB'), findsOneWidget);
+    expect(find.text('全部 SIM'), findsOneWidget);
+    expect(find.text('僅漫遊'), findsOneWidget);
+    expect(find.text('3 個應用'), findsOneWidget);
+    expect(find.text('新增設定'), findsOneWidget);
+    expect(find.textContaining('最後更新'), findsOneWidget);
+  });
+
+  testWidgets('查不到時卡片顯示原因：需要 Shizuku', (tester) async {
+    final api = FakeNativeApi()
+      ..onQuery = ((_) =>
+          const UsageFailure(code: UsageErrorCode.shizukuRequired, shizuku: ShizukuStatus.notRunning));
+    await pump(tester, api: api, configs: [
+      monthly.copyWith(sim: const SimSelection.specific(key: 'k', label: 'SIM 2 · Mobile')),
+    ]);
+    expect(find.text('需要 Shizuku'), findsOneWidget);
+    expect(find.textContaining('Shizuku 目前沒有在執行'), findsOneWidget);
+    expect(find.text('SIM 2 · Mobile'), findsOneWidget);
+    // 不會顯示任何流量數字（沒有偷偷退回全部 SIM）
+    expect(find.textContaining('GB'), findsNothing);
+  });
+
+  testWidgets('查不到時卡片顯示原因：SIM 不在', (tester) async {
+    final api = FakeNativeApi()
+      ..onQuery = ((_) => const UsageFailure(code: UsageErrorCode.simMissing));
+    await pump(tester, api: api, configs: [
+      monthly.copyWith(sim: const SimSelection.specific(key: 'k', label: 'SIM 2 · Mobile')),
+    ]);
+    expect(find.text('找不到這張 SIM'), findsOneWidget);
+  });
+
+  testWidgets('開始時間早於 90 天前會標示資料可能不完整', (tester) async {
+    await pump(tester, configs: [
+      const WatchConfig(id: 'r', name: '半年', period: RecentPeriod(days: 180)),
+    ]);
+    expect(find.textContaining('資料可能不完整'), findsOneWidget);
+  });
+
+  testWidgets('空清單顯示引導文字', (tester) async {
+    await pump(tester);
+    expect(find.text('還沒有觀察設定'), findsOneWidget);
+  });
+
+  testWidgets('長按卡片可以複製或刪除', (tester) async {
+    final controller = await pump(tester, configs: [monthly]);
+    await tester.longPress(find.text('本月帳單'));
+    await tester.pumpAndSettle();
+    expect(find.text('複製'), findsOneWidget);
+    expect(find.text('刪除'), findsOneWidget);
+
+    await tester.tap(find.text('複製'));
+    await tester.pumpAndSettle();
+    expect(controller.configs, hasLength(2));
+
+    await tester.longPress(find.text('本月帳單').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('刪除'));
+    await tester.pumpAndSettle();
+    expect(find.text('刪除這組設定？'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, '刪除'));
+    await tester.pumpAndSettle();
+    expect(controller.configs, hasLength(1));
+  });
+
+  testWidgets('新增設定：沒有 Shizuku 時，指定 SIM 的選項停用並說明原因', (tester) async {
+    final api = FakeNativeApi()
+      ..sims = const [
+        SimInfo(
+          subscriptionId: 1,
+          slotIndex: 0,
+          displayName: 'Docomo',
+          carrierName: 'NTT DOCOMO',
+          key: null,
+        ),
+      ];
+    await pump(tester, api: api);
+    await tester.tap(find.text('新增設定').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('流量來源'), findsOneWidget);
+    expect(find.text('SIM 1 · Docomo'), findsOneWidget);
+    expect(find.text('需要 Shizuku'), findsOneWidget);
+    expect(find.textContaining('指定單一張 SIM 需要 Shizuku'), findsOneWidget);
+
+    final tile = tester.widget<RadioListTile<String>>(
+      find.widgetWithText(RadioListTile<String>, 'SIM 1 · Docomo'),
+    );
+    expect(tile.enabled, isFalse);
+  });
+
+  testWidgets('新增設定：名稱必填，儲存後出現在主畫面', (tester) async {
+    final controller = await pump(tester);
+    await tester.tap(find.text('新增設定').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('儲存'));
+    await tester.pumpAndSettle();
+    expect(find.text('請輸入名稱'), findsOneWidget);
+    expect(controller.configs, isEmpty);
+
+    await tester.enterText(find.byType(TextFormField).first, '我的設定');
+    await tester.tap(find.text('儲存'));
+    await tester.pumpAndSettle();
+    expect(controller.configs.single.name, '我的設定');
+    expect(find.text('我的設定'), findsOneWidget);
+  });
+
+  testWidgets('選擇應用：特殊項目固定在最上方，依用量排序，可以勾選', (tester) async {
+    final api = FakeNativeApi()
+      ..appUsage = const AppUsageResult(
+        apps: [
+          AppUsageEntry(
+            uid: 10001,
+            packages: [PackageRef(packageName: 'com.small', label: 'Small')],
+            traffic: Traffic(rx: 1000, tx: 0),
+          ),
+          AppUsageEntry(
+            uid: 10002,
+            packages: [PackageRef(packageName: 'com.big', label: 'Big')],
+            traffic: Traffic(rx: 900000000, tx: 100000000),
+          ),
+        ],
+        system: Traffic(rx: 5000),
+        tethering: Traffic(rx: 2000000),
+        removed: Traffic(),
+      );
+    final controller = await pump(tester, api: api);
+    await tester.tap(find.text('新增設定').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('指定應用'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('尚未選擇應用'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('熱點分享'), findsOneWidget);
+    expect(find.text('已移除的應用'), findsOneWidget);
+    expect(find.text('系統服務'), findsOneWidget);
+    expect(tester.getTopLeft(find.text('Big')).dy, lessThan(tester.getTopLeft(find.text('Small')).dy));
+    expect(find.text('1.00 GB'), findsOneWidget);
+
+    await tester.tap(find.text('Big'));
+    await tester.tap(find.text('熱點分享'));
+    await tester.pump();
+    await tester.tap(find.text('完成'));
+    await tester.pumpAndSettle();
+    expect(find.text('已選 1 個應用'), findsOneWidget);
+    expect(find.text('另含：熱點分享'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField).first, 'apps');
+    await tester.tap(find.text('儲存'));
+    await tester.pumpAndSettle();
+    final saved = controller.configs.single.source;
+    expect(saved.mode, SourceMode.apps);
+    expect(saved.packages, ['com.big']);
+    expect(saved.tethering, isTrue);
+    expect(saved.removed, isFalse);
+  });
+}

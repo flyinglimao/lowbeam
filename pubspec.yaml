@@ -1,0 +1,23 @@
+name: lowbeam
+description: "個人用行動網路流量觀察（只讀取系統統計，不連網）"
+publish_to: 'none'
+version: 0.1.0+100
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  material_ui: ^1.1.0
+  shared_preferences: ^2.5.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

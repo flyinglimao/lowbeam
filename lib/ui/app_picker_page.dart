@@ -1,0 +1,320 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../data/native_api.dart';
+import '../logic/format.dart';
+import '../logic/period_calculator.dart';
+import '../models/watch_config.dart';
+import '../state/app_controller.dart';
+import 'messages.dart';
+import 'widgets/app_icon.dart';
+
+/// 選擇應用畫面的結果。
+class AppSelection {
+  const AppSelection({required this.packages, required this.tethering, required this.removed});
+
+  final List<String> packages;
+  final bool tethering;
+  final bool removed;
+}
+
+class AppPickerPage extends StatefulWidget {
+  const AppPickerPage({
+    super.key,
+    required this.controller,
+    required this.period,
+    required this.roaming,
+    required this.sim,
+    required this.config,
+    required this.initial,
+  });
+
+  final AppController controller;
+
+  /// 顯示用量所用的期間、漫遊與 SIM（來自正在編輯的設定，不套用來源篩選）。
+  final ResolvedPeriod period;
+  final RoamingMode roaming;
+  final SimSelection sim;
+
+  /// 正在編輯的設定（用來產生錯誤說明文字）。
+  final WatchConfig config;
+
+  final SourceSpec initial;
+
+  @override
+  State<AppPickerPage> createState() => _AppPickerPageState();
+}
+
+class _AppPickerPageState extends State<AppPickerPage> {
+  late final AppIconCache _icons = AppIconCache(widget.controller.api);
+  final TextEditingController _search = TextEditingController();
+
+  late final Set<String> _selected = widget.initial.packages.toSet();
+  late bool _tethering = widget.initial.tethering;
+  late bool _removed = widget.initial.removed;
+
+  AppUsageResult? _result;
+  Object? _loadError;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final now = widget.controller.now();
+    try {
+      final result = await widget.controller.api.queryUsageByApp(
+        start: widget.period.start,
+        end: widget.period.effectiveEnd(now),
+        roaming: widget.roaming,
+        sim: widget.sim,
+      );
+      if (mounted) setState(() => _result = result);
+    } catch (e) {
+      if (mounted) setState(() => _loadError = e);
+    }
+  }
+
+  List<AppUsageEntry> _visibleApps(AppUsageResult result) {
+    final q = _search.text.trim().toLowerCase();
+    final list = result.apps.where((a) {
+      if (q.isEmpty) return true;
+      return a.label.toLowerCase().contains(q) ||
+          a.packages.any((p) => p.packageName.toLowerCase().contains(q));
+    }).toList();
+    list.sort((a, b) {
+      final byUsage = b.traffic.total.compareTo(a.traffic.total);
+      return byUsage != 0 ? byUsage : a.label.toLowerCase().compareTo(b.label.toLowerCase());
+    });
+    return list;
+  }
+
+  bool _isChecked(AppUsageEntry e) => e.packages.any((p) => _selected.contains(p.packageName));
+
+  void _toggle(AppUsageEntry e) {
+    setState(() {
+      if (_isChecked(e)) {
+        for (final p in e.packages) {
+          _selected.remove(p.packageName);
+        }
+      } else {
+        for (final p in e.packages) {
+          _selected.add(p.packageName);
+        }
+      }
+    });
+  }
+
+  void _done() {
+    Navigator.of(context).pop(AppSelection(
+      packages: _selected.toList()..sort(),
+      tethering: _tethering,
+      removed: _removed,
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final result = _result;
+    final count = _selected.length + (_tethering ? 1 : 0) + (_removed ? 1 : 0);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(count == 0 ? '選擇應用' : '選擇應用（已選 $count 項）'),
+        actions: [TextButton(onPressed: _done, child: const Text('完成'))],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(64),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: SearchBar(
+              controller: _search,
+              hintText: '搜尋應用名稱或 package',
+              leading: const Icon(Icons.search_rounded),
+              elevation: const WidgetStatePropertyAll(0),
+              onChanged: (_) => setState(() {}),
+              trailing: [
+                if (_search.text.isNotEmpty)
+                  IconButton(
+                    icon: const Icon(Icons.close_rounded),
+                    onPressed: () => setState(_search.clear),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      body: _loadError != null
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text('讀取應用清單失敗：$_loadError', textAlign: TextAlign.center),
+              ),
+            )
+          : result == null
+              ? const Center(child: CircularProgressIndicator())
+              : _buildList(context, theme, result),
+    );
+  }
+
+  Widget _buildList(BuildContext context, ThemeData theme, AppUsageResult result) {
+    final apps = _visibleApps(result);
+    final failure = result.failure;
+    final showUsage = failure == null;
+    final searching = _search.text.trim().isNotEmpty;
+
+    String usage(Traffic t) => showUsage ? formatBytes(t.total) : '—';
+
+    return ListView(
+      children: [
+        _UsageHint(period: widget.period, now: widget.controller.now(), failure: failure, config: widget.config),
+        _SpecialTile(
+          icon: Icons.wifi_tethering_rounded,
+          title: '熱點分享',
+          subtitle: '分享給其他裝置的流量（tethering）',
+          usage: usage(result.tethering),
+          value: _tethering,
+          onChanged: (v) => setState(() => _tethering = v),
+        ),
+        _SpecialTile(
+          icon: Icons.delete_sweep_outlined,
+          title: '已移除的應用',
+          subtitle: '已經解除安裝的應用留下的流量（removed）',
+          usage: usage(result.removed),
+          value: _removed,
+          onChanged: (v) => setState(() => _removed = v),
+        ),
+        const Divider(height: 1),
+        if (!searching || '系統服務'.contains(_search.text.trim()))
+          ListTile(
+            leading: SizedBox(
+              width: 40,
+              height: 40,
+              child: Icon(Icons.settings_suggest_outlined, color: theme.colorScheme.onSurfaceVariant),
+            ),
+            title: const Text('系統服務'),
+            subtitle: const Text('Android 系統與核心服務（無法單獨選取）'),
+            trailing: Text(usage(result.system), style: theme.textTheme.bodyMedium),
+            enabled: false,
+          ),
+        if (apps.isEmpty)
+          Padding(
+            padding: const EdgeInsets.all(32),
+            child: Center(
+              child: Text(
+                searching ? '沒有符合的應用' : '沒有找到已安裝的應用',
+                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+            ),
+          ),
+        for (final app in apps)
+          ListTile(
+            key: ValueKey(app.uid),
+            leading: AppIcon(cache: _icons, packageName: app.packages.first.packageName),
+            title: Text(app.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+            subtitle: Text(
+              app.packages.length > 1
+                  ? '共用同一個 UID：${app.packageNames}'
+                  : app.packages.first.packageName,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(usage(app.traffic), style: theme.textTheme.bodyMedium),
+                Checkbox(value: _isChecked(app), onChanged: (_) => _toggle(app)),
+              ],
+            ),
+            onTap: () => _toggle(app),
+          ),
+        const SizedBox(height: 24),
+      ],
+    );
+  }
+}
+
+class _UsageHint extends StatelessWidget {
+  const _UsageHint({
+    required this.period,
+    required this.now,
+    required this.failure,
+    required this.config,
+  });
+
+  final ResolvedPeriod period;
+  final DateTime now;
+  final UsageFailure? failure;
+  final WatchConfig config;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final failure = this.failure;
+    final text = failure == null
+        ? '用量為 ${formatMonthDayTime(period.start, now)} – '
+            '${formatMonthDayTime(period.effectiveEnd(now), now)}（不套用來源篩選），依用量排序。'
+        : '${describeFailure(failure, config).title}：${describeFailure(failure, config).body}';
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: failure == null ? scheme.surfaceContainerHigh : scheme.errorContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        text,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: failure == null ? scheme.onSurfaceVariant : scheme.onErrorContainer,
+        ),
+      ),
+    );
+  }
+}
+
+class _SpecialTile extends StatelessWidget {
+  const _SpecialTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.usage,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final String usage;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return ListTile(
+      leading: SizedBox(
+        width: 40,
+        height: 40,
+        child: Icon(icon, color: theme.colorScheme.primary),
+      ),
+      title: Text(title),
+      subtitle: Text(subtitle),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(usage, style: theme.textTheme.bodyMedium),
+          Checkbox(value: value, onChanged: (v) => onChanged(v ?? false)),
+        ],
+      ),
+      onTap: () => onChanged(!value),
+    );
+  }
+}

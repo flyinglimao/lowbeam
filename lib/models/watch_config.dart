@@ -1,0 +1,351 @@
+import 'dart:math';
+
+/// 漫遊篩選。
+enum RoamingMode {
+  all('all', '全部'),
+  only('only', '僅漫遊'),
+  none('none', '僅非漫遊');
+
+  const RoamingMode(this.wire, this.label);
+  final String wire;
+  final String label;
+
+  static RoamingMode parse(Object? value) => RoamingMode.values.firstWhere(
+        (m) => m.wire == value,
+        orElse: () => RoamingMode.all,
+      );
+}
+
+/// 流量來源篩選。
+enum SourceMode {
+  all('all', '全部'),
+  excludeTethering('excludeTethering', '排除熱點分享'),
+  onlyTethering('onlyTethering', '僅熱點分享'),
+  apps('apps', '指定應用');
+
+  const SourceMode(this.wire, this.label);
+  final String wire;
+  final String label;
+
+  static SourceMode parse(Object? value) => SourceMode.values.firstWhere(
+        (m) => m.wire == value,
+        orElse: () => SourceMode.all,
+      );
+}
+
+enum PeriodType { fixed, billing, recent }
+
+/// 觀察期間（尚未換算成實際時間；換算見 `resolvePeriod`）。
+sealed class PeriodSpec {
+  const PeriodSpec();
+
+  PeriodType get type;
+
+  Map<String, Object?> toJson();
+
+  factory PeriodSpec.fromJson(Map<String, Object?> json) {
+    switch (json['type']) {
+      case 'fixed':
+        final start = _readDate(json['start']);
+        final end = _readDate(json['end']);
+        if (start != null && end != null) {
+          return FixedPeriod(start: start, end: end);
+        }
+      case 'recent':
+        return RecentPeriod(days: _readInt(json['days'], 30, min: 1, max: 3650));
+      case 'billing':
+        return BillingPeriod(
+          day: _readInt(json['day'], 1, min: 1, max: 31),
+          hour: _readInt(json['hour'], 0, min: 0, max: 23),
+          minute: _readInt(json['minute'], 0, min: 0, max: 59),
+        );
+    }
+    return const BillingPeriod(day: 1, hour: 0, minute: 0);
+  }
+
+  static DateTime? _readDate(Object? value) =>
+      value is int ? DateTime.fromMillisecondsSinceEpoch(value) : null;
+}
+
+/// 固定區間：開始與結束的日期時間（本地時間）。
+final class FixedPeriod extends PeriodSpec {
+  const FixedPeriod({required this.start, required this.end});
+
+  final DateTime start;
+  final DateTime end;
+
+  @override
+  PeriodType get type => PeriodType.fixed;
+
+  @override
+  Map<String, Object?> toJson() => {
+        'type': 'fixed',
+        'start': start.millisecondsSinceEpoch,
+        'end': end.millisecondsSinceEpoch,
+      };
+
+  @override
+  bool operator ==(Object other) =>
+      other is FixedPeriod && other.start == start && other.end == end;
+
+  @override
+  int get hashCode => Object.hash(start, end);
+}
+
+/// 帳單週期：每月第 [day] 日的 [hour]:[minute] 重置。
+/// [day] 大於當月天數時用月底。
+final class BillingPeriod extends PeriodSpec {
+  const BillingPeriod({required this.day, required this.hour, required this.minute});
+
+  final int day;
+  final int hour;
+  final int minute;
+
+  @override
+  PeriodType get type => PeriodType.billing;
+
+  @override
+  Map<String, Object?> toJson() => {
+        'type': 'billing',
+        'day': day,
+        'hour': hour,
+        'minute': minute,
+      };
+
+  @override
+  bool operator ==(Object other) =>
+      other is BillingPeriod &&
+      other.day == day &&
+      other.hour == hour &&
+      other.minute == minute;
+
+  @override
+  int get hashCode => Object.hash(day, hour, minute);
+}
+
+/// 最近 [days] 天：從現在往回推。
+final class RecentPeriod extends PeriodSpec {
+  const RecentPeriod({required this.days});
+
+  final int days;
+
+  @override
+  PeriodType get type => PeriodType.recent;
+
+  @override
+  Map<String, Object?> toJson() => {'type': 'recent', 'days': days};
+
+  @override
+  bool operator ==(Object other) => other is RecentPeriod && other.days == days;
+
+  @override
+  int get hashCode => days.hashCode;
+}
+
+/// 流量來源。指定應用時以 package name 儲存（不存 UID，重裝後 UID 可能改變）。
+final class SourceSpec {
+  const SourceSpec({
+    this.mode = SourceMode.all,
+    this.packages = const [],
+    this.tethering = false,
+    this.removed = false,
+  });
+
+  final SourceMode mode;
+
+  /// 只有 [mode] 為 [SourceMode.apps] 時有意義。
+  final List<String> packages;
+
+  /// 「熱點分享」特殊項目（tethering）。
+  final bool tethering;
+
+  /// 「已移除的應用」特殊項目（removed）。
+  final bool removed;
+
+  bool get isAppsSelectionEmpty => packages.isEmpty && !tethering && !removed;
+
+  SourceSpec copyWith({
+    SourceMode? mode,
+    List<String>? packages,
+    bool? tethering,
+    bool? removed,
+  }) =>
+      SourceSpec(
+        mode: mode ?? this.mode,
+        packages: packages ?? this.packages,
+        tethering: tethering ?? this.tethering,
+        removed: removed ?? this.removed,
+      );
+
+  Map<String, Object?> toJson() => {
+        'mode': mode.wire,
+        'packages': packages,
+        'tethering': tethering,
+        'removed': removed,
+      };
+
+  factory SourceSpec.fromJson(Map<String, Object?> json) => SourceSpec(
+        mode: SourceMode.parse(json['mode']),
+        packages: [
+          for (final p in (json['packages'] as List? ?? const []))
+            if (p is String) p,
+        ],
+        tethering: json['tethering'] == true,
+        removed: json['removed'] == true,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      other is SourceSpec &&
+      other.mode == mode &&
+      other.tethering == tethering &&
+      other.removed == removed &&
+      _listEquals(other.packages, packages);
+
+  @override
+  int get hashCode => Object.hash(mode, tethering, removed, Object.hashAll(packages));
+}
+
+/// SIM 選擇：全部 SIM，或指定一張。
+final class SimSelection {
+  const SimSelection.all()
+      : specific = false,
+        key = null,
+        label = null;
+
+  const SimSelection.specific({required String this.key, required String this.label})
+      : specific = true;
+
+  final bool specific;
+
+  /// 穩定識別（ICCID）。指定 SIM 時一定有值。
+  final String? key;
+
+  /// 儲存當下的顯示名稱；那張卡不在時還能顯示給使用者看。
+  final String? label;
+
+  Map<String, Object?> toJson() => {
+        'mode': specific ? 'specific' : 'all',
+        if (specific) 'key': key,
+        if (specific) 'label': label,
+      };
+
+  factory SimSelection.fromJson(Map<String, Object?> json) {
+    final key = json['key'];
+    if (json['mode'] == 'specific' && key is String && key.isNotEmpty) {
+      return SimSelection.specific(
+        key: key,
+        label: json['label'] is String ? json['label']! as String : 'SIM',
+      );
+    }
+    return const SimSelection.all();
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is SimSelection &&
+      other.specific == specific &&
+      other.key == key &&
+      other.label == label;
+
+  @override
+  int get hashCode => Object.hash(specific, key, label);
+}
+
+/// 一組觀察設定。
+final class WatchConfig {
+  const WatchConfig({
+    required this.id,
+    required this.name,
+    required this.period,
+    this.roaming = RoamingMode.all,
+    this.source = const SourceSpec(),
+    this.sim = const SimSelection.all(),
+  });
+
+  final String id;
+  final String name;
+  final PeriodSpec period;
+  final RoamingMode roaming;
+  final SourceSpec source;
+  final SimSelection sim;
+
+  /// 預設：每月 1 日 00:00 重置的帳單週期。
+  factory WatchConfig.draft() => WatchConfig(
+        id: newId(),
+        name: '',
+        period: const BillingPeriod(day: 1, hour: 0, minute: 0),
+      );
+
+  WatchConfig copyWith({
+    String? id,
+    String? name,
+    PeriodSpec? period,
+    RoamingMode? roaming,
+    SourceSpec? source,
+    SimSelection? sim,
+  }) =>
+      WatchConfig(
+        id: id ?? this.id,
+        name: name ?? this.name,
+        period: period ?? this.period,
+        roaming: roaming ?? this.roaming,
+        source: source ?? this.source,
+        sim: sim ?? this.sim,
+      );
+
+  Map<String, Object?> toJson() => {
+        'id': id,
+        'name': name,
+        'period': period.toJson(),
+        'roaming': roaming.wire,
+        'source': source.toJson(),
+        'sim': sim.toJson(),
+      };
+
+  factory WatchConfig.fromJson(Map<String, Object?> json) => WatchConfig(
+        id: json['id'] is String ? json['id']! as String : newId(),
+        name: json['name'] is String ? json['name']! as String : '',
+        period: PeriodSpec.fromJson(_asMap(json['period'])),
+        roaming: RoamingMode.parse(json['roaming']),
+        source: SourceSpec.fromJson(_asMap(json['source'])),
+        sim: SimSelection.fromJson(_asMap(json['sim'])),
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      other is WatchConfig &&
+      other.id == id &&
+      other.name == name &&
+      other.period == period &&
+      other.roaming == roaming &&
+      other.source == source &&
+      other.sim == sim;
+
+  @override
+  int get hashCode => Object.hash(id, name, period, roaming, source, sim);
+
+  static final _random = Random();
+
+  static String newId() {
+    final ts = DateTime.now().microsecondsSinceEpoch.toRadixString(36);
+    final rnd = _random.nextInt(1 << 32).toRadixString(36);
+    return '$ts-$rnd';
+  }
+}
+
+Map<String, Object?> _asMap(Object? value) =>
+    value is Map ? value.cast<String, Object?>() : const {};
+
+int _readInt(Object? value, int fallback, {required int min, required int max}) {
+  final n = value is num ? value.toInt() : fallback;
+  return n.clamp(min, max);
+}
+
+bool _listEquals<T>(List<T> a, List<T> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}

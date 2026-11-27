@@ -1,0 +1,135 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lowbeam/data/native_api.dart';
+import 'package:lowbeam/models/watch_config.dart';
+import 'package:lowbeam/state/app_controller.dart';
+
+import 'fakes.dart';
+
+void main() {
+  final now = DateTime(2026, 11, 26, 12);
+
+  WatchConfig config(String id, {SimSelection sim = const SimSelection.all()}) => WatchConfig(
+        id: id,
+        name: id,
+        period: const BillingPeriod(day: 1, hour: 0, minute: 0),
+        sim: sim,
+      );
+
+  AppController make(FakeNativeApi api, MemoryConfigStore store) =>
+      AppController(api: api, store: store, clock: () => now);
+
+  test('啟動時載入設定並查詢每一組', () async {
+    final api = FakeNativeApi();
+    final c = make(api, MemoryConfigStore(configs: [config('a'), config('b')], onboarded: true));
+    await c.init();
+
+    expect(api.queries, hasLength(2));
+    final q = api.queries.first;
+    expect(q.start, DateTime(2026, 11, 1));
+    expect(q.end, now); // 尚未結束的區間只查到現在
+    final result = c.cardFor(c.configs.first).result;
+    expect(result, isA<UsageOk>());
+    expect((result! as UsageOk).total, 3500000000);
+    expect(c.lastUpdated, now);
+    expect(c.needsPermissionGate, isFalse);
+  });
+
+  test('第一次打開要顯示權限引導，完成後不再顯示', () async {
+    final api = FakeNativeApi();
+    final store = MemoryConfigStore();
+    final c = make(api, store);
+    await c.init();
+    expect(c.needsPermissionGate, isTrue);
+
+    await c.completeOnboarding();
+    expect(c.needsPermissionGate, isFalse);
+    expect(store.onboarded, isTrue);
+  });
+
+  test('缺少必要權限時，就算以前引導過也要再顯示', () async {
+    final api = FakeNativeApi()
+      ..permissions = const PermissionState(
+        usageAccess: false,
+        phoneState: true,
+        shizuku: ShizukuStatus.notInstalled,
+      );
+    final c = make(api, MemoryConfigStore(onboarded: true));
+    await c.init();
+    expect(c.needsPermissionGate, isTrue);
+    expect(api.queries, isEmpty, reason: '沒有權限時不查詢');
+  });
+
+  test('原生回報錯誤時，卡片保留原因', () async {
+    final api = FakeNativeApi()
+      ..onQuery = ((_) =>
+          const UsageFailure(code: UsageErrorCode.shizukuRequired, shizuku: ShizukuStatus.notRunning));
+    final sim = config('a', sim: const SimSelection.specific(key: 'k', label: 'SIM 1'));
+    final c = make(api, MemoryConfigStore(configs: [sim], onboarded: true));
+    await c.init();
+
+    final result = c.cardFor(sim).result;
+    expect(result, isA<UsageFailure>());
+    expect((result! as UsageFailure).code, UsageErrorCode.shizukuRequired);
+    // 查詢條件原封不動送到原生：指定 SIM 就是指定 SIM，不會被改成全部。
+    expect(api.queries.single.sim.specific, isTrue);
+    expect(api.queries.single.sim.key, 'k');
+  });
+
+  test('查詢丟出例外時轉成失敗結果，不會讓整個重新整理壞掉', () async {
+    final api = FakeNativeApi()..onQuery = ((_) => throw StateError('boom'));
+    final c = make(api, MemoryConfigStore(configs: [config('a')], onboarded: true));
+    await c.init();
+    final result = c.cardFor(c.configs.single).result;
+    expect(result, isA<UsageFailure>());
+    expect(c.refreshing, isFalse);
+  });
+
+  test('固定區間還沒開始就不用查詢，直接是 0', () async {
+    final api = FakeNativeApi();
+    final future = WatchConfig(
+      id: 'f',
+      name: 'f',
+      period: FixedPeriod(start: DateTime(2026, 12, 1), end: DateTime(2026, 12, 5)),
+    );
+    final c = make(api, MemoryConfigStore(configs: [future], onboarded: true));
+    await c.init();
+    expect(api.queries, isEmpty);
+    expect((c.cardFor(future).result! as UsageOk).total, 0);
+  });
+
+  test('新增、修改、複製、刪除都會存起來', () async {
+    final api = FakeNativeApi();
+    final store = MemoryConfigStore(onboarded: true);
+    final c = make(api, store);
+    await c.init();
+
+    await c.upsert(config('a'));
+    expect(store.configs.map((e) => e.id), ['a']);
+
+    await c.upsert(config('a').copyWith(name: '改名'));
+    expect(store.configs.single.name, '改名');
+
+    final copy = await c.duplicate('a');
+    expect(copy, isNotNull);
+    expect(copy!.id, isNot('a'));
+    expect(copy.name, '改名 複本');
+    expect(store.configs.map((e) => e.id), ['a', copy.id]);
+
+    await c.remove('a');
+    expect(store.configs.map((e) => e.id), [copy.id]);
+  });
+
+  test('重新整理進行中又被呼叫，會補跑一次且不會同時跑兩輪', () async {
+    final api = FakeNativeApi();
+    final c = make(api, MemoryConfigStore(configs: [config('a')], onboarded: true));
+    await c.init();
+    api.queries.clear();
+
+    final first = c.refresh();
+    final second = c.refresh();
+    await Future.wait([first, second]);
+    await Future<void>.delayed(Duration.zero);
+    expect(api.queries.length, 2);
+    expect(c.refreshing, isFalse);
+  });
+}
