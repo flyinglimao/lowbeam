@@ -36,7 +36,8 @@ class SharedPrefsConfigStore implements ConfigStore {
   }
 
   @override
-  Future<bool> loadOnboarded() async => (await _prefs).getBool(_onboardedKey) ?? false;
+  Future<bool> loadOnboarded() async =>
+      (await _prefs).getBool(_onboardedKey) ?? false;
 
   @override
   Future<void> saveOnboarded(bool value) async {
@@ -45,9 +46,9 @@ class SharedPrefsConfigStore implements ConfigStore {
 }
 
 String encodeConfigs(List<WatchConfig> configs) => jsonEncode({
-      'version': SharedPrefsConfigStore.schemaVersion,
-      'configs': [for (final c in configs) c.toJson()],
-    });
+  'version': SharedPrefsConfigStore.schemaVersion,
+  'configs': [for (final c in configs) c.toJson()],
+});
 
 /// 解析失敗或內容壞掉時回傳空清單，不讓 App 因為資料問題打不開。
 List<WatchConfig> decodeConfigs(String? raw) {

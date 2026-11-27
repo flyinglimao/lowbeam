@@ -13,9 +13,9 @@ enum ShizukuStatus {
   final String wire;
 
   static ShizukuStatus parse(Object? value) => ShizukuStatus.values.firstWhere(
-        (s) => s.wire == value,
-        orElse: () => ShizukuStatus.notInstalled,
-      );
+    (s) => s.wire == value,
+    orElse: () => ShizukuStatus.notInstalled,
+  );
 }
 
 @immutable
@@ -48,14 +48,20 @@ class PermissionState {
 
 @immutable
 class PhonePermissionResult {
-  const PhonePermissionResult({required this.granted, required this.permanentlyDenied});
+  const PhonePermissionResult({
+    required this.granted,
+    required this.permanentlyDenied,
+  });
   final bool granted;
   final bool permanentlyDenied;
 }
 
 @immutable
 class ShizukuPermissionResult {
-  const ShizukuPermissionResult({required this.granted, required this.canAskAgain});
+  const ShizukuPermissionResult({
+    required this.granted,
+    required this.canAskAgain,
+  });
   final bool granted;
   final bool canAskAgain;
 }
@@ -86,18 +92,22 @@ class SimInfo {
 
   /// 選單與卡片標籤用的名稱，例如「SIM 1 · Chunghwa」。
   String get label {
-    final name = displayName.trim().isEmpty ? carrierName.trim() : displayName.trim();
+    final name = displayName.trim().isEmpty
+        ? carrierName.trim()
+        : displayName.trim();
     return name.isEmpty ? slotLabel : '$slotLabel · $name';
   }
 
   factory SimInfo.fromMap(Map<Object?, Object?> map) => SimInfo(
-        subscriptionId: (map['subscriptionId'] as num?)?.toInt() ?? -1,
-        slotIndex: (map['slotIndex'] as num?)?.toInt() ?? 0,
-        displayName: map['displayName'] as String? ?? '',
-        carrierName: map['carrierName'] as String? ?? '',
-        key: (map['key'] as String?)?.isEmpty ?? true ? null : map['key'] as String?,
-        keyError: map['keyError'] as String?,
-      );
+    subscriptionId: (map['subscriptionId'] as num?)?.toInt() ?? -1,
+    slotIndex: (map['slotIndex'] as num?)?.toInt() ?? 0,
+    displayName: map['displayName'] as String? ?? '',
+    carrierName: map['carrierName'] as String? ?? '',
+    key: (map['key'] as String?)?.isEmpty ?? true
+        ? null
+        : map['key'] as String?,
+    keyError: map['keyError'] as String?,
+  );
 }
 
 /// 一次流量查詢需要的所有條件（時間已換算成毫秒）。
@@ -118,12 +128,12 @@ class UsageQuery {
   final SimSelection sim;
 
   Map<String, Object?> toArgs() => {
-        'start': start.millisecondsSinceEpoch,
-        'end': end.millisecondsSinceEpoch,
-        'roaming': roaming.wire,
-        'source': source.toJson(),
-        'sim': sim.toJson(),
-      };
+    'start': start.millisecondsSinceEpoch,
+    'end': end.millisecondsSinceEpoch,
+    'roaming': roaming.wire,
+    'source': source.toJson(),
+    'sim': sim.toJson(),
+  };
 }
 
 enum UsageErrorCode {
@@ -137,7 +147,8 @@ enum UsageErrorCode {
   const UsageErrorCode(this.wire);
   final String wire;
 
-  static UsageErrorCode parse(Object? value) => UsageErrorCode.values.firstWhere(
+  static UsageErrorCode parse(Object? value) =>
+      UsageErrorCode.values.firstWhere(
         (c) => c.wire == value,
         orElse: () => UsageErrorCode.queryFailed,
       );
@@ -152,24 +163,32 @@ sealed class UsageResult {
       return UsageOk(
         rx: (map['rx'] as num?)?.toInt() ?? 0,
         tx: (map['tx'] as num?)?.toInt() ?? 0,
+        warning: map['warning'] as String?,
       );
     }
     return UsageFailure(
       code: UsageErrorCode.parse(map['code']),
-      shizuku: map['shizuku'] == null ? null : ShizukuStatus.parse(map['shizuku']),
+      shizuku: map['shizuku'] == null
+          ? null
+          : ShizukuStatus.parse(map['shizuku']),
       detail: map['detail'] as String?,
     );
   }
 }
 
 final class UsageOk extends UsageResult {
-  const UsageOk({required this.rx, required this.tx});
+  const UsageOk({required this.rx, required this.tx, this.warning});
 
   /// 下載（bytes）。
   final int rx;
 
   /// 上傳（bytes）。
   final int tx;
+
+  /// 數字有了，但有需要提醒的事（例如手動輸入的 IMSI 和目前插著的卡電信商不同）。
+  final String? warning;
+
+  bool get carrierMismatch => warning == 'carrier_mismatch';
 
   int get total => rx + tx;
 }
@@ -190,7 +209,10 @@ class Traffic {
   int get total => rx + tx;
 
   factory Traffic.fromMap(Object? map) => map is Map
-      ? Traffic(rx: (map['rx'] as num?)?.toInt() ?? 0, tx: (map['tx'] as num?)?.toInt() ?? 0)
+      ? Traffic(
+          rx: (map['rx'] as num?)?.toInt() ?? 0,
+          tx: (map['tx'] as num?)?.toInt() ?? 0,
+        )
       : const Traffic();
 }
 
@@ -204,7 +226,11 @@ class PackageRef {
 /// 共用同一個 UID 的 package 合併成一列。
 @immutable
 class AppUsageEntry {
-  const AppUsageEntry({required this.uid, required this.packages, required this.traffic});
+  const AppUsageEntry({
+    required this.uid,
+    required this.packages,
+    required this.traffic,
+  });
 
   final int uid;
   final List<PackageRef> packages;
@@ -235,21 +261,23 @@ class AppUsageResult {
     final apps = <AppUsageEntry>[];
     for (final raw in (map['apps'] as List? ?? const [])) {
       if (raw is! Map) continue;
-      apps.add(AppUsageEntry(
-        uid: (raw['uid'] as num?)?.toInt() ?? 0,
-        packages: [
-          for (final p in (raw['packages'] as List? ?? const []))
-            if (p is Map)
-              PackageRef(
-                packageName: p['packageName'] as String? ?? '',
-                label: p['label'] as String? ?? '',
-              ),
-        ],
-        traffic: Traffic(
-          rx: (raw['rx'] as num?)?.toInt() ?? 0,
-          tx: (raw['tx'] as num?)?.toInt() ?? 0,
+      apps.add(
+        AppUsageEntry(
+          uid: (raw['uid'] as num?)?.toInt() ?? 0,
+          packages: [
+            for (final p in (raw['packages'] as List? ?? const []))
+              if (p is Map)
+                PackageRef(
+                  packageName: p['packageName'] as String? ?? '',
+                  label: p['label'] as String? ?? '',
+                ),
+          ],
+          traffic: Traffic(
+            rx: (raw['rx'] as num?)?.toInt() ?? 0,
+            tx: (raw['tx'] as num?)?.toInt() ?? 0,
+          ),
         ),
-      ));
+      );
     }
     final failure = map['status'] == 'ok'
         ? null
@@ -285,12 +313,16 @@ abstract class NativeApi {
 
 class MethodChannelNativeApi implements NativeApi {
   MethodChannelNativeApi([MethodChannel? channel])
-      : _channel = channel ?? const MethodChannel('com.flyinglimao.lowbeam/native');
+    : _channel =
+          channel ?? const MethodChannel('com.flyinglimao.lowbeam/native');
 
   final MethodChannel _channel;
 
   Future<Map<Object?, Object?>> _map(String method, [Object? args]) async {
-    final result = await _channel.invokeMethod<Map<Object?, Object?>>(method, args);
+    final result = await _channel.invokeMethod<Map<Object?, Object?>>(
+      method,
+      args,
+    );
     return result ?? const {};
   }
 
@@ -309,7 +341,8 @@ class MethodChannelNativeApi implements NativeApi {
       _channel.invokeMethod<void>('openUsageAccessSettings');
 
   @override
-  Future<void> openAppSettings() => _channel.invokeMethod<void>('openAppSettings');
+  Future<void> openAppSettings() =>
+      _channel.invokeMethod<void>('openAppSettings');
 
   @override
   Future<PhonePermissionResult> requestPhonePermission() async {
@@ -339,8 +372,13 @@ class MethodChannelNativeApi implements NativeApi {
 
   @override
   Future<List<SimInfo>> listSims() async {
-    final list = await _channel.invokeListMethod<Map<Object?, Object?>>('listSims');
-    return [for (final m in list ?? const <Map<Object?, Object?>>[]) SimInfo.fromMap(m)];
+    final list = await _channel.invokeListMethod<Map<Object?, Object?>>(
+      'listSims',
+    );
+    return [
+      for (final m in list ?? const <Map<Object?, Object?>>[])
+        SimInfo.fromMap(m),
+    ];
   }
 
   @override

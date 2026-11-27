@@ -29,11 +29,16 @@ final class ResolvedPeriod {
 
 /// 把期間設定依 [now] 換算成實際區間。全部用本地時間。
 ResolvedPeriod resolvePeriod(PeriodSpec spec, DateTime now) => switch (spec) {
-      FixedPeriod(:final start, :final end) => ResolvedPeriod(start: start, end: end),
-      RecentPeriod(:final days) =>
-        ResolvedPeriod(start: now.subtract(Duration(days: days)), end: now),
-      BillingPeriod() => _resolveBilling(spec, now),
-    };
+  FixedPeriod(:final start, :final end) => ResolvedPeriod(
+    start: start,
+    end: end,
+  ),
+  RecentPeriod(:final days) => ResolvedPeriod(
+    start: now.subtract(Duration(days: days)),
+    end: now,
+  ),
+  BillingPeriod() => _resolveBilling(spec, now),
+};
 
 ResolvedPeriod _resolveBilling(BillingPeriod spec, DateTime now) {
   // 本月的重置時間點；還沒到的話，這一期從上個月的重置時間點開始。

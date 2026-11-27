@@ -46,13 +46,15 @@ FailureMessage describeFailure(UsageFailure failure, WatchConfig config) {
       final label = config.sim.label ?? 'SIM';
       return FailureMessage(
         title: '找不到這張 SIM',
-        body: '目前沒有插著「$label」。可能已經拔出或更換，'
+        body:
+            '目前沒有插著「$label」。可能已經拔出或更換，'
             '可以編輯這組設定改選別張卡。',
       );
     case UsageErrorCode.simIdUnavailable:
       return FailureMessage(
         title: '讀不到這張 SIM 的資料',
-        body: '請確認 Shizuku 運作正常後再重新整理。'
+        body:
+            '請確認 Shizuku 運作正常後再重新整理。'
             '${failure.detail == null ? '' : '\n原因：${failure.detail}'}',
         needsPermissionPage: true,
       );

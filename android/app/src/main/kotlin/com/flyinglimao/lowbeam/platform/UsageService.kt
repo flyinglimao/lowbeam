@@ -8,6 +8,7 @@ import com.flyinglimao.lowbeam.core.AppGrouping
 import com.flyinglimao.lowbeam.core.QueryPlanner
 import com.flyinglimao.lowbeam.core.RoamingFilter
 import com.flyinglimao.lowbeam.core.ShizukuState
+import com.flyinglimao.lowbeam.core.SimKey
 import com.flyinglimao.lowbeam.core.SimRequest
 import com.flyinglimao.lowbeam.core.SourceFilter
 import com.flyinglimao.lowbeam.core.TrafficAggregator
@@ -39,7 +40,7 @@ data class AppUsageRequest(
 )
 
 private sealed interface Prepared {
-    data class Ready(val subscriberId: String?) : Prepared
+    data class Ready(val subscriberId: String?, val warning: String? = null) : Prepared
     data class Failed(val error: UsageError, val shizuku: ShizukuState? = null, val detail: String? = null) : Prepared
 }
 
@@ -56,6 +57,7 @@ class UsageService(
         val prepared = prepare(request.sim)
         if (prepared is Prepared.Failed) return errorMap(prepared)
         val subscriberId = (prepared as Prepared.Ready).subscriberId
+        val warning = prepared.warning
 
         val buckets = try {
             readBuckets(subscriberId, request.startMillis, request.endMillis)
@@ -66,7 +68,7 @@ class UsageService(
         }
 
         val usage = TrafficAggregator.sum(buckets, request.roaming, sourceFilter(request.source))
-        return okMap(usage) + mapOf("bucketCount" to usage.bucketCount)
+        return okMap(usage) + mapOf("bucketCount" to usage.bucketCount, "warning" to warning)
     }
 
     /** 選擇應用畫面：所有已安裝應用，加上這段期間各 UID 的用量（不套用來源篩選）。 */
@@ -127,7 +129,18 @@ class UsageService(
 
         return when (sim) {
             SimRequest.All -> Prepared.Ready(null) // 全部 SIM：subscriberId = null
-            is SimRequest.Specific -> {
+            is SimRequest.Specific -> if (sim.imsi != null) {
+                // 使用者手動輸入的 IMSI：直接拿來查，不需要 Shizuku。
+                val imsi = SimKey.normalizeImsi(sim.imsi)
+                if (!SimKey.isPlausibleImsi(imsi)) {
+                    return Prepared.Failed(
+                        UsageError.SIM_ID_UNAVAILABLE,
+                        detail = "IMSI 格式不正確（應為 14–15 位數字）",
+                    )
+                }
+                val mismatch = QueryPlanner.carrierMismatch(imsi, sims.activePlmns())
+                Prepared.Ready(imsi, if (mismatch) WARNING_CARRIER_MISMATCH else null)
+            } else {
                 // 指定 SIM 絕不會在這裡退回 null（= 全部 SIM）。
                 val match = QueryPlanner.findSim(sim.key, sims.listActive().map { it.toCandidate() })
                     ?: return Prepared.Failed(UsageError.SIM_MISSING)
@@ -187,4 +200,8 @@ class UsageService(
     )
 
     private fun Usage.toMap(): Map<String, Any?> = mapOf("rx" to rxBytes, "tx" to txBytes)
+
+    private companion object {
+        const val WARNING_CARRIER_MISMATCH = "carrier_mismatch"
+    }
 }

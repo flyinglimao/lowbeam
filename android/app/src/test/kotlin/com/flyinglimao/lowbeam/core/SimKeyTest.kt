@@ -26,4 +26,19 @@ class SimKeyTest {
         assertTrue(key.startsWith("imsi-sha256:"))
         assertEquals("imsi-sha256:".length + 32, key.length)
     }
+
+    @Test
+    fun normalizeImsi_stripsSpacesAndDashes() {
+        assertEquals("440101234567890", SimKey.normalizeImsi(" 440-10 1234567890\n"))
+    }
+
+    @Test
+    fun isPlausibleImsi_requires14to15Digits() {
+        assertTrue(SimKey.isPlausibleImsi("440101234567890"))
+        assertTrue(SimKey.isPlausibleImsi("46692123456789"))
+        assertFalse(SimKey.isPlausibleImsi("4401012345678")) // 13 碼
+        assertFalse(SimKey.isPlausibleImsi("4401012345678901")) // 16 碼
+        assertFalse(SimKey.isPlausibleImsi("44010123456789a"))
+        assertFalse(SimKey.isPlausibleImsi(""))
+    }
 }

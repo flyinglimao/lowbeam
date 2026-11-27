@@ -7,8 +7,11 @@ import '../logic/period_calculator.dart';
 import '../models/watch_config.dart';
 import '../state/app_controller.dart';
 import 'app_picker_page.dart';
+import 'manual_imsi_dialog.dart';
 import 'permission_page.dart';
 import 'widgets/stats_info.dart';
+
+const String _manualToken = '__manual__';
 
 /// 新增／編輯一組觀察設定。[initial] 為 null 時是新增。
 class ConfigEditPage extends StatefulWidget {
@@ -27,7 +30,9 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
   final _formKey = GlobalKey<FormState>();
   late final WatchConfig _base = widget.initial ?? WatchConfig.draft();
 
-  late final TextEditingController _name = TextEditingController(text: _base.name);
+  late final TextEditingController _name = TextEditingController(
+    text: _base.name,
+  );
   late final TextEditingController _billingDay;
   late final TextEditingController _recentDays;
 
@@ -45,6 +50,7 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
 
   late String? _simKey = _base.sim.specific ? _base.sim.key : null;
   late String? _simLabel = _base.sim.label;
+  late String? _manualImsi = _base.sim.imsi;
 
   List<SimInfo>? _sims;
   bool _simsFailed = false;
@@ -55,14 +61,20 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
     final now = c.now();
     final spec = _base.period;
     // 各種期間類型的預設值；編輯既有設定時用既有的值。
-    _fixedStart = spec is FixedPeriod ? spec.start : DateTime(now.year, now.month, 1);
+    _fixedStart = spec is FixedPeriod
+        ? spec.start
+        : DateTime(now.year, now.month, 1);
     _fixedEnd = spec is FixedPeriod
         ? spec.end
         : DateTime(now.year, now.month, now.day, now.hour, now.minute);
-    final billing = spec is BillingPeriod ? spec : const BillingPeriod(day: 1, hour: 0, minute: 0);
+    final billing = spec is BillingPeriod
+        ? spec
+        : const BillingPeriod(day: 1, hour: 0, minute: 0);
     _billingDay = TextEditingController(text: '${billing.day}');
     _billingTime = TimeOfDay(hour: billing.hour, minute: billing.minute);
-    _recentDays = TextEditingController(text: '${spec is RecentPeriod ? spec.days : 30}');
+    _recentDays = TextEditingController(
+      text: '${spec is RecentPeriod ? spec.days : 30}',
+    );
     _loadSims();
   }
 
@@ -77,7 +89,9 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
   Future<void> _loadSims() async {
     await c.refreshPermissions();
     try {
-      final sims = c.permissions?.phoneState == true ? await c.api.listSims() : <SimInfo>[];
+      final sims = c.permissions?.phoneState == true
+          ? await c.api.listSims()
+          : <SimInfo>[];
       if (mounted) setState(() => _sims = sims);
     } catch (_) {
       if (mounted) setState(() => _simsFailed = true);
@@ -99,7 +113,11 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
       case PeriodType.billing:
         final day = _dayValue;
         if (day == null || day < 1 || day > 31) return null;
-        return BillingPeriod(day: day, hour: _billingTime.hour, minute: _billingTime.minute);
+        return BillingPeriod(
+          day: day,
+          hour: _billingTime.hour,
+          minute: _billingTime.minute,
+        );
       case PeriodType.recent:
         final days = _daysValue;
         if (days == null || days < 1 || days > 3650) return null;
@@ -108,15 +126,30 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
   }
 
   SourceSpec _source() => SourceSpec(
-        mode: _sourceMode,
-        packages: _sourceMode == SourceMode.apps ? _packages : const [],
-        tethering: _sourceMode == SourceMode.apps && _tethering,
-        removed: _sourceMode == SourceMode.apps && _removed,
-      );
+    mode: _sourceMode,
+    packages: _sourceMode == SourceMode.apps ? _packages : const [],
+    tethering: _sourceMode == SourceMode.apps && _tethering,
+    removed: _sourceMode == SourceMode.apps && _removed,
+  );
 
   SimSelection _sim() => _simKey == null
       ? const SimSelection.all()
-      : SimSelection.specific(key: _simKey!, label: _simLabel ?? 'SIM');
+      : SimSelection.specific(
+          key: _simKey!,
+          label: _simLabel ?? 'SIM',
+          imsi: _manualImsi,
+        );
+
+  Future<void> _enterManualImsi() async {
+    final imsi = await showManualImsiDialog(context, c, initial: _manualImsi);
+    if (imsi == null || !mounted) return;
+    final sim = SimSelection.manual(imsi);
+    setState(() {
+      _simKey = sim.key;
+      _simLabel = sim.label;
+      _manualImsi = imsi;
+    });
+  }
 
   WatchConfig? _build() {
     final period = _period();
@@ -183,7 +216,10 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
 
   Future<void> _pickApps() async {
     final now = c.now();
-    final period = resolvePeriod(_period() ?? const RecentPeriod(days: 30), now);
+    final period = resolvePeriod(
+      _period() ?? const RecentPeriod(days: 30),
+      now,
+    );
     final draft = _build() ?? _base;
     final result = await Navigator.of(context).push<AppSelection>(
       MaterialPageRoute(
@@ -213,9 +249,11 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
 
   void _openPermissions() {
     Navigator.of(context)
-        .push(MaterialPageRoute<void>(
-          builder: (_) => PermissionPage(controller: c, gate: false),
-        ))
+        .push(
+          MaterialPageRoute<void>(
+            builder: (_) => PermissionPage(controller: c, gate: false),
+          ),
+        )
         .then((_) => _loadSims());
   }
 
@@ -226,51 +264,72 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
     final isNew = widget.initial == null;
     return Scaffold(
       appBar: AppBar(title: Text(isNew ? '新增設定' : '編輯設定')),
-      // 儲存按鈕固定在底部：Scaffold 會把它推到鍵盤上方，不會被虛擬鍵盤蓋住。
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: SizedBox(
-            width: double.infinity,
-            child: FilledButton(onPressed: _save, child: const Text('儲存')),
-          ),
+      // 自己處理鍵盤高度：內容區底部讓出鍵盤的空間，儲存按鈕固定在最下方，
+      // 鍵盤彈出時按鈕會被推到鍵盤上方，不會被蓋住。
+      resizeToAvoidBottomInset: false,
+      body: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
         ),
-      ),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        child: Column(
           children: [
-            TextFormField(
-              controller: _name,
-              decoration: const InputDecoration(
-                labelText: '名稱',
-                hintText: '例如：本月帳單、旅遊漫遊',
-                border: OutlineInputBorder(),
+            Expanded(
+              child: Form(
+                key: _formKey,
+                child: ListView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                  children: [
+                    TextFormField(
+                      controller: _name,
+                      decoration: const InputDecoration(
+                        labelText: '名稱',
+                        hintText: '例如：本月帳單、旅遊漫遊',
+                        border: OutlineInputBorder(),
+                      ),
+                      textInputAction: TextInputAction.done,
+                      validator: (v) =>
+                          (v == null || v.trim().isEmpty) ? '請輸入名稱' : null,
+                    ),
+                    const _SectionTitle('期間'),
+                    _periodSection(context),
+                    const _SectionTitle('漫遊'),
+                    SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<RoamingMode>(
+                        showSelectedIcon: false,
+                        segments: [
+                          for (final m in RoamingMode.values)
+                            ButtonSegment(value: m, label: Text(m.label)),
+                        ],
+                        selected: {_roaming},
+                        onSelectionChanged: (s) =>
+                            setState(() => _roaming = s.first),
+                      ),
+                    ),
+                    const _SectionTitle('流量來源'),
+                    _sourceSection(context),
+                    const _SectionTitle('SIM'),
+                    _simSection(context),
+                  ],
+                ),
               ),
-              textInputAction: TextInputAction.done,
-              validator: (v) => (v == null || v.trim().isEmpty) ? '請輸入名稱' : null,
             ),
-            const _SectionTitle('期間'),
-            _periodSection(context),
-            const _SectionTitle('漫遊'),
-            SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<RoamingMode>(
-                showSelectedIcon: false,
-                segments: [
-                  for (final m in RoamingMode.values)
-                    ButtonSegment(value: m, label: Text(m.label)),
-                ],
-                selected: {_roaming},
-                onSelectionChanged: (s) => setState(() => _roaming = s.first),
+            SafeArea(
+              top: false,
+              bottom: MediaQuery.viewInsetsOf(context).bottom == 0,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: _save,
+                    child: const Text('儲存'),
+                  ),
+                ),
               ),
             ),
-            const _SectionTitle('流量來源'),
-            _sourceSection(context),
-            const _SectionTitle('SIM'),
-            _simSection(context),
           ],
         ),
       ),
@@ -301,87 +360,94 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
         const SizedBox(height: 12),
         switch (_type) {
           PeriodType.fixed => Column(
-              children: [
-                _DateTimeTile(label: '開始', value: _fixedStart, onTap: _pickStart),
-                _DateTimeTile(label: '結束', value: _fixedEnd, onTap: _pickEnd),
-                if (!_fixedEnd.isAfter(_fixedStart))
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 16, top: 4),
-                      child: Text(
-                        '結束時間必須晚於開始時間',
-                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          PeriodType.billing => Column(
-              children: [
-                Row(
-                  children: [
-                    const Text('每月第'),
-                    const SizedBox(width: 12),
-                    SizedBox(
-                      width: 72,
-                      child: TextFormField(
-                        controller: _billingDay,
-                        keyboardType: TextInputType.number,
-                        textAlign: TextAlign.center,
-                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                        decoration: const InputDecoration(
-                          border: OutlineInputBorder(),
-                          isDense: true,
-                        ),
-                        validator: (v) {
-                          final n = int.tryParse((v ?? '').trim());
-                          return (n == null || n < 1 || n > 31) ? '1–31' : null;
-                        },
-                        onChanged: (_) => setState(() {}),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    const Text('日重置'),
-                  ],
-                ),
-                _TimeTile(label: '重置時間', value: _billingTime, onTap: _pickBillingTime),
+            children: [
+              _DateTimeTile(label: '開始', value: _fixedStart, onTap: _pickStart),
+              _DateTimeTile(label: '結束', value: _fixedEnd, onTap: _pickEnd),
+              if (!_fixedEnd.isAfter(_fixedStart))
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: Text(
-                    '大於當月天數時用月底（例如設 31 日，2 月會在 28 或 29 日重置）。',
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                  ),
-                ),
-              ],
-            ),
-          PeriodType.recent => Row(
-              children: [
-                const Text('最近'),
-                const SizedBox(width: 12),
-                SizedBox(
-                  width: 96,
-                  child: TextFormField(
-                    controller: _recentDays,
-                    keyboardType: TextInputType.number,
-                    textAlign: TextAlign.center,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: const InputDecoration(
-                      border: OutlineInputBorder(),
-                      isDense: true,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 16, top: 4),
+                    child: Text(
+                      '結束時間必須晚於開始時間',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.error,
+                      ),
                     ),
-                    validator: (v) {
-                      final n = int.tryParse((v ?? '').trim());
-                      return (n == null || n < 1 || n > 3650) ? '1–3650' : null;
-                    },
-                    onChanged: (_) => setState(() {}),
                   ),
                 ),
-                const SizedBox(width: 12),
-                const Text('天（從現在往回推）'),
-              ],
-            ),
+            ],
+          ),
+          PeriodType.billing => Column(
+            children: [
+              Row(
+                children: [
+                  const Text('每月第'),
+                  const SizedBox(width: 12),
+                  SizedBox(
+                    width: 72,
+                    child: TextFormField(
+                      controller: _billingDay,
+                      keyboardType: TextInputType.number,
+                      textAlign: TextAlign.center,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      decoration: const InputDecoration(
+                        border: OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                      validator: (v) {
+                        final n = int.tryParse((v ?? '').trim());
+                        return (n == null || n < 1 || n > 31) ? '1–31' : null;
+                      },
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  const Text('日重置'),
+                ],
+              ),
+              _TimeTile(
+                label: '重置時間',
+                value: _billingTime,
+                onTap: _pickBillingTime,
+              ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  '大於當月天數時用月底（例如設 31 日，2 月會在 28 或 29 日重置）。',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          PeriodType.recent => Row(
+            children: [
+              const Text('最近'),
+              const SizedBox(width: 12),
+              SizedBox(
+                width: 96,
+                child: TextFormField(
+                  controller: _recentDays,
+                  keyboardType: TextInputType.number,
+                  textAlign: TextAlign.center,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: const InputDecoration(
+                    border: OutlineInputBorder(),
+                    isDense: true,
+                  ),
+                  validator: (v) {
+                    final n = int.tryParse((v ?? '').trim());
+                    return (n == null || n < 1 || n > 3650) ? '1–3650' : null;
+                  },
+                  onChanged: (_) => setState(() {}),
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Text('天（從現在往回推）'),
+            ],
+          ),
         },
         const SizedBox(height: 12),
         if (resolved != null)
@@ -404,14 +470,17 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
                   const SizedBox(height: 4),
                   Text(
                     '開始時間早於 $kStatsRetentionDays 天前，資料可能不完整。',
-                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.tertiary),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.tertiary,
+                    ),
                   ),
                 ],
                 const SizedBox(height: 4),
                 Text(
                   kGranularityNote,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
@@ -452,7 +521,9 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
                     : '已選 ${_packages.length} 個應用',
               ),
               subtitle: parts.length > (_packages.isEmpty ? 0 : 1)
-                  ? Text('另含：${[if (_tethering) '熱點分享', if (_removed) '已移除的應用'].join('、')}')
+                  ? Text(
+                      '另含：${[if (_tethering) '熱點分享', if (_removed) '已移除的應用'].join('、')}',
+                    )
                   : null,
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: _pickApps,
@@ -467,8 +538,13 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
     final permissions = c.permissions;
     final shizukuReady = permissions?.shizukuReady ?? false;
     final sims = _sims;
-    final activeKeys = {for (final s in sims ?? const <SimInfo>[]) if (s.key != null) s.key!};
-    final savedMissing = _simKey != null && !activeKeys.contains(_simKey);
+    final activeKeys = {
+      for (final s in sims ?? const <SimInfo>[])
+        if (s.key != null) s.key!,
+    };
+    final manualSelected = _manualImsi != null;
+    final savedMissing =
+        _simKey != null && !manualSelected && !activeKeys.contains(_simKey);
 
     final options = <Widget>[
       const RadioListTile<String>(
@@ -486,8 +562,8 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
             !shizukuReady
                 ? '需要 Shizuku'
                 : sim.key == null
-                    ? '讀不到這張卡的識別碼：${sim.keyError ?? '原因不明'}'
-                    : '只計算這張卡的流量',
+                ? '讀不到這張卡的識別碼：${sim.keyError ?? '原因不明'}'
+                : '只計算這張卡的流量',
           ),
         ),
       if (savedMissing)
@@ -495,9 +571,26 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
           value: _simKey!,
           contentPadding: EdgeInsets.zero,
           title: Text(_simLabel ?? 'SIM'),
-          subtitle: Text(
-            sims == null ? '讀取中…' : '目前沒有偵測到這張卡',
+          subtitle: Text(sims == null ? '讀取中…' : '目前沒有偵測到這張卡'),
+        ),
+      if (manualSelected)
+        RadioListTile<String>(
+          value: _simKey!,
+          contentPadding: EdgeInsets.zero,
+          title: Text(_simLabel ?? 'IMSI'),
+          subtitle: const Text('手動輸入的 IMSI，不需要 Shizuku'),
+          secondary: IconButton(
+            tooltip: '修改 IMSI',
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: _enterManualImsi,
           ),
+        )
+      else
+        const RadioListTile<String>(
+          value: _manualToken,
+          contentPadding: EdgeInsets.zero,
+          title: Text('手動輸入 IMSI'),
+          subtitle: Text('不需要 Shizuku，一次性設定'),
         ),
     ];
 
@@ -508,21 +601,28 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
           groupValue: _simKey ?? '',
           onChanged: (v) {
             if (v == null) return;
+            if (v == _manualToken) {
+              _enterManualImsi();
+              return;
+            }
             setState(() {
               if (v.isEmpty) {
                 _simKey = null;
                 _simLabel = null;
+                _manualImsi = null;
                 return;
               }
-              final match = (sims ?? const <SimInfo>[]).where((s) => s.key == v).firstOrNull;
+              if (v != _simKey) _manualImsi = null;
+              final match = (sims ?? const <SimInfo>[])
+                  .where((s) => s.key == v)
+                  .firstOrNull;
               _simKey = v;
               if (match != null) _simLabel = match.label;
             });
           },
           child: Column(children: options),
         ),
-        if (_simsFailed)
-          Text('讀取 SIM 清單失敗。', style: theme.textTheme.bodySmall),
+        if (_simsFailed) Text('讀取 SIM 清單失敗。', style: theme.textTheme.bodySmall),
         if (permissions != null && !permissions.phoneState)
           _SimNote(
             icon: Icons.sim_card_alert_outlined,
@@ -533,8 +633,10 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
         else if (!shizukuReady)
           _SimNote(
             icon: Icons.vpn_key_outlined,
-            text: '指定單一張 SIM 需要 Shizuku：Android 不讓一般 App 讀取 SIM 的識別資料，'
-                '要透過 Shizuku 取得。${_shizukuHint(permissions?.shizuku)}',
+            text:
+                '指定單一張 SIM 需要 Shizuku：Android 不讓一般 App 讀取 SIM 的識別資料，'
+                '要透過 Shizuku 取得。${_shizukuHint(permissions?.shizuku)}'
+                '也可以改用上面的「手動輸入 IMSI」。',
             action: '查看 Shizuku 狀態',
             onAction: _openPermissions,
           ),
@@ -543,11 +645,11 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
   }
 
   String _shizukuHint(ShizukuStatus? status) => switch (status) {
-        ShizukuStatus.notInstalled => '目前手機上沒有安裝。',
-        ShizukuStatus.notRunning => '目前已安裝但沒有執行。',
-        ShizukuStatus.noPermission => '目前還沒允許本 App。',
-        _ => '',
-      };
+    ShizukuStatus.notInstalled => '目前手機上沒有安裝。',
+    ShizukuStatus.notRunning => '目前已安裝但沒有執行。',
+    ShizukuStatus.noPermission => '目前還沒允許本 App。',
+    _ => '',
+  };
 }
 
 class _SectionTitle extends StatelessWidget {
@@ -557,19 +659,21 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 24, bottom: 8),
-        child: Text(
-          text,
-          style: Theme.of(context)
-              .textTheme
-              .titleSmall
-              ?.copyWith(color: Theme.of(context).colorScheme.primary),
-        ),
-      );
+    padding: const EdgeInsets.only(top: 24, bottom: 8),
+    child: Text(
+      text,
+      style: Theme.of(context).textTheme.titleSmall
+          ?.copyWith(color: Theme.of(context).colorScheme.primary),
+    ),
+  );
 }
 
 class _DateTimeTile extends StatelessWidget {
-  const _DateTimeTile({required this.label, required this.value, required this.onTap});
+  const _DateTimeTile({
+    required this.label,
+    required this.value,
+    required this.onTap,
+  });
 
   final String label;
   final DateTime value;
@@ -577,16 +681,23 @@ class _DateTimeTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-        contentPadding: EdgeInsets.zero,
-        leading: const Icon(Icons.event_rounded),
-        title: Text(label),
-        trailing: Text(formatFullDateTime(value), style: Theme.of(context).textTheme.bodyLarge),
-        onTap: onTap,
-      );
+    contentPadding: EdgeInsets.zero,
+    leading: const Icon(Icons.event_rounded),
+    title: Text(label),
+    trailing: Text(
+      formatFullDateTime(value),
+      style: Theme.of(context).textTheme.bodyLarge,
+    ),
+    onTap: onTap,
+  );
 }
 
 class _TimeTile extends StatelessWidget {
-  const _TimeTile({required this.label, required this.value, required this.onTap});
+  const _TimeTile({
+    required this.label,
+    required this.value,
+    required this.onTap,
+  });
 
   final String label;
   final TimeOfDay value;

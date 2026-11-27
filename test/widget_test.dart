@@ -9,6 +9,7 @@ import 'fakes.dart';
 
 void main() {
   final now = DateTime(2026, 11, 26, 12);
+  final dialogField = find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField));
 
   Future<AppController> pump(
     WidgetTester tester, {
@@ -231,5 +232,68 @@ void main() {
         tester.view.devicePixelRatio;
     expect(saveBottom, lessThanOrEqualTo(screenHeight - 800));
     addTearDown(tester.view.resetViewInsets);
+  });
+
+  testWidgets('手動輸入 IMSI：不需要 Shizuku，可驗證並儲存', (tester) async {
+    final api = FakeNativeApi();
+    final controller = await pump(tester, api: api);
+    await tester.tap(find.text('新增設定').last);
+    await tester.pumpAndSettle();
+
+    // 沒有 Shizuku 也能選「手動輸入 IMSI」。
+    await tester.tap(find.text('手動輸入 IMSI'));
+    await tester.pumpAndSettle();
+    expect(find.text('怎麼找到 IMSI？'), findsOneWidget);
+
+    // 格式不對時不能按確定。
+    await tester.enterText(dialogField, '12345');
+    await tester.pump();
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, '確定')).onPressed, isNull);
+
+    await tester.enterText(dialogField, '440 10-1234567890');
+    await tester.pump();
+    await tester.tap(find.text('驗證（查近 90 天）'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('看起來正確'), findsOneWidget);
+    // 驗證時是用輸入的 IMSI 查詢。
+    expect(api.queries.last.sim.imsi, '440101234567890');
+    expect(api.queries.last.end.difference(api.queries.last.start).inDays, 90);
+
+    await tester.tap(find.widgetWithText(FilledButton, '確定'));
+    await tester.pumpAndSettle();
+    expect(find.text('IMSI …7890'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField).first, '手動 SIM');
+    await tester.tap(find.widgetWithText(FilledButton, '儲存'));
+    await tester.pumpAndSettle();
+    final sim = controller.configs.single.sim;
+    expect(sim.specific, isTrue);
+    expect(sim.imsi, '440101234567890');
+    // 儲存後主畫面查詢也帶著 IMSI。
+    expect(api.queries.last.sim.imsi, '440101234567890');
+  });
+
+  testWidgets('手動輸入 IMSI 查到 0 時提醒可能輸入錯誤', (tester) async {
+    final api = FakeNativeApi()..onQuery = ((_) => const UsageOk(rx: 0, tx: 0));
+    await pump(tester, api: api);
+    await tester.tap(find.text('新增設定').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('手動輸入 IMSI'));
+    await tester.pumpAndSettle();
+    await tester.enterText(dialogField, '440101234567890');
+    await tester.pump();
+    await tester.tap(find.text('驗證（查近 90 天）'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('可能是 IMSI 輸入錯誤'), findsOneWidget);
+  });
+
+  testWidgets('手動 IMSI 與目前插著的卡電信商不同時，卡片顯示提醒', (tester) async {
+    final api = FakeNativeApi()
+      ..onQuery = ((_) => const UsageOk(rx: 1000, tx: 0, warning: 'carrier_mismatch'));
+    await pump(tester, api: api, configs: [
+      monthly.copyWith(sim: SimSelection.manual('440101234567890')),
+    ]);
+    expect(find.textContaining('可能已經換卡'), findsOneWidget);
+    expect(find.text('IMSI …7890'), findsOneWidget);
   });
 }

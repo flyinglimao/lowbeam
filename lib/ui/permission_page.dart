@@ -8,7 +8,11 @@ const String _shizukuSite = 'https://shizuku.rikka.app/';
 /// 權限引導。[gate] 為 true 時是第一次打開／缺少必要權限的全螢幕引導；
 /// 否則是從主畫面進來查看狀態。
 class PermissionPage extends StatefulWidget {
-  const PermissionPage({super.key, required this.controller, required this.gate});
+  const PermissionPage({
+    super.key,
+    required this.controller,
+    required this.gate,
+  });
 
   final AppController controller;
   final bool gate;
@@ -17,7 +21,8 @@ class PermissionPage extends StatefulWidget {
   State<PermissionPage> createState() => _PermissionPageState();
 }
 
-class _PermissionPageState extends State<PermissionPage> with WidgetsBindingObserver {
+class _PermissionPageState extends State<PermissionPage>
+    with WidgetsBindingObserver {
   AppController get c => widget.controller;
 
   String? _notice;
@@ -100,7 +105,8 @@ class _PermissionPageState extends State<PermissionPage> with WidgetsBindingObse
                       title: '查看使用情況',
                       requiredTag: true,
                       granted: p.usageAccess,
-                      description: '讓 Lowbeam 讀取手機記錄的各應用流量。在系統設定的清單裡找到 Lowbeam，打開開關。',
+                      description:
+                          '讓 Lowbeam 讀取手機記錄的各應用流量。在系統設定的清單裡找到 Lowbeam，打開開關。',
                       actionLabel: '前往設定',
                       onAction: c.api.openUsageAccessSettings,
                     ),
@@ -125,7 +131,9 @@ class _PermissionPageState extends State<PermissionPage> with WidgetsBindingObse
                       const SizedBox(height: 12),
                       Text(
                         _notice!,
-                        style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.error,
+                        ),
                       ),
                     ],
                     const SizedBox(height: 24),
@@ -181,7 +189,9 @@ class _PermissionCard extends StatelessWidget {
               children: [
                 Icon(icon, color: scheme.primary),
                 const SizedBox(width: 12),
-                Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
+                Expanded(
+                  child: Text(title, style: theme.textTheme.titleMedium),
+                ),
                 _StatusBadge(
                   label: granted ? '已允許' : (requiredTag ? '必要・未允許' : '未允許'),
                   ok: granted,
@@ -194,7 +204,10 @@ class _PermissionCard extends StatelessWidget {
               const SizedBox(height: 8),
               Align(
                 alignment: Alignment.centerRight,
-                child: FilledButton(onPressed: onAction, child: Text(actionLabel)),
+                child: FilledButton(
+                  onPressed: onAction,
+                  child: Text(actionLabel),
+                ),
               ),
             ],
           ],
@@ -238,28 +251,42 @@ class _ShizukuCard extends StatelessWidget {
               children: [
                 Icon(Icons.vpn_key_outlined, color: scheme.primary),
                 const SizedBox(width: 12),
-                Expanded(child: Text('Shizuku（選用）', style: theme.textTheme.titleMedium)),
+                Expanded(
+                  child: Text(
+                    'Shizuku（選用）',
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
                 _StatusBadge(label: badge, ok: status == ShizukuStatus.ready),
               ],
             ),
             const SizedBox(height: 8),
             Text(
-              '只有想「分開計算某一張 SIM」時才需要。如果你只看全部 SIM 的流量，可以不用管它。',
+              '只有想「分開計算某一張 SIM」時才需要。如果你只看全部 SIM 的流量，可以不用管它；'
+              '想分卡但不想用 Shizuku，也可以在設定裡手動輸入 IMSI。',
               style: theme.textTheme.bodyMedium,
             ),
             const SizedBox(height: 4),
             Text(
               detail,
-              style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 8),
             Wrap(
               alignment: WrapAlignment.end,
               spacing: 8,
               children: [
-                TextButton(onPressed: onLearnMore, child: const Text('了解 Shizuku')),
+                TextButton(
+                  onPressed: onLearnMore,
+                  child: const Text('了解 Shizuku'),
+                ),
                 if (status == ShizukuStatus.notRunning)
-                  FilledButton.tonal(onPressed: onOpen, child: const Text('打開 Shizuku')),
+                  FilledButton.tonal(
+                    onPressed: onOpen,
+                    child: const Text('打開 Shizuku'),
+                  ),
                 if (status == ShizukuStatus.noPermission)
                   FilledButton(onPressed: onAuthorize, child: const Text('允許')),
               ],
@@ -298,8 +325,8 @@ class _StatusBadge extends StatelessWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: ok ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
-                ),
+              color: ok ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),

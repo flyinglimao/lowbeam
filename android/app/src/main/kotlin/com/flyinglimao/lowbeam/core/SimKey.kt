@@ -18,4 +18,10 @@ object SimKey {
         val hex = digest.joinToString("") { "%02x".format(it) }
         return PREFIX + hex.take(32)
     }
+
+    /** 去掉空白與連字號（使用者從畫面抄下來時常帶著）。 */
+    fun normalizeImsi(raw: String): String = raw.filter { it.isDigit() || it.isLetter() }
+
+    /** IMSI 是 14–15 位數字（MCC 3 碼 + MNC 2–3 碼 + 用戶識別碼）。 */
+    fun isPlausibleImsi(imsi: String): Boolean = imsi.length in 14..15 && imsi.all { it in '0'..'9' }
 }

@@ -64,31 +64,62 @@ class UsageCard extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 describePeriod(config.period, period, now),
-                style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: 12),
               switch (result) {
                 UsageOk() => _Totals(result: result),
                 UsageFailure() => _Failure(
-                    failure: result,
-                    config: config,
-                    onFix: onFixPermissions,
-                  ),
+                  failure: result,
+                  config: config,
+                  onFix: onFixPermissions,
+                ),
                 null => Text(
-                    '讀取中…',
-                    style: theme.textTheme.titleMedium?.copyWith(color: scheme.onSurfaceVariant),
+                  '讀取中…',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
                   ),
+                ),
               },
+              if (result is UsageOk && result.carrierMismatch) ...[
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.sim_card_alert_outlined,
+                      size: 16,
+                      color: scheme.tertiary,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        '目前插著的 SIM 和這個 IMSI 不是同一家電信，可能已經換卡。',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.tertiary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
               if (isPossiblyIncomplete(period.start, now)) ...[
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    Icon(Icons.warning_amber_rounded, size: 16, color: scheme.tertiary),
+                    Icon(
+                      Icons.warning_amber_rounded,
+                      size: 16,
+                      color: scheme.tertiary,
+                    ),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         '資料可能不完整（系統只保留約 $kStatsRetentionDays 天）',
-                        style: theme.textTheme.bodySmall?.copyWith(color: scheme.tertiary),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.tertiary,
+                        ),
                       ),
                     ),
                   ],
@@ -126,9 +157,17 @@ class _Totals extends StatelessWidget {
         const SizedBox(height: 4),
         Row(
           children: [
-            _Direction(icon: Icons.south_rounded, label: '下載', bytes: result.rx),
+            _Direction(
+              icon: Icons.south_rounded,
+              label: '下載',
+              bytes: result.rx,
+            ),
             const SizedBox(width: 24),
-            _Direction(icon: Icons.north_rounded, label: '上傳', bytes: result.tx),
+            _Direction(
+              icon: Icons.north_rounded,
+              label: '上傳',
+              bytes: result.tx,
+            ),
           ],
         ),
       ],
@@ -137,7 +176,11 @@ class _Totals extends StatelessWidget {
 }
 
 class _Direction extends StatelessWidget {
-  const _Direction({required this.icon, required this.label, required this.bytes});
+  const _Direction({
+    required this.icon,
+    required this.label,
+    required this.bytes,
+  });
 
   final IconData icon;
   final String label;
@@ -151,17 +194,18 @@ class _Direction extends StatelessWidget {
       children: [
         Icon(icon, size: 18, color: theme.colorScheme.onSurfaceVariant),
         const SizedBox(width: 4),
-        Text(
-          '$label ${formatBytes(bytes)}',
-          style: theme.textTheme.bodyMedium,
-        ),
+        Text('$label ${formatBytes(bytes)}', style: theme.textTheme.bodyMedium),
       ],
     );
   }
 }
 
 class _Failure extends StatelessWidget {
-  const _Failure({required this.failure, required this.config, required this.onFix});
+  const _Failure({
+    required this.failure,
+    required this.config,
+    required this.onFix,
+  });
 
   final UsageFailure failure;
   final WatchConfig config;
@@ -184,12 +228,18 @@ class _Failure extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.info_outline_rounded, size: 18, color: scheme.onErrorContainer),
+              Icon(
+                Icons.info_outline_rounded,
+                size: 18,
+                color: scheme.onErrorContainer,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   message.title,
-                  style: theme.textTheme.titleSmall?.copyWith(color: scheme.onErrorContainer),
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: scheme.onErrorContainer,
+                  ),
                 ),
               ),
             ],
@@ -197,14 +247,18 @@ class _Failure extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             message.body,
-            style: theme.textTheme.bodySmall?.copyWith(color: scheme.onErrorContainer),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: scheme.onErrorContainer,
+            ),
           ),
           if (message.needsPermissionPage)
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
                 onPressed: onFix,
-                style: TextButton.styleFrom(foregroundColor: scheme.onErrorContainer),
+                style: TextButton.styleFrom(
+                  foregroundColor: scheme.onErrorContainer,
+                ),
                 child: const Text('前往設定'),
               ),
             ),
@@ -228,7 +282,8 @@ class _Chips extends StatelessWidget {
         config.sim.specific ? (config.sim.label ?? 'SIM') : '全部 SIM',
       ),
       if (roaming != null) (Icons.public_rounded, roaming),
-      for (final label in sourceChipLabels(config.source)) (Icons.apps_rounded, label),
+      for (final label in sourceChipLabels(config.source))
+        (Icons.apps_rounded, label),
     ];
     return Wrap(
       spacing: 8,

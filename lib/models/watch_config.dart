@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import '../logic/imsi.dart';
+
 /// 漫遊篩選。
 enum RoamingMode {
   all('all', '全部'),
@@ -11,9 +13,9 @@ enum RoamingMode {
   final String label;
 
   static RoamingMode parse(Object? value) => RoamingMode.values.firstWhere(
-        (m) => m.wire == value,
-        orElse: () => RoamingMode.all,
-      );
+    (m) => m.wire == value,
+    orElse: () => RoamingMode.all,
+  );
 }
 
 /// 流量來源篩選。
@@ -28,9 +30,9 @@ enum SourceMode {
   final String label;
 
   static SourceMode parse(Object? value) => SourceMode.values.firstWhere(
-        (m) => m.wire == value,
-        orElse: () => SourceMode.all,
-      );
+    (m) => m.wire == value,
+    orElse: () => SourceMode.all,
+  );
 }
 
 enum PeriodType { fixed, billing, recent }
@@ -52,7 +54,9 @@ sealed class PeriodSpec {
           return FixedPeriod(start: start, end: end);
         }
       case 'recent':
-        return RecentPeriod(days: _readInt(json['days'], 30, min: 1, max: 3650));
+        return RecentPeriod(
+          days: _readInt(json['days'], 30, min: 1, max: 3650),
+        );
       case 'billing':
         return BillingPeriod(
           day: _readInt(json['day'], 1, min: 1, max: 31),
@@ -79,10 +83,10 @@ final class FixedPeriod extends PeriodSpec {
 
   @override
   Map<String, Object?> toJson() => {
-        'type': 'fixed',
-        'start': start.millisecondsSinceEpoch,
-        'end': end.millisecondsSinceEpoch,
-      };
+    'type': 'fixed',
+    'start': start.millisecondsSinceEpoch,
+    'end': end.millisecondsSinceEpoch,
+  };
 
   @override
   bool operator ==(Object other) =>
@@ -95,7 +99,11 @@ final class FixedPeriod extends PeriodSpec {
 /// 帳單週期：每月第 [day] 日的 [hour]:[minute] 重置。
 /// [day] 大於當月天數時用月底。
 final class BillingPeriod extends PeriodSpec {
-  const BillingPeriod({required this.day, required this.hour, required this.minute});
+  const BillingPeriod({
+    required this.day,
+    required this.hour,
+    required this.minute,
+  });
 
   final int day;
   final int hour;
@@ -106,11 +114,11 @@ final class BillingPeriod extends PeriodSpec {
 
   @override
   Map<String, Object?> toJson() => {
-        'type': 'billing',
-        'day': day,
-        'hour': hour,
-        'minute': minute,
-      };
+    'type': 'billing',
+    'day': day,
+    'hour': hour,
+    'minute': minute,
+  };
 
   @override
   bool operator ==(Object other) =>
@@ -169,30 +177,29 @@ final class SourceSpec {
     List<String>? packages,
     bool? tethering,
     bool? removed,
-  }) =>
-      SourceSpec(
-        mode: mode ?? this.mode,
-        packages: packages ?? this.packages,
-        tethering: tethering ?? this.tethering,
-        removed: removed ?? this.removed,
-      );
+  }) => SourceSpec(
+    mode: mode ?? this.mode,
+    packages: packages ?? this.packages,
+    tethering: tethering ?? this.tethering,
+    removed: removed ?? this.removed,
+  );
 
   Map<String, Object?> toJson() => {
-        'mode': mode.wire,
-        'packages': packages,
-        'tethering': tethering,
-        'removed': removed,
-      };
+    'mode': mode.wire,
+    'packages': packages,
+    'tethering': tethering,
+    'removed': removed,
+  };
 
   factory SourceSpec.fromJson(Map<String, Object?> json) => SourceSpec(
-        mode: SourceMode.parse(json['mode']),
-        packages: [
-          for (final p in (json['packages'] as List? ?? const []))
-            if (p is String) p,
-        ],
-        tethering: json['tethering'] == true,
-        removed: json['removed'] == true,
-      );
+    mode: SourceMode.parse(json['mode']),
+    packages: [
+      for (final p in (json['packages'] as List? ?? const []))
+        if (p is String) p,
+    ],
+    tethering: json['tethering'] == true,
+    removed: json['removed'] == true,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -203,18 +210,30 @@ final class SourceSpec {
       _listEquals(other.packages, packages);
 
   @override
-  int get hashCode => Object.hash(mode, tethering, removed, Object.hashAll(packages));
+  int get hashCode =>
+      Object.hash(mode, tethering, removed, Object.hashAll(packages));
 }
 
 /// SIM 選擇：全部 SIM，或指定一張。
 final class SimSelection {
   const SimSelection.all()
-      : specific = false,
-        key = null,
-        label = null;
+    : specific = false,
+      key = null,
+      label = null,
+      imsi = null;
 
-  const SimSelection.specific({required String this.key, required String this.label})
-      : specific = true;
+  const SimSelection.specific({
+    required String this.key,
+    required String this.label,
+    this.imsi,
+  }) : specific = true;
+
+  /// 使用者手動輸入 IMSI 的指定 SIM：不需要 Shizuku。
+  factory SimSelection.manual(String imsi) => SimSelection.specific(
+    key: 'manual:$imsi',
+    label: imsiLabel(imsi),
+    imsi: imsi,
+  );
 
   final bool specific;
 
@@ -224,11 +243,17 @@ final class SimSelection {
   /// 儲存當下的顯示名稱；那張卡不在時還能顯示給使用者看。
   final String? label;
 
+  /// 手動輸入的 IMSI（只存在本機）。為 null 代表由 Shizuku 讀取。
+  final String? imsi;
+
+  bool get isManual => imsi != null;
+
   Map<String, Object?> toJson() => {
-        'mode': specific ? 'specific' : 'all',
-        if (specific) 'key': key,
-        if (specific) 'label': label,
-      };
+    'mode': specific ? 'specific' : 'all',
+    if (specific) 'key': key,
+    if (specific) 'label': label,
+    if (imsi != null) 'imsi': imsi,
+  };
 
   factory SimSelection.fromJson(Map<String, Object?> json) {
     final key = json['key'];
@@ -236,6 +261,9 @@ final class SimSelection {
       return SimSelection.specific(
         key: key,
         label: json['label'] is String ? json['label']! as String : 'SIM',
+        imsi: json['imsi'] is String && (json['imsi']! as String).isNotEmpty
+            ? json['imsi']! as String
+            : null,
       );
     }
     return const SimSelection.all();
@@ -246,10 +274,11 @@ final class SimSelection {
       other is SimSelection &&
       other.specific == specific &&
       other.key == key &&
-      other.label == label;
+      other.label == label &&
+      other.imsi == imsi;
 
   @override
-  int get hashCode => Object.hash(specific, key, label);
+  int get hashCode => Object.hash(specific, key, label, imsi);
 }
 
 /// 一組觀察設定。
@@ -272,10 +301,10 @@ final class WatchConfig {
 
   /// 預設：每月 1 日 00:00 重置的帳單週期。
   factory WatchConfig.draft() => WatchConfig(
-        id: newId(),
-        name: '',
-        period: const BillingPeriod(day: 1, hour: 0, minute: 0),
-      );
+    id: newId(),
+    name: '',
+    period: const BillingPeriod(day: 1, hour: 0, minute: 0),
+  );
 
   WatchConfig copyWith({
     String? id,
@@ -284,33 +313,32 @@ final class WatchConfig {
     RoamingMode? roaming,
     SourceSpec? source,
     SimSelection? sim,
-  }) =>
-      WatchConfig(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        period: period ?? this.period,
-        roaming: roaming ?? this.roaming,
-        source: source ?? this.source,
-        sim: sim ?? this.sim,
-      );
+  }) => WatchConfig(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    period: period ?? this.period,
+    roaming: roaming ?? this.roaming,
+    source: source ?? this.source,
+    sim: sim ?? this.sim,
+  );
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'name': name,
-        'period': period.toJson(),
-        'roaming': roaming.wire,
-        'source': source.toJson(),
-        'sim': sim.toJson(),
-      };
+    'id': id,
+    'name': name,
+    'period': period.toJson(),
+    'roaming': roaming.wire,
+    'source': source.toJson(),
+    'sim': sim.toJson(),
+  };
 
   factory WatchConfig.fromJson(Map<String, Object?> json) => WatchConfig(
-        id: json['id'] is String ? json['id']! as String : newId(),
-        name: json['name'] is String ? json['name']! as String : '',
-        period: PeriodSpec.fromJson(_asMap(json['period'])),
-        roaming: RoamingMode.parse(json['roaming']),
-        source: SourceSpec.fromJson(_asMap(json['source'])),
-        sim: SimSelection.fromJson(_asMap(json['sim'])),
-      );
+    id: json['id'] is String ? json['id']! as String : newId(),
+    name: json['name'] is String ? json['name']! as String : '',
+    period: PeriodSpec.fromJson(_asMap(json['period'])),
+    roaming: RoamingMode.parse(json['roaming']),
+    source: SourceSpec.fromJson(_asMap(json['source'])),
+    sim: SimSelection.fromJson(_asMap(json['sim'])),
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -337,7 +365,12 @@ final class WatchConfig {
 Map<String, Object?> _asMap(Object? value) =>
     value is Map ? value.cast<String, Object?>() : const {};
 
-int _readInt(Object? value, int fallback, {required int min, required int max}) {
+int _readInt(
+  Object? value,
+  int fallback, {
+  required int min,
+  required int max,
+}) {
   final n = value is num ? value.toInt() : fallback;
   return n.clamp(min, max);
 }
