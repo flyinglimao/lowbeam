@@ -119,35 +119,31 @@ class TrafficAggregatorTest {
     }
 
     @Test
-    fun classifyUid_followsSpec() {
+    fun classifyUid_onlyTetheringAndRemovedAreSpecial() {
         assertEquals(UidKind.TETHERING, classifyUid(UID_TETHERING))
         assertEquals(UidKind.REMOVED, classifyUid(UID_REMOVED))
         assertEquals(UidKind.OTHER, classifyUid(-1))
-        assertEquals(UidKind.SYSTEM, classifyUid(0))
-        assertEquals(UidKind.SYSTEM, classifyUid(1000))
-        assertEquals(UidKind.SYSTEM, classifyUid(9999))
-        assertEquals(UidKind.APP, classifyUid(10000))
+        // 其餘 uid（含系統 uid）都是一般應用。
+        assertEquals(UidKind.APP, classifyUid(0))
+        assertEquals(UidKind.APP, classifyUid(1000))
         assertEquals(UidKind.APP, classifyUid(10123))
-        // 其他使用者（uid = userId * 100000 + appId）也要用 appId 判斷。
-        assertEquals(UidKind.SYSTEM, classifyUid(1_001_000))
         assertEquals(UidKind.APP, classifyUid(1_010_123))
     }
 
     @Test
-    fun breakdown_groupsSystemUidsIntoOneItem() {
+    fun breakdown_treatsSystemUidsLikeAnyOtherApp() {
         val data = listOf(
             b(1000, ROAMING_NO, 1, 1),
             b(1001, ROAMING_NO, 2, 2),
-            b(9999, ROAMING_YES, 4, 4),
             b(10100, ROAMING_NO, 10, 1),
             b(10100, ROAMING_YES, 20, 2),
             b(UID_TETHERING, ROAMING_NO, 100, 100),
             b(UID_REMOVED, ROAMING_NO, 7, 7),
         )
         val r = TrafficAggregator.breakdown(data, RoamingFilter.ALL)
-        assertEquals(Usage(7, 7, 3), r.system)
+        assertEquals(setOf(1000, 1001, 10100), r.byAppUid.keys)
+        assertEquals(Usage(1, 1, 1), r.byAppUid[1000])
         assertEquals(Usage(30, 3, 2), r.byAppUid[10100])
-        assertEquals(setOf(10100), r.byAppUid.keys)
         assertEquals(Usage(100, 100, 1), r.tethering)
         assertEquals(Usage(7, 7, 1), r.removed)
     }
@@ -163,5 +159,18 @@ class TrafficAggregatorTest {
         val r = TrafficAggregator.breakdown(data, RoamingFilter.ONLY_ROAMING)
         assertEquals(20L, r.byAppUid[10100]?.rxBytes)
         assertEquals(5L, r.tethering.rxBytes)
+    }
+
+    @Test
+    fun systemUidCanBeSelectedLikeAnApp() {
+        val uids = setOf(1001)
+        val u = sum(RoamingFilter.ALL, SourceFilter.Apps(uids))
+        assertEquals(0L, u.rxBytes) // 這份資料裡沒有 uid 1001
+        val withSystem = TrafficAggregator.sum(
+            listOf(b(1000, ROAMING_NO, 500, 50), b(10100, ROAMING_NO, 1, 1)),
+            RoamingFilter.ALL,
+            SourceFilter.Apps(setOf(1000)),
+        )
+        assertEquals(500L, withSystem.rxBytes)
     }
 }

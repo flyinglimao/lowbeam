@@ -182,7 +182,6 @@ void main() {
             traffic: Traffic(rx: 900000000, tx: 100000000),
           ),
         ],
-        system: Traffic(rx: 5000),
         tethering: Traffic(rx: 2000000),
         removed: Traffic(),
       );
@@ -196,7 +195,7 @@ void main() {
 
     expect(find.text('熱點分享'), findsOneWidget);
     expect(find.text('已移除的應用'), findsOneWidget);
-    expect(find.text('系統服務'), findsOneWidget);
+    expect(find.text('系統服務'), findsNothing);
     expect(tester.getTopLeft(find.text('Big')).dy, lessThan(tester.getTopLeft(find.text('Small')).dy));
     expect(find.text('1.00 GB'), findsOneWidget);
 

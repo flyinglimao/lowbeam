@@ -59,7 +59,7 @@ Android 10 以後，一般 App 讀不到 SIM 的訂閱者識別碼（`subscriber
 - 用 `NetworkStatsManager.querySummary(TYPE_MOBILE, subscriberId, start, end)`，逐一讀取每個 bucket，
   依 `uid` 與 `roaming` 在本地篩選後加總，分別得到下載（rx）、上傳（tx）與合計。
 - 刻意**不使用** `queryDetails*` 與 `querySummaryForDevice`：它們回傳的漫遊欄位一律是 `ROAMING_ALL`，無法篩選漫遊。
-- 熱點分享 = `UID_TETHERING`、已移除的應用 = `UID_REMOVED`；UID（取 appId 後）小於 10000 的歸成「系統服務」一項。
+- 熱點分享 = `UID_TETHERING`、已移除的應用 = `UID_REMOVED`；其他 UID 都當成一般應用，系統 UID（小於 10000）底下的 package 也一樣，在選擇應用畫面裡照一般方式列出、勾選。
 - `subscriberId`：全部 SIM 傳 `null`；指定 SIM 用 Shizuku 取得該卡的 IMSI。
 - package → UID 用已安裝清單解析；共用同一個 UID 的 package 在選擇畫面合併成一列，勾選任何一個等於勾選整個 UID。
 
@@ -73,7 +73,7 @@ Dart 端的期間計算（帳單週期、最近 N 天）在 `lib/logic/period_ca
 - **資料保留期間**：系統只保留約 90 天。開始時間早於 90 天前的設定會標示「資料可能不完整」。
 - **漫遊依系統判定**：App 只是照系統當時記錄的標記來篩選，不做任何推測。標記不明（`ROAMING_ALL`）的區塊在篩選漫遊時不計入。
 - **指定 SIM 需要 Shizuku**，而且（非 root 的情況下）Shizuku 在手機重新開機後需要重新啟動。
-- **系統服務無法單獨勾選**：它會顯示在選擇應用的清單裡讓你看用量，但規格只有「熱點分享」與「已移除的應用」兩個特殊項目可以勾選。
+- 沒有任何已安裝 package 對應的系統 UID（例如 root、DNS 解析等）不會出現在選擇應用畫面，它們的流量只會算在「全部」裡。
 - 與其他 package 共用 UID 的應用，用量是整個 UID 的總和，無法再細分。
 - SIM 識別用 ICCID；eSIM 換 profile 後 ICCID 會變，等同換了一張卡。
 - 數字以 1000 為進位（1 GB = 1000 MB），與電信業者計費一致。

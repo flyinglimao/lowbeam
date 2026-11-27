@@ -214,14 +214,12 @@ class AppUsageEntry {
 class AppUsageResult {
   const AppUsageResult({
     required this.apps,
-    required this.system,
     required this.tethering,
     required this.removed,
     this.failure,
   });
 
   final List<AppUsageEntry> apps;
-  final Traffic system;
   final Traffic tethering;
   final Traffic removed;
 
@@ -253,7 +251,6 @@ class AppUsageResult {
         : UsageResult.fromMap(map) as UsageFailure;
     return AppUsageResult(
       apps: apps,
-      system: Traffic.fromMap(map['system']),
       tethering: Traffic.fromMap(map['tethering']),
       removed: Traffic.fromMap(map['removed']),
       failure: failure,

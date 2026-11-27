@@ -40,7 +40,6 @@ class FakeNativeApi implements NativeApi {
   List<SimInfo> sims = const [];
   AppUsageResult appUsage = const AppUsageResult(
     apps: [],
-    system: Traffic(),
     tethering: Traffic(),
     removed: Traffic(),
   );
