@@ -4,3 +4,5 @@ analyzer:
   exclude:
     - build/**
     - android/**
+    # gen-l10n 產生的檔案（用的是舊的 flutter_localizations 匯出，會有 deprecated 提示）。
+    - lib/l10n/gen/**

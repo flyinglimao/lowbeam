@@ -1,11 +1,15 @@
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lowbeam/data/config_store.dart';
+import 'package:lowbeam/l10n/l10n.dart';
 import 'package:lowbeam/logic/format.dart';
 import 'package:lowbeam/logic/period_calculator.dart';
 import 'package:lowbeam/logic/time_zone.dart';
 import 'package:lowbeam/models/watch_config.dart';
 
 void main() {
+  final zh = lookupAppLocalizations(const Locale('zh', 'TW'));
+  final en = lookupAppLocalizations(const Locale('en'));
   const jst = Duration(hours: 9);
   const billing = BillingPeriod(day: 1, hour: 0, minute: 0);
 
@@ -35,8 +39,9 @@ void main() {
     test('半小時偏移的標示', () {
       expect(offsetLabel(330), 'UTC+05:30');
       expect(offsetLabel(-210), 'UTC-03:30');
-      expect(zoneChoiceLabel(540), 'UTC+09:00（日本、韓國）');
-      expect(zoneChoiceLabel(60), 'UTC+01:00');
+      expect(zoneChoiceLabel(540, zh), 'UTC+09:00（日本、韓國）');
+      expect(zoneChoiceLabel(540, en), 'UTC+09:00 (Japan, South Korea)');
+      expect(zoneChoiceLabel(60, zh), 'UTC+01:00');
     });
 
     test('選項包含日本與台灣', () {
@@ -138,7 +143,7 @@ void main() {
       final now = DateTime.utc(2026, 11, 26, 15, 30);
       final resolved = resolvePeriod(billing, now, zoneOffset: jst);
       expect(
-        describePeriod(billing, resolved, now, zoneOffset: jst),
+        describePeriod(billing, resolved, now, zh, zoneOffset: jst),
         '每月 1 日 00:00 重置 · 11/01 – 11/27（UTC+09:00）',
       );
     });
@@ -153,6 +158,7 @@ void main() {
         spec,
         resolvePeriod(spec, now),
         now,
+        zh,
         zoneOffset: jst,
       );
       expect(text, '固定區間 · 11/10 09:00 – 11/15 22:00（UTC+09:00）');

@@ -1,11 +1,14 @@
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lowbeam/data/native_api.dart';
+import 'package:lowbeam/l10n/l10n.dart';
 import 'package:lowbeam/models/watch_config.dart';
 import 'package:lowbeam/state/app_controller.dart';
 
 import 'fakes.dart';
 
 void main() {
+  final zh = lookupAppLocalizations(const Locale('zh', 'TW'));
   final now = DateTime(2026, 11, 26, 12);
 
   WatchConfig config(
@@ -126,7 +129,7 @@ void main() {
     await c.upsert(config('a').copyWith(name: '改名'));
     expect(store.configs.single.name, '改名');
 
-    final copy = await c.duplicate('a');
+    final copy = await c.duplicate('a', copyName: (n) => '$n 複本');
     expect(copy, isNotNull);
     expect(copy!.id, isNot('a'));
     expect(copy.name, '改名 複本');
@@ -189,7 +192,7 @@ void main() {
       );
       await c.refresh();
       expect(api.queries.every((q) => q.sim.imsi == '440109999999999'), isTrue);
-      expect(c.simLabel(c.configs.first.sim), '新名字');
+      expect(c.simLabel(c.configs.first.sim, zh), '新名字');
     });
 
     test('SIM 被刪掉：顯示已刪除，而且不會退回全部 SIM 去查', () async {

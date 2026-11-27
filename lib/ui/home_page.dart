@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
 import '../logic/format.dart';
 import '../models/watch_config.dart';
 import '../state/app_controller.dart';
+import 'about_page.dart';
 import 'config_edit_page.dart';
 import 'permission_page.dart';
 import 'widgets/stats_info.dart';
@@ -29,7 +31,17 @@ class HomePage extends StatelessWidget {
     );
   }
 
+  void _openAbout(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AboutPage(controller: controller),
+      ),
+    );
+  }
+
   Future<void> _showActions(BuildContext context, WatchConfig config) async {
+    final l10n = context.l10n;
+    final displayName = config.name.isEmpty ? l10n.commonUnnamed : config.name;
     final action = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
@@ -38,12 +50,12 @@ class HomePage extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              title: Text(config.name.isEmpty ? '未命名' : config.name),
-              subtitle: const Text('要對這組設定做什麼？'),
+              title: Text(displayName),
+              subtitle: Text(l10n.homeActionsPrompt),
             ),
             ListTile(
               leading: const Icon(Icons.copy_rounded),
-              title: const Text('複製'),
+              title: Text(l10n.homeDuplicate),
               onTap: () => Navigator.pop(context, 'copy'),
             ),
             ListTile(
@@ -52,7 +64,7 @@ class HomePage extends StatelessWidget {
                 color: Theme.of(context).colorScheme.error,
               ),
               title: Text(
-                '刪除',
+                l10n.commonDelete,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
               onTap: () => Navigator.pop(context, 'delete'),
@@ -64,27 +76,25 @@ class HomePage extends StatelessWidget {
     if (!context.mounted) return;
     switch (action) {
       case 'copy':
-        await controller.duplicate(config.id);
+        await controller.duplicate(config.id, copyName: l10n.homeCopyName);
         if (context.mounted) {
           ScaffoldMessenger.of(context)
-              .showSnackBar(const SnackBar(content: Text('已複製')));
+              .showSnackBar(SnackBar(content: Text(l10n.homeDuplicated)));
         }
       case 'delete':
         final ok = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('刪除這組設定？'),
-            content: Text(
-              '「${config.name.isEmpty ? '未命名' : config.name}」會被刪除，無法復原。',
-            ),
+            title: Text(l10n.homeDeleteTitle),
+            content: Text(l10n.homeDeleteBody(displayName)),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('取消'),
+                child: Text(l10n.commonCancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('刪除'),
+                child: Text(l10n.commonDelete),
               ),
             ],
           ),
@@ -101,6 +111,7 @@ class HomePage extends StatelessWidget {
       listenable: controller,
       builder: (context, _) {
         final theme = Theme.of(context);
+        final l10n = context.l10n;
         final configs = controller.configs;
         final updated = controller.lastUpdated;
         final now = controller.now();
@@ -112,8 +123,8 @@ class HomePage extends StatelessWidget {
                 const Text('Lowbeam'),
                 Text(
                   updated == null
-                      ? '尚未更新'
-                      : '最後更新 ${formatClockWithSeconds(updated)}',
+                      ? l10n.homeNotUpdated
+                      : l10n.homeLastUpdated(formatClockWithSeconds(updated)),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -132,7 +143,7 @@ class HomePage extends StatelessWidget {
                 )
               else
                 IconButton(
-                  tooltip: '重新整理',
+                  tooltip: l10n.homeRefresh,
                   icon: const Icon(Icons.refresh_rounded),
                   onPressed: controller.refresh,
                 ),
@@ -147,13 +158,21 @@ class HomePage extends StatelessWidget {
                     );
                   }
                   if (value == 'permissions') _openPermissions(context);
+                  if (value == 'about') _openAbout(context);
                 },
-                itemBuilder: (context) => const [
-                  PopupMenuItem(value: 'info', child: Text('關於這些數字')),
-                  PopupMenuItem(value: 'unit', child: Text('流量單位')),
+                itemBuilder: (context) => [
+                  PopupMenuItem(
+                    value: 'info',
+                    child: Text(l10n.homeMenuStatsInfo),
+                  ),
+                  PopupMenuItem(value: 'unit', child: Text(l10n.homeMenuUnit)),
                   PopupMenuItem(
                     value: 'permissions',
-                    child: Text('權限與 Shizuku'),
+                    child: Text(l10n.homeMenuPermissions),
+                  ),
+                  PopupMenuItem(
+                    value: 'about',
+                    child: Text(l10n.homeMenuAbout),
                   ),
                 ],
               ),
@@ -180,7 +199,7 @@ class HomePage extends StatelessWidget {
                         key: ValueKey(config.id),
                         state: controller.cardFor(config),
                         now: now,
-                        simLabel: controller.simLabel(config.sim),
+                        simLabel: controller.simLabel(config.sim, l10n),
                         unitBase: controller.unitBase,
                         onTap: () => _openEditor(context, config),
                         onLongPress: () => _showActions(context, config),
@@ -192,7 +211,7 @@ class HomePage extends StatelessWidget {
           floatingActionButton: FloatingActionButton.extended(
             onPressed: () => _openEditor(context, null),
             icon: const Icon(Icons.add_rounded),
-            label: const Text('新增設定'),
+            label: Text(l10n.homeAddConfig),
           ),
         );
       },
@@ -208,6 +227,7 @@ class _EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     // 放在可捲動的容器裡，空清單時也能下拉重新整理。
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
@@ -225,10 +245,10 @@ class _EmptyState extends StatelessWidget {
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
                 const SizedBox(height: 16),
-                Text('還沒有觀察設定', style: theme.textTheme.titleMedium),
+                Text(l10n.homeEmptyTitle, style: theme.textTheme.titleMedium),
                 const SizedBox(height: 8),
                 Text(
-                  '一組設定就是一個「期間 + 條件」，例如「每月 1 日重置的全部流量」。',
+                  l10n.homeEmptyBody,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
@@ -238,7 +258,7 @@ class _EmptyState extends StatelessWidget {
                 FilledButton.tonalIcon(
                   onPressed: onAdd,
                   icon: const Icon(Icons.add_rounded),
-                  label: const Text('新增設定'),
+                  label: Text(l10n.homeAddConfig),
                 ),
               ],
             ),
@@ -258,7 +278,7 @@ class _Footnote extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Text(
-        '只統計行動網路，不含 Wi-Fi。系統約每 2 小時記錄一次，區間邊緣的數字可能偏多。',
+        context.l10n.homeFootnote,
         textAlign: TextAlign.center,
         style: theme.textTheme.bodySmall?.copyWith(
           color: theme.colorScheme.onSurfaceVariant,

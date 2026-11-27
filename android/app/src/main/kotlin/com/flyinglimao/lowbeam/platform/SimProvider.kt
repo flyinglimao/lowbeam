@@ -50,7 +50,7 @@ class SimProvider(
                 key = lookup.value?.let { SimKey.fromSubscriberId(it) }
                 keyError = lookup.error
             } else {
-                keyError = "需要 Shizuku"
+                keyError = "Shizuku required"
             }
             val carrier = info.carrierName?.toString().orEmpty()
             val display = info.displayName?.toString().orEmpty()

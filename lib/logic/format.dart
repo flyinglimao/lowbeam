@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 import '../models/watch_config.dart';
 import 'period_calculator.dart';
 import 'time_zone.dart';
@@ -53,7 +54,8 @@ String formatFullDateTime(DateTime t) =>
 String describePeriod(
   PeriodSpec spec,
   ResolvedPeriod resolved,
-  DateTime now, {
+  DateTime now,
+  AppLocalizations l10n, {
   Duration? zoneOffset,
 }) {
   final wallNow = toZoneWall(now, zoneOffset);
@@ -62,42 +64,99 @@ String describePeriod(
   final fullEnd = toZoneWall(resolved.end, zoneOffset);
   final zone = zoneOffset == null
       ? ''
-      : '（${offsetLabel(zoneOffset.inMinutes)}）';
+      : l10n.periodZoneSuffix(offsetLabel(zoneOffset.inMinutes));
   switch (spec) {
     case FixedPeriod():
-      return '固定區間 · ${formatMonthDayTime(start, wallNow)} – '
-          '${formatMonthDayTime(fullEnd, wallNow)}$zone';
+      return l10n.periodFixedDesc(
+            formatMonthDayTime(fullEnd, wallNow),
+            formatMonthDayTime(start, wallNow),
+          ) +
+          zone;
     case BillingPeriod(:final day, :final hour, :final minute):
-      return '每月 $day 日 ${_two(hour)}:${_two(minute)} 重置 · '
-          '${formatMonthDay(start, wallNow)} – ${formatMonthDay(end, wallNow)}$zone';
+      return l10n.periodBillingDesc(
+            day,
+            formatMonthDay(end, wallNow),
+            formatMonthDay(start, wallNow),
+            '${_two(hour)}:${_two(minute)}',
+          ) +
+          zone;
     case RecentPeriod(:final days):
-      return '最近 $days 天 · ${formatMonthDay(start, wallNow)} – '
-          '${formatMonthDay(end, wallNow)}$zone';
+      return l10n.periodRecentDesc(
+            days,
+            formatMonthDay(end, wallNow),
+            formatMonthDay(start, wallNow),
+          ) +
+          zone;
   }
 }
 
+/// 「起 – 迄」的查詢區間文字（編輯畫面與選擇應用畫面共用）。指定了時區會標示在最後。
+String describeRange(
+  ResolvedPeriod resolved,
+  DateTime now,
+  AppLocalizations l10n, {
+  Duration? zoneOffset,
+}) {
+  final wallNow = toZoneWall(now, zoneOffset);
+  final start = toZoneWall(resolved.start, zoneOffset);
+  final end = toZoneWall(resolved.effectiveEnd(now), zoneOffset);
+  final zone = zoneOffset == null
+      ? ''
+      : l10n.periodZoneSuffix(offsetLabel(zoneOffset.inMinutes));
+  return '${formatMonthDayTime(start, wallNow)} – '
+      '${formatMonthDayTime(end, wallNow)}$zone';
+}
+
+String roamingLabel(RoamingMode mode, AppLocalizations l10n) => switch (mode) {
+  RoamingMode.all => l10n.roamingAll,
+  RoamingMode.only => l10n.roamingOnly,
+  RoamingMode.none => l10n.roamingNone,
+};
+
+String sourceModeLabel(SourceMode mode, AppLocalizations l10n) =>
+    switch (mode) {
+      SourceMode.all => l10n.sourceAll,
+      SourceMode.excludeTethering => l10n.sourceExcludeTethering,
+      SourceMode.onlyTethering => l10n.sourceOnlyTethering,
+      SourceMode.apps => l10n.sourceApps,
+    };
+
 /// 漫遊條件的標籤文字；「全部」不需要顯示。
-String? roamingChipLabel(RoamingMode mode) =>
-    mode == RoamingMode.all ? null : mode.label;
+String? roamingChipLabel(RoamingMode mode, AppLocalizations l10n) =>
+    mode == RoamingMode.all ? null : roamingLabel(mode, l10n);
 
 /// 指定應用的來源說明，例如「3 個應用」「熱點分享」。
-List<String> appSelectionParts(SourceSpec source) => [
-  if (source.packages.isNotEmpty) '${source.packages.length} 個應用',
-  if (source.tethering) '熱點分享',
-  if (source.removed) '已移除的應用',
+List<String> appSelectionParts(SourceSpec source, AppLocalizations l10n) => [
+  if (source.packages.isNotEmpty) l10n.sourceAppCount(source.packages.length),
+  if (source.tethering) l10n.specialTethering,
+  if (source.removed) l10n.specialRemoved,
 ];
 
-/// 來源條件的標籤文字。
-List<String> sourceChipLabels(SourceSpec source) {
+/// 卡片上的來源標籤。[tether] 為 true 的用熱點分享的配色。
+typedef SourceChip = ({String label, bool tether});
+
+List<SourceChip> sourceChips(SourceSpec source, AppLocalizations l10n) {
   switch (source.mode) {
     case SourceMode.all:
       return const [];
     case SourceMode.excludeTethering:
-      return const ['排除熱點分享'];
+      return [(label: l10n.sourceExcludeTethering, tether: true)];
     case SourceMode.onlyTethering:
-      return const ['僅熱點分享'];
+      return [(label: l10n.sourceOnlyTethering, tether: true)];
     case SourceMode.apps:
-      final parts = appSelectionParts(source);
-      return parts.isEmpty ? const ['未選擇應用'] : parts;
+      final chips = <SourceChip>[
+        if (source.packages.isNotEmpty)
+          (label: l10n.sourceAppCount(source.packages.length), tether: false),
+        if (source.tethering) (label: l10n.specialTethering, tether: true),
+        if (source.removed) (label: l10n.specialRemoved, tether: false),
+      ];
+      return chips.isEmpty
+          ? [(label: l10n.sourceNoAppsChip, tether: false)]
+          : chips;
   }
 }
+
+/// 來源條件的標籤文字。
+List<String> sourceChipLabels(SourceSpec source, AppLocalizations l10n) => [
+  for (final chip in sourceChips(source, l10n)) chip.label,
+];

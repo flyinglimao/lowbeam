@@ -1,3 +1,5 @@
+import '../l10n/l10n.dart';
+
 /// 時區選項：用固定的 UTC 偏移（分鐘）。`null` 代表「裝置時區」。
 ///
 /// 只支援固定偏移，不含夏令時間：日本、台灣、韓國、中國等沒有夏令時間的地區完全沒問題；
@@ -43,12 +45,14 @@ const List<int> kOffsetChoicesMinutes = [
   840,
 ];
 
-const Map<int, String> _examples = {
-  0: 'UTC',
-  330: '印度',
-  420: '泰國、越南',
-  480: '台灣、中國、香港、新加坡',
-  540: '日本、韓國',
+/// 選單上附註的代表地區。
+String? _zoneExample(int minutes, AppLocalizations l10n) => switch (minutes) {
+  0 => 'UTC',
+  330 => l10n.zoneExampleIndia,
+  420 => l10n.zoneExampleThaiVietnam,
+  480 => l10n.zoneExampleEastAsia,
+  540 => l10n.zoneExampleJapanKorea,
+  _ => null,
 };
 
 /// `UTC+09:00`。
@@ -61,11 +65,11 @@ String offsetLabel(int minutes) {
 }
 
 /// 選單上的文字，例如「UTC+09:00（日本、韓國）」。
-String zoneChoiceLabel(int minutes) {
-  final example = _examples[minutes];
+String zoneChoiceLabel(int minutes, AppLocalizations l10n) {
+  final example = _zoneExample(minutes, l10n);
   return example == null
       ? offsetLabel(minutes)
-      : '${offsetLabel(minutes)}（$example）';
+      : l10n.zoneChoice(example, offsetLabel(minutes));
 }
 
 /// 裝置目前的 UTC 偏移（分鐘）。

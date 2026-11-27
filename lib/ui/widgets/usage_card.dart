@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/native_api.dart';
+import '../../l10n/l10n.dart';
 import '../../logic/format.dart';
 import '../../logic/period_calculator.dart';
 import '../../models/watch_config.dart';
@@ -36,6 +37,7 @@ class UsageCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final scheme = theme.colorScheme;
     final colors = LowbeamColors.of(context);
     final config = state.config;
@@ -58,7 +60,7 @@ class UsageCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      config.name.isEmpty ? '未命名' : config.name,
+                      config.name.isEmpty ? l10n.commonUnnamed : config.name,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -71,6 +73,7 @@ class UsageCard extends StatelessWidget {
                         config.period,
                         period,
                         now,
+                        l10n,
                         zoneOffset: config.zoneOffset,
                       ),
                       style: theme.textTheme.bodySmall?.copyWith(
@@ -110,21 +113,23 @@ class UsageCard extends StatelessWidget {
               child: Wrap(
                 spacing: 16,
                 children: [
-                  Text('下載 ${formatBytes(result.rx, base: unitBase)}'),
-                  Text('上傳 ${formatBytes(result.tx, base: unitBase)}'),
+                  Text(
+                    l10n.cardDownload(formatBytes(result.rx, base: unitBase)),
+                  ),
+                  Text(l10n.cardUpload(formatBytes(result.tx, base: unitBase))),
                 ],
               ),
             ),
             if (result.carrierMismatch)
               _Note(
                 icon: Icons.sim_card_alert_outlined,
-                text: '目前插著的 SIM 和這個 IMSI 不是同一家電信，可能已經換卡。',
+                text: l10n.cardCarrierMismatch,
               ),
           ],
           if (isPossiblyIncomplete(period.start, now))
             _Note(
               icon: Icons.warning_amber_rounded,
-              text: '資料可能不完整（系統只保留約 $kStatsRetentionDays 天）',
+              text: l10n.cardIncomplete(kStatsRetentionDays),
             ),
         ],
       ),
@@ -209,7 +214,7 @@ class _Failure extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = LowbeamColors.of(context);
-    final message = describeFailure(failure, config);
+    final message = describeFailure(failure, config, context.l10n);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
@@ -251,7 +256,7 @@ class _Failure extends StatelessWidget {
                 style: TextButton.styleFrom(
                   foregroundColor: colors.onWarningBg,
                 ),
-                child: const Text('前往設定'),
+                child: Text(context.l10n.commonOpenSettings),
               ),
             ),
         ],
@@ -268,17 +273,18 @@ class _Chips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final roaming = roamingChipLabel(config.roaming);
+    final l10n = context.l10n;
+    final roaming = roamingChipLabel(config.roaming, l10n);
     return Wrap(
       spacing: 6,
       runSpacing: 6,
       children: [
         TagChip(label: simLabel, kind: ChipKind.sim),
         if (roaming != null) TagChip(label: roaming, kind: ChipKind.roaming),
-        for (final label in sourceChipLabels(config.source))
+        for (final chip in sourceChips(config.source, l10n))
           TagChip(
-            label: label,
-            kind: label.contains('熱點分享') ? ChipKind.tether : ChipKind.neutral,
+            label: chip.label,
+            kind: chip.tether ? ChipKind.tether : ChipKind.neutral,
           ),
       ],
     );

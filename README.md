@@ -1,5 +1,10 @@
 # Lowbeam
 
+**正體中文** · [English](README.en.md) · [日本語](README.ja.md)
+
+[![License: GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
+[![Sponsor](https://img.shields.io/badge/sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/flyinglimao)
+
 個人用的 Android 行動網路流量觀察 App（Flutter + Kotlin）。
 
 新增多組「觀察設定」（期間 + 條件），主畫面用卡片顯示每一組在目前條件下的**行動網路**用量。
@@ -11,7 +16,7 @@
 > 它出現在 `android/app/build.gradle.kts`（`applicationId` / `namespace`）與 Kotlin 原始碼的 package 路徑。
 
 - 只做 Android，`minSdk 26`，`targetSdk 37`
-- Material 3，介面文字為正體中文
+- Material 3，介面語言：正體中文、English、日本語（跟著系統語言；Android 13 以上也可以在系統的「應用程式語言」單獨設定）
 - **不申請 `INTERNET` 權限**（release APK 內沒有；CI 會檢查）。App 不連網，也不會傳出任何資料。
   - 例外：debug / profile 建置會由 Flutter 工具另外加上 `INTERNET`，那是 hot reload 與除錯需要的，不會進到 release。
 - 只供個人側載，不上架 Play（因此宣告了 `QUERY_ALL_PACKAGES`）
@@ -120,6 +125,15 @@ Dart 端的期間計算（帳單週期、最近 N 天）在 `lib/logic/period_ca
 - **流量進位可以切換**（選單 →「流量單位」）：預設 1 GB = 1024 MB；也可以改成 1 GB = 1000 MB（Android 系統設定頁的算法）。各家業者的換算方式不盡相同，有些用 1024（例如 Verizon、mineo 的說明），多數日本業者的方案說明沒有寫明；要以業者 App 顯示的數字對照。
 - 只處理主要使用者（user 0）的應用；工作資料夾等其他使用者的 UID 會被視為其他來源，不會出現在應用清單。
 
+## 多語系（i18n）
+
+- 語言：正體中文（`zh`，範本）、English（`en`）、日本語（`ja`）。字串在 `lib/l10n/app_*.arb`，用 Flutter 的 `gen-l10n` 產生程式碼到 `lib/l10n/gen/`（已 commit）。
+- 系統語言是任何中文（含簡體、香港）都會顯示正體中文；日文顯示日文；其他語言顯示英文。
+- 在畫面中使用：`context.l10n.xxx`；不是 Widget 的邏輯函式（例如 `describePeriod`）由呼叫端傳入 `AppLocalizations`。
+- 新增或修改字串：先改 `app_zh.arb`（範本，要有 `@key` 的 placeholder 定義），再同步 `app_en.arb`、`app_ja.arb`，最後執行 `flutter gen-l10n`。
+- 新增語言：加一個 `app_<語言代碼>.arb`、在 `resolveAppLocale`（`lib/l10n/l10n.dart`）與 `android/app/src/main/res/xml/locales_config.xml` 補上該語言。
+- 原生（Kotlin）端回傳的診斷訊息（例如 Shizuku 的錯誤原因）是英文技術訊息；固定的說明句子都在 Dart 端翻譯。
+
 ## 開發
 
 需要 Flutter（stable）、JDK 17+、Android SDK（platform 37）。
@@ -127,6 +141,7 @@ Dart 端的期間計算（帳單週期、最近 N 天）在 `lib/logic/period_ca
 ```bash
 flutter pub get
 flutter analyze
+flutter gen-l10n                                      # 改了 lib/l10n/*.arb 之後
 flutter test                                          # Dart 單元測試 + widget 測試
 (cd android && ./gradlew :app:testDebugUnitTest)      # Kotlin 單元測試
 flutter run                                           # 接上手機（debug build）
@@ -226,7 +241,18 @@ build universal APK → Kotlin 單元測試 → 用 `apksigner verify --print-ce
 實作上，Lowbeam 透過 Shizuku 的 UserService 在 shell 身分的程序裡，直接對 `iphonesubinfo` 做 binder transaction
 （`getSubscriberIdForSubscriber`）；transaction code 在執行時從
 `IPhoneSubInfo$Stub` 讀取，所以不綁定 Android 版本。做法參考開源專案
-[leekleak/traffic-light](https://github.com/leekleak/traffic-light)（MIT）。
+[leekleak/traffic-light](https://github.com/leekleak/traffic-light)（**GPL-3.0**）。
+`SubscriberIdService.kt` 裡查找 transaction code 的那段寫法和它非常接近，視為改寫自該專案，所以 Lowbeam 整體以 GPL-3.0-or-later 釋出（見下方〈授權〉）。
+
+## 授權
+
+Lowbeam 以 **GNU General Public License v3.0 或更新版本（GPL-3.0-or-later）** 釋出，全文見 [LICENSE](LICENSE)。
+使用到的第三方元件與其授權見 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)；App 內「關於 → 開放原始碼授權」也能看到。
+
+## 贊助
+
+Lowbeam 是個人開發的免費 App。如果它對你有幫助，歡迎透過 [GitHub Sponsors](https://github.com/sponsors/flyinglimao) 贊助，完全自願。
+回報問題與建議請開 [Issue](https://github.com/flyinglimao/lowbeam/issues)。
 
 ## 專案結構
 
@@ -238,7 +264,8 @@ lib/
   data/native_api.dart          與 Kotlin 溝通的介面（MethodChannel）
   data/config_store.dart        shared_preferences 儲存
   state/app_controller.dart     重新整理、增刪改
-  ui/                           主畫面、編輯、選擇應用、權限引導
+  l10n/                         多語系字串（arb）與產生的程式碼
+  ui/                           主畫面、編輯、選擇應用、權限引導、關於
 android/app/src/main/kotlin/com/flyinglimao/lowbeam/
   core/                         純 Kotlin：篩選加總、UID 分組、查詢前置條件、widget 的期間計算與內容
   widget/                       桌面 widget（provider、設定 Activity、畫面）
