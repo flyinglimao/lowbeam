@@ -3,7 +3,7 @@
 個人用的 Android 行動網路流量觀察 App（Flutter + Kotlin）。
 
 新增多組「觀察設定」（期間 + 條件），主畫面用卡片顯示每一組在目前條件下的**行動網路**用量。
-不顯示即時網速、不發通知、沒有桌面小工具，也不統計 Wi-Fi。
+不顯示即時網速、不發通知，也不統計 Wi-Fi；另外提供精簡版的桌面 widget。
 
 > ⚠️ **applicationId 固定為 `com.flyinglimao.lowbeam`，之後不能再改。**
 > Android 用 applicationId 認定「同一個 App」。改了它，已安裝的版本無法被更新，
@@ -82,6 +82,19 @@ Android 10 以後，一般 App 讀不到 SIM 的訂閱者識別碼（`subscriber
 
 核心（篩選、加總、UID 分組、查詢前置條件判斷）是不依賴 Android 的純 Kotlin（`android/app/src/main/kotlin/.../core/`），有 JVM 單元測試。
 Dart 端的期間計算（帳單週期、最近 N 天）在 `lib/logic/period_calculator.dart`，也有單元測試。
+
+## 桌面 widget
+
+可以把觀察設定放到桌面：長按桌面 → 小工具 → Lowbeam，放下去時選要顯示哪一組設定。
+一個 widget 顯示一組設定，內容和主畫面的卡片一致但更精簡：名稱、期間說明、合計用量、SIM / 漫遊 / 來源標籤
+（不分開寫上傳與下載）。查不到時會用一行字說明原因（需要 Shizuku、找不到這張 SIM…）。
+
+- 點 widget 開啟 App；點右下角的圖示只重新整理這一個。
+- 系統約每 30 分鐘更新一次（這是 Android 允許的最短間隔），App 重新整理或刪除設定時也會一起通知 widget 更新。
+- widget 在 App 沒開的時候自己讀取同一份設定與 SIM 清單，並自己計算期間，所以期間計算（帳單週期、最近 N 天、時區）在 Kotlin 端有一份和 Dart 端相同規則的實作，各有單元測試。
+- 指定 SIM 的設定在 widget 上的規則和 App 相同：用手動輸入的 IMSI 不需要 Shizuku；用 Shizuku 讀的 SIM 則需要 Shizuku 正在執行。
+- 設定被刪掉的 widget 會顯示「這組設定已被刪除」，不會顯示別組的數字。
+- 沒有網路權限、不傳出任何資料；深色模式有對應配色。
 
 ## 時區
 
@@ -227,7 +240,8 @@ lib/
   state/app_controller.dart     重新整理、增刪改
   ui/                           主畫面、編輯、選擇應用、權限引導
 android/app/src/main/kotlin/com/flyinglimao/lowbeam/
-  core/                         純 Kotlin：篩選加總、UID 分組、查詢前置條件
+  core/                         純 Kotlin：篩選加總、UID 分組、查詢前置條件、widget 的期間計算與內容
+  widget/                       桌面 widget（provider、設定 Activity、畫面）
   platform/                     Android 與 Shizuku 的實作
   NativeChannel.kt              MethodChannel 入口
 scripts/version-from-tag.sh     tag → build-name / versionCode

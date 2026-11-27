@@ -45,6 +45,27 @@
             </intent-filter>
         </activity>
 
+        <!-- 桌面 widget -->
+        <receiver
+            android:name=".widget.UsageWidgetProvider"
+            android:exported="true"
+            android:label="Lowbeam">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/usage_widget_info" />
+        </receiver>
+        <activity
+            android:name=".widget.WidgetConfigActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.DeviceDefault.Light.Dialog">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <!-- Shizuku：讓 App 以 shell 身分讀取 SIM 的訂閱者識別碼（只在「指定 SIM」時用到）。 -->
         <provider
             android:name="rikka.shizuku.ShizukuProvider"

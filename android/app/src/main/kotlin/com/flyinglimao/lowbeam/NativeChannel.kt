@@ -97,6 +97,11 @@ class NativeChannel(
 
             "openUrl" -> result.success(permissions.openUrl(activity, call.argument<String>("url").orEmpty()))
 
+            "updateWidgets" -> {
+                com.flyinglimao.lowbeam.widget.UsageWidgetProvider.requestUpdateAll(activity.applicationContext)
+                result.success(null)
+            }
+
             "listSims" -> async(result) { sims.listActive().map { it.toMap() } }
 
             "queryUsage" -> async(result) { usage.query(parseUsageRequest(call)) }

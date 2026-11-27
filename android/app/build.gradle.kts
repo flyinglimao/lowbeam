@@ -102,6 +102,8 @@ dependencies {
     implementation("dev.rikka.shizuku:provider:13.1.5")
 
     testImplementation("junit:junit:4.13.2")
+    // 單元測試在 JVM 上跑，沒有 Android 內建的 org.json。
+    testImplementation("org.json:json:20240303")
 }
 
 flutter {

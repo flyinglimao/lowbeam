@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_bg">#1A1F29</color>
+    <color name="widget_text">#E4E6EB</color>
+    <color name="widget_text_secondary">#A3A9B6</color>
+    <color name="widget_primary">#8AB4F8</color>
+    <color name="widget_warning">#FFB784</color>
+    <color name="widget_chip_sim_bg">#1F3A66</color>
+    <color name="widget_chip_sim_fg">#CFE0FF</color>
+    <color name="widget_chip_roaming_bg">#4A2A12</color>
+    <color name="widget_chip_roaming_fg">#FFD2B0</color>
+    <color name="widget_chip_tether_bg">#17413B</color>
+    <color name="widget_chip_tether_fg">#BDEBE1</color>
+    <color name="widget_chip_neutral_bg">#2A303B</color>
+    <color name="widget_chip_neutral_fg">#D3D7DF</color>
+</resources>

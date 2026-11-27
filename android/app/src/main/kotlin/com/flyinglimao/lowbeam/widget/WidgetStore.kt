@@ -1,0 +1,44 @@
+package com.flyinglimao.lowbeam.widget
+
+import android.content.Context
+import com.flyinglimao.lowbeam.core.ConfigJson
+import com.flyinglimao.lowbeam.core.SavedSimConfig
+import com.flyinglimao.lowbeam.core.WatchConfigModel
+
+/**
+ * widget 的資料來源。設定與 SIM 清單是 Dart 端用 shared_preferences 存的
+ * （檔名 FlutterSharedPreferences、key 前綴 `flutter.`），這裡唯讀；
+ * 「哪個 widget 顯示哪一組設定」是 widget 自己的資料，存在另一個檔案。
+ */
+object WidgetStore {
+    private const val FLUTTER_PREFS = "FlutterSharedPreferences"
+    private const val BINDINGS = "lowbeam_widget_bindings"
+
+    private fun flutter(ctx: Context) = ctx.getSharedPreferences(FLUTTER_PREFS, Context.MODE_PRIVATE)
+
+    fun configs(ctx: Context): List<WatchConfigModel> =
+        ConfigJson.parseConfigs(flutter(ctx).getString("flutter.watch_configs", null))
+
+    fun savedSims(ctx: Context): List<SavedSimConfig> =
+        ConfigJson.parseSavedSims(flutter(ctx).getString("flutter.saved_sims", null))
+
+    /** 流量進位（1024 或 1000），預設 1024。 */
+    fun unitBase(ctx: Context): Int = try {
+        if (flutter(ctx).getLong("flutter.unit_base", 1024) == 1000L) 1000 else 1024
+    } catch (_: ClassCastException) {
+        1024
+    }
+
+    fun boundConfigId(ctx: Context, widgetId: Int): String? =
+        ctx.getSharedPreferences(BINDINGS, Context.MODE_PRIVATE).getString("w$widgetId", null)
+
+    fun bind(ctx: Context, widgetId: Int, configId: String) {
+        ctx.getSharedPreferences(BINDINGS, Context.MODE_PRIVATE).edit().putString("w$widgetId", configId).apply()
+    }
+
+    fun unbind(ctx: Context, widgetIds: IntArray) {
+        val edit = ctx.getSharedPreferences(BINDINGS, Context.MODE_PRIVATE).edit()
+        widgetIds.forEach { edit.remove("w$it") }
+        edit.apply()
+    }
+}

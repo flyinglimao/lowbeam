@@ -309,6 +309,9 @@ abstract class NativeApi {
     required SimSelection sim,
   });
   Future<Uint8List?> getAppIcon(String packageName, {int sizePx = 96});
+
+  /// 通知桌面 widget 重新讀取（App 重新整理後、設定變更後呼叫）。
+  Future<void> updateWidgets();
 }
 
 class MethodChannelNativeApi implements NativeApi {
@@ -400,6 +403,9 @@ class MethodChannelNativeApi implements NativeApi {
     });
     return AppUsageResult.fromMap(m);
   }
+
+  @override
+  Future<void> updateWidgets() => _channel.invokeMethod<void>('updateWidgets');
 
   @override
   Future<Uint8List?> getAppIcon(String packageName, {int sizePx = 96}) =>

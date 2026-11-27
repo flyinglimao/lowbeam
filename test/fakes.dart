@@ -88,6 +88,12 @@ class FakeNativeApi implements NativeApi {
   Future<Uint8List?> getAppIcon(String packageName, {int sizePx = 96}) async =>
       null;
 
+  /// 通知桌面 widget 的次數。
+  int widgetUpdates = 0;
+
+  @override
+  Future<void> updateWidgets() async => widgetUpdates++;
+
   @override
   Future<void> openUsageAccessSettings() async {}
 

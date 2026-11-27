@@ -253,7 +253,13 @@ class AppController extends ChangeNotifier {
       _refreshing = false;
       _lastUpdated = _clock();
       notifyListeners();
+      _updateWidgets();
     }
+  }
+
+  /// 桌面 widget 自己會讀同一份設定；App 這邊有變動就通知它更新。
+  void _updateWidgets() {
+    unawaited(api.updateWidgets().catchError((_) {}));
   }
 
   Future<void> _queryAll() async {
@@ -332,6 +338,7 @@ class AppController extends ChangeNotifier {
     _cards.remove(id);
     await store.saveConfigs(_configs);
     notifyListeners();
+    _updateWidgets();
   }
 
   /// 複製一組設定，插在原本那組的後面。

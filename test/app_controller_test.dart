@@ -271,4 +271,17 @@ void main() {
     await again.init();
     expect(again.unitBase, 1000);
   });
+
+  test('重新整理與刪除設定後會通知桌面 widget', () async {
+    final api = FakeNativeApi();
+    final c = make(
+      api,
+      MemoryConfigStore(configs: [config('a')], onboarded: true),
+    );
+    await c.init();
+    expect(api.widgetUpdates, greaterThanOrEqualTo(1));
+    final before = api.widgetUpdates;
+    await c.remove('a');
+    expect(api.widgetUpdates, before + 1);
+  });
 }
