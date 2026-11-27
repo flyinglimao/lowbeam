@@ -21,18 +21,34 @@ void main() {
     expect(imsiLabel('440101234567890'), 'IMSI …7890');
   });
 
-  test('手動輸入的 SIM 設定可以存取，並保留 IMSI', () {
+  test('設定只存已儲存 SIM 的 id，不存 IMSI', () {
     final c = WatchConfig(
       id: 'x',
       name: 'n',
       period: const RecentPeriod(days: 30),
-      sim: SimSelection.manual('440101234567890'),
+      sim: SimSelection.saved(
+        const SavedSim(id: 's1', name: '日本主卡', imsi: '440101234567890'),
+      ),
     );
-    final back = decodeConfigs(encodeConfigs([c])).single;
-    expect(back.sim.specific, isTrue);
-    expect(back.sim.isManual, isTrue);
-    expect(back.sim.imsi, '440101234567890');
+    final json = encodeConfigs([c]);
+    expect(json, isNot(contains('440101234567890')));
+    final back = decodeConfigs(json).single;
+    expect(back.sim.savedId, 's1');
+    expect(back.sim.imsi, isNull);
     expect(back.sim, c.sim);
+  });
+
+  test('SIM 清單可以存取；壞掉的項目會被略過', () {
+    const sims = [SavedSim(id: 'a', name: '主卡', imsi: '440101234567890')];
+    expect(decodeSavedSims(encodeSavedSims(sims)), sims);
+    expect(decodeSavedSims('{bad'), isEmpty);
+    expect(decodeSavedSims(null), isEmpty);
+    expect(
+      decodeSavedSims(
+        '{"sims":[{"id":"a","imsi":"440101234567890"},{"id":"","imsi":"x"},5]}',
+      ).single.name,
+      'IMSI …7890',
+    );
   });
 
   test('Shizuku 選的 SIM 不帶 IMSI 原值', () {

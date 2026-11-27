@@ -152,4 +152,97 @@ void main() {
     expect(api.queries.length, 2);
     expect(c.refreshing, isFalse);
   });
+
+  group('已儲存的 SIM', () {
+    const sim = SavedSim(id: 's1', name: '日本主卡', imsi: '440101234567890');
+    WatchConfig withSim(String id) => config(id, sim: SimSelection.saved(sim));
+
+    test('設定參照 SIM 清單，查詢時才換成 IMSI', () async {
+      final api = FakeNativeApi();
+      final store = MemoryConfigStore(
+        configs: [withSim('a'), withSim('b')],
+        sims: [sim],
+        onboarded: true,
+      );
+      final c = make(api, store);
+      await c.init();
+      expect(api.queries, hasLength(2));
+      expect(api.queries.every((q) => q.sim.imsi == '440101234567890'), isTrue);
+      // 設定檔裡沒有 IMSI。
+      expect(store.configs.every((e) => e.sim.imsi == null), isTrue);
+    });
+
+    test('改 SIM 清單裡的 IMSI，所有參照它的設定一起生效', () async {
+      final api = FakeNativeApi();
+      final c = make(
+        api,
+        MemoryConfigStore(
+          configs: [withSim('a'), withSim('b')],
+          sims: [sim],
+          onboarded: true,
+        ),
+      );
+      await c.init();
+      api.queries.clear();
+      await c.updateSavedSim(
+        sim.copyWith(name: '新名字', imsi: '440109999999999'),
+      );
+      await c.refresh();
+      expect(api.queries.every((q) => q.sim.imsi == '440109999999999'), isTrue);
+      expect(c.simLabel(c.configs.first.sim), '新名字');
+    });
+
+    test('SIM 被刪掉：顯示已刪除，而且不會退回全部 SIM 去查', () async {
+      final api = FakeNativeApi();
+      final c = make(
+        api,
+        MemoryConfigStore(
+          configs: [withSim('a')],
+          sims: [sim],
+          onboarded: true,
+        ),
+      );
+      await c.init();
+      api.queries.clear();
+      await c.removeSavedSim('s1');
+      await c.refresh();
+      final result = c.cardFor(c.configs.single).result;
+      expect(result, isA<UsageFailure>());
+      expect((result! as UsageFailure).detail, kSavedSimDeleted);
+      expect(api.queries, isEmpty);
+    });
+
+    test('相同 IMSI 不會重複新增', () async {
+      final c = make(
+        FakeNativeApi(),
+        MemoryConfigStore(sims: [sim], onboarded: true),
+      );
+      await c.init();
+      final again = await c.addSavedSim(name: '別名', imsi: '440101234567890');
+      expect(again.id, 's1');
+      expect(c.savedSims, hasLength(1));
+    });
+
+    test('舊版直接存在設定裡的 IMSI 會搬進 SIM 清單', () async {
+      final legacy = config('a', sim: SimSelection.manual('440101234567890'));
+      final store = MemoryConfigStore(
+        configs: [
+          legacy,
+          config('b', sim: SimSelection.manual('440101234567890')),
+        ],
+        onboarded: true,
+      );
+      final c = make(FakeNativeApi(), store);
+      await c.init();
+      expect(c.savedSims, hasLength(1), reason: '相同 IMSI 只存一份');
+      expect(c.savedSims.single.imsi, '440101234567890');
+      expect(
+        store.configs.every(
+          (e) => e.sim.savedId == c.savedSims.single.id && e.sim.imsi == null,
+        ),
+        isTrue,
+      );
+      expect(store.sims, hasLength(1));
+    });
+  });
 }

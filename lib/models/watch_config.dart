@@ -220,13 +220,22 @@ final class SimSelection {
     : specific = false,
       key = null,
       label = null,
-      imsi = null;
+      imsi = null,
+      savedId = null;
 
   const SimSelection.specific({
     required String this.key,
     required String this.label,
     this.imsi,
+    this.savedId,
   }) : specific = true;
+
+  /// 參照 App 內「已儲存的 SIM」。設定只記 id，IMSI 只存一份在 SIM 清單裡。
+  factory SimSelection.saved(SavedSim sim) => SimSelection.specific(
+    key: 'saved:${sim.id}',
+    label: sim.name,
+    savedId: sim.id,
+  );
 
   /// 使用者手動輸入 IMSI 的指定 SIM：不需要 Shizuku。
   factory SimSelection.manual(String imsi) => SimSelection.specific(
@@ -243,15 +252,20 @@ final class SimSelection {
   /// 儲存當下的顯示名稱；那張卡不在時還能顯示給使用者看。
   final String? label;
 
-  /// 手動輸入的 IMSI（只存在本機）。為 null 代表由 Shizuku 讀取。
+  /// 直接帶著的 IMSI（不會存進設定檔，除了舊版留下的資料，載入時會被搬進 SIM 清單）。
   final String? imsi;
 
+  /// 參照的「已儲存的 SIM」id。非 null 時，查詢前要先用 SIM 清單解析出 IMSI。
+  final String? savedId;
+
   bool get isManual => imsi != null;
+  bool get isSaved => savedId != null;
 
   Map<String, Object?> toJson() => {
     'mode': specific ? 'specific' : 'all',
     if (specific) 'key': key,
     if (specific) 'label': label,
+    if (savedId != null) 'savedId': savedId,
     if (imsi != null) 'imsi': imsi,
   };
 
@@ -264,6 +278,10 @@ final class SimSelection {
         imsi: json['imsi'] is String && (json['imsi']! as String).isNotEmpty
             ? json['imsi']! as String
             : null,
+        savedId:
+            json['savedId'] is String && (json['savedId']! as String).isNotEmpty
+            ? json['savedId']! as String
+            : null,
       );
     }
     return const SimSelection.all();
@@ -275,10 +293,50 @@ final class SimSelection {
       other.specific == specific &&
       other.key == key &&
       other.label == label &&
+      other.imsi == imsi &&
+      other.savedId == savedId;
+
+  @override
+  int get hashCode => Object.hash(specific, key, label, imsi, savedId);
+}
+
+/// 使用者手動輸入過的 SIM（App 層級，只輸入一次，所有觀察設定都能選）。
+final class SavedSim {
+  const SavedSim({required this.id, required this.name, required this.imsi});
+
+  final String id;
+  final String name;
+  final String imsi;
+
+  SavedSim copyWith({String? name, String? imsi}) =>
+      SavedSim(id: id, name: name ?? this.name, imsi: imsi ?? this.imsi);
+
+  Map<String, Object?> toJson() => {'id': id, 'name': name, 'imsi': imsi};
+
+  static SavedSim? tryFromJson(Object? raw) {
+    if (raw is! Map) return null;
+    final id = raw['id'];
+    final imsi = raw['imsi'];
+    if (id is! String || imsi is! String || id.isEmpty || imsi.isEmpty) {
+      return null;
+    }
+    final name = raw['name'];
+    return SavedSim(
+      id: id,
+      name: name is String && name.isNotEmpty ? name : imsiLabel(imsi),
+      imsi: imsi,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is SavedSim &&
+      other.id == id &&
+      other.name == name &&
       other.imsi == imsi;
 
   @override
-  int get hashCode => Object.hash(specific, key, label, imsi);
+  int get hashCode => Object.hash(id, name, imsi);
 }
 
 /// 一組觀察設定。

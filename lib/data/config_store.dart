@@ -8,6 +8,8 @@ import '../models/watch_config.dart';
 abstract class ConfigStore {
   Future<List<WatchConfig>> loadConfigs();
   Future<void> saveConfigs(List<WatchConfig> configs);
+  Future<List<SavedSim>> loadSavedSims();
+  Future<void> saveSavedSims(List<SavedSim> sims);
   Future<bool> loadOnboarded();
   Future<void> saveOnboarded(bool value);
 }
@@ -19,6 +21,7 @@ abstract class ConfigStore {
 /// JSON 內有 `version` 欄位，之後要改格式可以做遷移。
 class SharedPrefsConfigStore implements ConfigStore {
   static const _configsKey = 'watch_configs';
+  static const _simsKey = 'saved_sims';
   static const _onboardedKey = 'onboarded';
   static const schemaVersion = 1;
 
@@ -33,6 +36,15 @@ class SharedPrefsConfigStore implements ConfigStore {
   @override
   Future<void> saveConfigs(List<WatchConfig> configs) async {
     await (await _prefs).setString(_configsKey, encodeConfigs(configs));
+  }
+
+  @override
+  Future<List<SavedSim>> loadSavedSims() async =>
+      decodeSavedSims((await _prefs).getString(_simsKey));
+
+  @override
+  Future<void> saveSavedSims(List<SavedSim> sims) async {
+    await (await _prefs).setString(_simsKey, encodeSavedSims(sims));
   }
 
   @override
@@ -61,6 +73,24 @@ List<WatchConfig> decodeConfigs(String? raw) {
     return [
       for (final item in list)
         if (item is Map) WatchConfig.fromJson(item.cast<String, Object?>()),
+    ];
+  } on FormatException {
+    return const [];
+  }
+}
+
+String encodeSavedSims(List<SavedSim> sims) => jsonEncode({
+  'version': SharedPrefsConfigStore.schemaVersion,
+  'sims': [for (final s in sims) s.toJson()],
+});
+
+List<SavedSim> decodeSavedSims(String? raw) {
+  if (raw == null || raw.isEmpty) return const [];
+  try {
+    final decoded = jsonDecode(raw);
+    if (decoded is! Map || decoded['sims'] is! List) return const [];
+    return [
+      for (final item in decoded['sims'] as List) ?SavedSim.tryFromJson(item),
     ];
   } on FormatException {
     return const [];

@@ -4,8 +4,12 @@ import 'package:flutter/foundation.dart';
 
 import '../data/config_store.dart';
 import '../data/native_api.dart';
+import '../logic/imsi.dart';
 import '../logic/period_calculator.dart';
 import '../models/watch_config.dart';
+
+/// [UsageFailure.detail] 的特殊值：設定參照的已儲存 SIM 已被刪除。
+const String kSavedSimDeleted = 'saved_sim_deleted';
 
 /// 一張卡片目前的狀態。
 @immutable
@@ -65,6 +69,11 @@ class AppController extends ChangeNotifier {
   List<WatchConfig> _configs = const [];
   List<WatchConfig> get configs => _configs;
 
+  List<SavedSim> _savedSims = const [];
+
+  /// 使用者輸入過的 SIM（IMSI 只存這一份，設定只參照它）。
+  List<SavedSim> get savedSims => _savedSims;
+
   final Map<String, CardState> _cards = {};
   CardState cardFor(WatchConfig config) =>
       _cards[config.id] ?? CardState(config: config);
@@ -85,6 +94,8 @@ class AppController extends ChangeNotifier {
 
   Future<void> init() async {
     _configs = await store.loadConfigs();
+    _savedSims = await store.loadSavedSims();
+    await _migrateInlineImsi();
     _onboarded = await store.loadOnboarded();
     try {
       _permissions = await api.getPermissionStatus();
@@ -100,6 +111,97 @@ class AppController extends ChangeNotifier {
     if (_permissions!.requiredGranted) {
       await refresh();
     }
+  }
+
+  /// 舊版把手動輸入的 IMSI 直接存在設定裡；搬進 SIM 清單，設定改成只參照它。
+  Future<void> _migrateInlineImsi() async {
+    var changed = false;
+    final next = <WatchConfig>[];
+    for (final config in _configs) {
+      final sim = config.sim;
+      if (sim.specific && sim.imsi != null && sim.savedId == null) {
+        final saved =
+            _savedSims.where((s) => s.imsi == sim.imsi).firstOrNull ??
+            SavedSim(
+              id: WatchConfig.newId(),
+              name: sim.label ?? imsiLabel(sim.imsi!),
+              imsi: sim.imsi!,
+            );
+        if (!_savedSims.contains(saved)) _savedSims = [..._savedSims, saved];
+        next.add(config.copyWith(sim: SimSelection.saved(saved)));
+        changed = true;
+      } else {
+        next.add(config);
+      }
+    }
+    if (changed) {
+      _configs = next;
+      await store.saveConfigs(_configs);
+      await store.saveSavedSims(_savedSims);
+    }
+  }
+
+  // --- 已儲存的 SIM ---------------------------------------------------------
+
+  SavedSim? savedSimById(String id) =>
+      _savedSims.where((s) => s.id == id).firstOrNull;
+
+  /// 新增一張 SIM。相同 IMSI 已經存過就直接回傳那一筆，不會重複。
+  Future<SavedSim> addSavedSim({
+    required String name,
+    required String imsi,
+  }) async {
+    final existing = _savedSims.where((s) => s.imsi == imsi).firstOrNull;
+    if (existing != null) return existing;
+    final sim = SavedSim(
+      id: WatchConfig.newId(),
+      name: name.trim().isEmpty ? imsiLabel(imsi) : name.trim(),
+      imsi: imsi,
+    );
+    _savedSims = [..._savedSims, sim];
+    await store.saveSavedSims(_savedSims);
+    notifyListeners();
+    return sim;
+  }
+
+  Future<void> updateSavedSim(SavedSim sim) async {
+    _savedSims = [for (final s in _savedSims) s.id == sim.id ? sim : s];
+    await store.saveSavedSims(_savedSims);
+    notifyListeners();
+    unawaited(refresh());
+  }
+
+  /// 使用這張 SIM 的設定數量（刪除前提醒用）。
+  int configsUsingSim(String id) =>
+      _configs.where((c) => c.sim.savedId == id).length;
+
+  Future<void> removeSavedSim(String id) async {
+    _savedSims = _savedSims.where((s) => s.id != id).toList();
+    await store.saveSavedSims(_savedSims);
+    notifyListeners();
+    unawaited(refresh());
+  }
+
+  /// 查詢前把「參照已儲存 SIM」換成帶著 IMSI 的形式。對應的 SIM 已被刪除時回傳 null。
+  SimSelection? resolveSim(SimSelection sim) {
+    final id = sim.savedId;
+    if (id == null) return sim;
+    final saved = savedSimById(id);
+    if (saved == null) return null;
+    return SimSelection.specific(
+      key: 'saved:$id',
+      label: saved.name,
+      imsi: saved.imsi,
+      savedId: id,
+    );
+  }
+
+  /// 卡片與清單上顯示的 SIM 名稱（跟著 SIM 清單裡的名稱走）。
+  String simLabel(SimSelection sim) {
+    if (!sim.specific) return '全部 SIM';
+    final id = sim.savedId;
+    if (id != null) return savedSimById(id)?.name ?? sim.label ?? 'SIM';
+    return sim.label ?? 'SIM';
   }
 
   Future<void> refreshPermissions() async {
@@ -156,7 +258,14 @@ class AppController extends ChangeNotifier {
     final now = _clock();
     final period = resolvePeriod(config.period, now);
     UsageResult result;
-    if (period.isEmptyAt(now)) {
+    final sim = resolveSim(config.sim);
+    if (sim == null) {
+      // 參照的 SIM 已經被刪掉：不可以退回「全部 SIM」。
+      result = const UsageFailure(
+        code: UsageErrorCode.simMissing,
+        detail: kSavedSimDeleted,
+      );
+    } else if (period.isEmptyAt(now)) {
       result = const UsageOk(rx: 0, tx: 0);
     } else {
       try {
@@ -166,7 +275,7 @@ class AppController extends ChangeNotifier {
             end: period.effectiveEnd(now),
             roaming: config.roaming,
             source: config.source,
-            sim: config.sim,
+            sim: sim,
           ),
         );
       } catch (e) {

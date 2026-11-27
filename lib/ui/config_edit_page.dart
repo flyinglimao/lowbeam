@@ -3,15 +3,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/native_api.dart';
 import '../logic/format.dart';
+import '../logic/imsi.dart';
 import '../logic/period_calculator.dart';
 import '../models/watch_config.dart';
 import '../state/app_controller.dart';
 import 'app_picker_page.dart';
-import 'manual_imsi_dialog.dart';
+import 'saved_sim_dialog.dart';
 import 'permission_page.dart';
 import 'widgets/stats_info.dart';
 
-const String _manualToken = '__manual__';
+const String _addSimToken = '__add_sim__';
 
 /// 新增／編輯一組觀察設定。[initial] 為 null 時是新增。
 class ConfigEditPage extends StatefulWidget {
@@ -50,7 +51,7 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
 
   late String? _simKey = _base.sim.specific ? _base.sim.key : null;
   late String? _simLabel = _base.sim.label;
-  late String? _manualImsi = _base.sim.imsi;
+  late String? _savedId = _base.sim.savedId;
 
   List<SimInfo>? _sims;
   bool _simsFailed = false;
@@ -132,22 +133,43 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
     removed: _sourceMode == SourceMode.apps && _removed,
   );
 
-  SimSelection _sim() => _simKey == null
-      ? const SimSelection.all()
-      : SimSelection.specific(
-          key: _simKey!,
-          label: _simLabel ?? 'SIM',
-          imsi: _manualImsi,
-        );
+  SimSelection _sim() {
+    if (_simKey == null) return const SimSelection.all();
+    if (_savedId != null) {
+      return SimSelection.specific(
+        key: 'saved:$_savedId',
+        label: _simLabel ?? 'SIM',
+        savedId: _savedId,
+      );
+    }
+    return SimSelection.specific(key: _simKey!, label: _simLabel ?? 'SIM');
+  }
 
-  Future<void> _enterManualImsi() async {
-    final imsi = await showManualImsiDialog(context, c, initial: _manualImsi);
-    if (imsi == null || !mounted) return;
-    final sim = SimSelection.manual(imsi);
+  void _selectSaved(SavedSim sim) => setState(() {
+    _simKey = 'saved:${sim.id}';
+    _savedId = sim.id;
+    _simLabel = sim.name;
+  });
+
+  Future<void> _addSim() async {
+    final result = await showSavedSimDialog(context, c);
+    final sim = result?.sim;
+    if (sim == null || !mounted) return;
+    _selectSaved(sim);
+  }
+
+  Future<void> _editSim(SavedSim sim) async {
+    final result = await showSavedSimDialog(context, c, existing: sim);
+    if (result == null || !mounted) return;
     setState(() {
-      _simKey = sim.key;
-      _simLabel = sim.label;
-      _manualImsi = imsi;
+      if (_savedId != sim.id) return;
+      if (result.deleted) {
+        _simKey = null;
+        _savedId = null;
+        _simLabel = null;
+      } else if (result.sim != null) {
+        _simLabel = result.sim!.name;
+      }
     });
   }
 
@@ -542,9 +564,9 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
       for (final s in sims ?? const <SimInfo>[])
         if (s.key != null) s.key!,
     };
-    final manualSelected = _manualImsi != null;
-    final savedMissing =
-        _simKey != null && !manualSelected && !activeKeys.contains(_simKey);
+    final shizukuKeyMissing =
+        _simKey != null && _savedId == null && !activeKeys.contains(_simKey);
+    final savedGone = _savedId != null && c.savedSimById(_savedId!) == null;
 
     final options = <Widget>[
       const RadioListTile<String>(
@@ -566,32 +588,39 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
                 : '只計算這張卡的流量',
           ),
         ),
-      if (savedMissing)
+      if (shizukuKeyMissing)
         RadioListTile<String>(
           value: _simKey!,
           contentPadding: EdgeInsets.zero,
           title: Text(_simLabel ?? 'SIM'),
           subtitle: Text(sims == null ? '讀取中…' : '目前沒有偵測到這張卡'),
         ),
-      if (manualSelected)
+      // 已儲存的 SIM：輸入一次，所有設定都能選。
+      for (final saved in c.savedSims)
+        RadioListTile<String>(
+          value: 'saved:${saved.id}',
+          contentPadding: EdgeInsets.zero,
+          title: Text(saved.name),
+          subtitle: Text('${imsiLabel(saved.imsi)} · 不需要 Shizuku'),
+          secondary: IconButton(
+            tooltip: '修改或刪除這張 SIM',
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: () => _editSim(saved),
+          ),
+        ),
+      if (savedGone)
         RadioListTile<String>(
           value: _simKey!,
           contentPadding: EdgeInsets.zero,
-          title: Text(_simLabel ?? 'IMSI'),
-          subtitle: const Text('手動輸入的 IMSI，不需要 Shizuku'),
-          secondary: IconButton(
-            tooltip: '修改 IMSI',
-            icon: const Icon(Icons.edit_outlined),
-            onPressed: _enterManualImsi,
-          ),
-        )
-      else
-        const RadioListTile<String>(
-          value: _manualToken,
-          contentPadding: EdgeInsets.zero,
-          title: Text('手動輸入 IMSI'),
-          subtitle: Text('不需要 Shizuku，一次性設定'),
+          title: Text('${_simLabel ?? 'SIM'}（已刪除）'),
+          subtitle: const Text('這張 SIM 已經從清單刪除，請改選別張'),
         ),
+      const RadioListTile<String>(
+        value: _addSimToken,
+        contentPadding: EdgeInsets.zero,
+        title: Text('新增 SIM（手動輸入 IMSI）'),
+        subtitle: Text('輸入一次，之後所有設定都能直接選'),
+      ),
     ];
 
     return Column(
@@ -601,18 +630,22 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
           groupValue: _simKey ?? '',
           onChanged: (v) {
             if (v == null) return;
-            if (v == _manualToken) {
-              _enterManualImsi();
+            if (v == _addSimToken) {
+              _addSim();
+              return;
+            }
+            if (v.startsWith('saved:')) {
+              final sim = c.savedSimById(v.substring('saved:'.length));
+              if (sim != null) _selectSaved(sim);
               return;
             }
             setState(() {
+              _savedId = null;
               if (v.isEmpty) {
                 _simKey = null;
                 _simLabel = null;
-                _manualImsi = null;
                 return;
               }
-              if (v != _simKey) _manualImsi = null;
               final match = (sims ?? const <SimInfo>[])
                   .where((s) => s.key == v)
                   .firstOrNull;
@@ -636,7 +669,7 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
             text:
                 '指定單一張 SIM 需要 Shizuku：Android 不讓一般 App 讀取 SIM 的識別資料，'
                 '要透過 Shizuku 取得。${_shizukuHint(permissions?.shizuku)}'
-                '也可以改用上面的「手動輸入 IMSI」。',
+                '也可以改用「新增 SIM（手動輸入 IMSI）」，輸入一次就好。',
             action: '查看 Shizuku 狀態',
             onAction: _openPermissions,
           ),
