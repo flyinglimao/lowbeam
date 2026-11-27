@@ -255,7 +255,7 @@ class _AppPickerPageState extends State<AppPickerPage> {
             ),
             onTap: () => _toggle(app),
           ),
-        const SizedBox(height: 24),
+        SizedBox(height: 24 + MediaQuery.paddingOf(context).bottom),
       ],
     );
   }

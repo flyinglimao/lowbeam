@@ -89,7 +89,12 @@ class _PermissionPageState extends State<PermissionPage>
           body: p == null
               ? const Center(child: CircularProgressIndicator())
               : ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    8,
+                    16,
+                    24 + MediaQuery.paddingOf(context).bottom,
+                  ),
                   children: [
                     if (widget.gate)
                       Padding(

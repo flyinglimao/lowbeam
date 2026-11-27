@@ -5,8 +5,10 @@ import 'package:lowbeam/data/native_api.dart';
 import 'package:lowbeam/models/watch_config.dart';
 
 class MemoryConfigStore implements ConfigStore {
-  MemoryConfigStore({List<WatchConfig> configs = const [], this.onboarded = false})
-      : configs = List.of(configs);
+  MemoryConfigStore({
+    List<WatchConfig> configs = const [],
+    this.onboarded = false,
+  }) : configs = List.of(configs);
 
   List<WatchConfig> configs;
   bool onboarded;
@@ -15,7 +17,8 @@ class MemoryConfigStore implements ConfigStore {
   Future<List<WatchConfig>> loadConfigs() async => List.of(configs);
 
   @override
-  Future<void> saveConfigs(List<WatchConfig> value) async => configs = List.of(value);
+  Future<void> saveConfigs(List<WatchConfig> value) async =>
+      configs = List.of(value);
 
   @override
   Future<bool> loadOnboarded() async => onboarded;
@@ -34,8 +37,8 @@ class FakeNativeApi implements NativeApi {
   /// 每次查詢的紀錄。
   final List<UsageQuery> queries = [];
 
-  UsageResult Function(UsageQuery query) onQuery =
-      (_) => const UsageOk(rx: 3000000000, tx: 500000000);
+  UsageResult Function(UsageQuery query) onQuery = (_) =>
+      const UsageOk(rx: 3000000000, tx: 500000000);
 
   List<SimInfo> sims = const [];
   AppUsageResult appUsage = const AppUsageResult(
@@ -62,11 +65,11 @@ class FakeNativeApi implements NativeApi {
     required DateTime end,
     required RoamingMode roaming,
     required SimSelection sim,
-  }) async =>
-      appUsage;
+  }) async => appUsage;
 
   @override
-  Future<Uint8List?> getAppIcon(String packageName, {int sizePx = 96}) async => null;
+  Future<Uint8List?> getAppIcon(String packageName, {int sizePx = 96}) async =>
+      null;
 
   @override
   Future<void> openUsageAccessSettings() async {}
