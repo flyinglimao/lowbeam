@@ -20,13 +20,19 @@ void main() {
     });
 
     test('重置日當天、但時間還沒到：仍屬上一期', () {
-      final r = resolvePeriod(billing(10, 8, 30), DateTime(2026, 11, 10, 8, 29));
+      final r = resolvePeriod(
+        billing(10, 8, 30),
+        DateTime(2026, 11, 10, 8, 29),
+      );
       expect(r.start, DateTime(2026, 10, 10, 8, 30));
       expect(r.end, DateTime(2026, 11, 10, 8, 30));
     });
 
     test('重置日當天、時間已到：新的一期開始', () {
-      final r = resolvePeriod(billing(10, 8, 30), DateTime(2026, 11, 10, 8, 30));
+      final r = resolvePeriod(
+        billing(10, 8, 30),
+        DateTime(2026, 11, 10, 8, 30),
+      );
       expect(r.start, DateTime(2026, 11, 10, 8, 30));
       expect(r.end, DateTime(2026, 12, 10, 8, 30));
     });
@@ -133,7 +139,10 @@ void main() {
   });
 
   group('固定區間', () {
-    final spec = FixedPeriod(start: DateTime(2026, 11, 1, 8), end: DateTime(2026, 11, 10, 18));
+    final spec = FixedPeriod(
+      start: DateTime(2026, 11, 1, 8),
+      end: DateTime(2026, 11, 10, 18),
+    );
 
     test('原樣回傳；結束時間已過就用結束時間', () {
       final now = DateTime(2026, 11, 27);
@@ -158,15 +167,24 @@ void main() {
     final now = DateTime(2026, 11, 27, 12);
 
     test('開始時間早於 90 天前 → 不完整', () {
-      expect(isPossiblyIncomplete(now.subtract(const Duration(days: 91)), now), isTrue);
+      expect(
+        isPossiblyIncomplete(now.subtract(const Duration(days: 91)), now),
+        isTrue,
+      );
     });
 
     test('剛好 90 天前 → 還在保留範圍內', () {
-      expect(isPossiblyIncomplete(now.subtract(const Duration(days: 90)), now), isFalse);
+      expect(
+        isPossiblyIncomplete(now.subtract(const Duration(days: 90)), now),
+        isFalse,
+      );
     });
 
     test('最近的開始時間 → 沒問題', () {
-      expect(isPossiblyIncomplete(now.subtract(const Duration(days: 3)), now), isFalse);
+      expect(
+        isPossiblyIncomplete(now.subtract(const Duration(days: 3)), now),
+        isFalse,
+      );
     });
   });
 }

@@ -8,7 +8,10 @@ void main() {
   final full = WatchConfig(
     id: 'abc',
     name: '旅遊漫遊',
-    period: FixedPeriod(start: DateTime(2026, 11, 1, 8), end: DateTime(2026, 11, 10, 18, 30)),
+    period: FixedPeriod(
+      start: DateTime(2026, 11, 1, 8),
+      end: DateTime(2026, 11, 10, 18, 30),
+    ),
     roaming: RoamingMode.only,
     source: const SourceSpec(
       mode: SourceMode.apps,
@@ -16,7 +19,10 @@ void main() {
       tethering: true,
       removed: true,
     ),
-    sim: const SimSelection.specific(key: '8981100000000000001', label: 'SIM 1 · Docomo'),
+    sim: const SimSelection.specific(
+      key: '8981100000000000001',
+      label: 'SIM 1 · Docomo',
+    ),
   );
 
   test('JSON 往返後內容相同', () {
@@ -69,18 +75,23 @@ void main() {
   });
 
   test('缺欄位或未知值使用預設值，不會丟例外', () {
-    final decoded = decodeConfigs(jsonEncode({
-      'version': 1,
-      'configs': [
-        {
-          'name': '舊資料',
-          'roaming': '???',
-          'period': {'type': 'wat'},
-          'source': {'mode': 'wat', 'packages': ['ok', 3, null]},
-        },
-        'garbage',
-      ],
-    }));
+    final decoded = decodeConfigs(
+      jsonEncode({
+        'version': 1,
+        'configs': [
+          {
+            'name': '舊資料',
+            'roaming': '???',
+            'period': {'type': 'wat'},
+            'source': {
+              'mode': 'wat',
+              'packages': ['ok', 3, null],
+            },
+          },
+          'garbage',
+        ],
+      }),
+    );
     expect(decoded, hasLength(1));
     final c = decoded.single;
     expect(c.id, isNotEmpty);
@@ -91,10 +102,15 @@ void main() {
   });
 
   test('帳單週期的數字會被限制在合法範圍', () {
-    final p = PeriodSpec.fromJson({'type': 'billing', 'day': 99, 'hour': -3, 'minute': 70})
-        as BillingPeriod;
+    final p = PeriodSpec.fromJson({
+      'type': 'billing',
+      'day': 99,
+      'hour': -3,
+      'minute': 70,
+    }) as BillingPeriod;
     expect([p.day, p.hour, p.minute], [31, 0, 59]);
-    final r = PeriodSpec.fromJson({'type': 'recent', 'days': 0}) as RecentPeriod;
+    final r =
+        PeriodSpec.fromJson({'type': 'recent', 'days': 0}) as RecentPeriod;
     expect(r.days, 1);
   });
 

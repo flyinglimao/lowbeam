@@ -18,7 +18,10 @@ void main() {
     });
 
     test('進位邊界', () {
-      expect(formatBytes(999999), '1000 KB'.replaceFirst('1000 KB', formatBytes(999999)));
+      expect(
+        formatBytes(999999),
+        '1000 KB'.replaceFirst('1000 KB', formatBytes(999999)),
+      );
       expect(formatBytes(1000000), '1.00 MB');
     });
   });
@@ -39,7 +42,10 @@ void main() {
     });
 
     test('固定區間顯示到分鐘；不同年份會加上年份', () {
-      final spec = FixedPeriod(start: DateTime(2025, 12, 30, 8), end: DateTime(2026, 1, 2, 18, 30));
+      final spec = FixedPeriod(
+        start: DateTime(2025, 12, 30, 8),
+        end: DateTime(2026, 1, 2, 18, 30),
+      );
       final text = describePeriod(spec, resolvePeriod(spec, now), now);
       expect(text, '固定區間 · 2025/12/30 08:00 – 01/02 18:30');
     });
@@ -48,17 +54,27 @@ void main() {
   group('條件標籤', () {
     test('來源', () {
       expect(sourceChipLabels(const SourceSpec()), isEmpty);
-      expect(sourceChipLabels(const SourceSpec(mode: SourceMode.onlyTethering)), ['僅熱點分享']);
-      expect(sourceChipLabels(const SourceSpec(mode: SourceMode.excludeTethering)), ['排除熱點分享']);
       expect(
-        sourceChipLabels(const SourceSpec(
-          mode: SourceMode.apps,
-          packages: ['a', 'b', 'c'],
-          tethering: true,
-        )),
+        sourceChipLabels(const SourceSpec(mode: SourceMode.onlyTethering)),
+        ['僅熱點分享'],
+      );
+      expect(
+        sourceChipLabels(const SourceSpec(mode: SourceMode.excludeTethering)),
+        ['排除熱點分享'],
+      );
+      expect(
+        sourceChipLabels(
+          const SourceSpec(
+            mode: SourceMode.apps,
+            packages: ['a', 'b', 'c'],
+            tethering: true,
+          ),
+        ),
         ['3 個應用', '熱點分享'],
       );
-      expect(sourceChipLabels(const SourceSpec(mode: SourceMode.apps)), ['未選擇應用']);
+      expect(sourceChipLabels(const SourceSpec(mode: SourceMode.apps)), [
+        '未選擇應用',
+      ]);
     });
 
     test('漫遊', () {

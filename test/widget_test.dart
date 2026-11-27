@@ -9,7 +9,10 @@ import 'fakes.dart';
 
 void main() {
   final now = DateTime(2026, 11, 26, 12);
-  final dialogField = find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField));
+  final dialogField = find.descendant(
+    of: find.byType(AlertDialog),
+    matching: find.byType(TextField),
+  );
 
   Future<AppController> pump(
     WidgetTester tester, {
@@ -51,12 +54,18 @@ void main() {
   });
 
   testWidgets('主畫面顯示卡片：名稱、期間、合計與上下傳、條件標籤', (tester) async {
-    await pump(tester, configs: [
-      monthly.copyWith(
-        roaming: RoamingMode.only,
-        source: const SourceSpec(mode: SourceMode.apps, packages: ['a', 'b', 'c']),
-      ),
-    ]);
+    await pump(
+      tester,
+      configs: [
+        monthly.copyWith(
+          roaming: RoamingMode.only,
+          source: const SourceSpec(
+            mode: SourceMode.apps,
+            packages: ['a', 'b', 'c'],
+          ),
+        ),
+      ],
+    );
     expect(find.text('本月帳單'), findsOneWidget);
     expect(find.text('每月 1 日 00:00 重置 · 11/01 – 11/26'), findsOneWidget);
     expect(find.text('3.50 GB'), findsOneWidget);
@@ -71,11 +80,19 @@ void main() {
 
   testWidgets('查不到時卡片顯示原因：需要 Shizuku', (tester) async {
     final api = FakeNativeApi()
-      ..onQuery = ((_) =>
-          const UsageFailure(code: UsageErrorCode.shizukuRequired, shizuku: ShizukuStatus.notRunning));
-    await pump(tester, api: api, configs: [
-      monthly.copyWith(sim: const SimSelection.specific(key: 'k', label: 'SIM 2 · Mobile')),
-    ]);
+      ..onQuery = ((_) => const UsageFailure(
+        code: UsageErrorCode.shizukuRequired,
+        shizuku: ShizukuStatus.notRunning,
+      ));
+    await pump(
+      tester,
+      api: api,
+      configs: [
+        monthly.copyWith(
+          sim: const SimSelection.specific(key: 'k', label: 'SIM 2 · Mobile'),
+        ),
+      ],
+    );
     expect(find.text('需要 Shizuku'), findsOneWidget);
     expect(find.textContaining('Shizuku 目前沒有在執行'), findsOneWidget);
     expect(find.text('SIM 2 · Mobile'), findsOneWidget);
@@ -86,16 +103,25 @@ void main() {
   testWidgets('查不到時卡片顯示原因：SIM 不在', (tester) async {
     final api = FakeNativeApi()
       ..onQuery = ((_) => const UsageFailure(code: UsageErrorCode.simMissing));
-    await pump(tester, api: api, configs: [
-      monthly.copyWith(sim: const SimSelection.specific(key: 'k', label: 'SIM 2 · Mobile')),
-    ]);
+    await pump(
+      tester,
+      api: api,
+      configs: [
+        monthly.copyWith(
+          sim: const SimSelection.specific(key: 'k', label: 'SIM 2 · Mobile'),
+        ),
+      ],
+    );
     expect(find.text('找不到這張 SIM'), findsOneWidget);
   });
 
   testWidgets('開始時間早於 90 天前會標示資料可能不完整', (tester) async {
-    await pump(tester, configs: [
-      const WatchConfig(id: 'r', name: '半年', period: RecentPeriod(days: 180)),
-    ]);
+    await pump(
+      tester,
+      configs: [
+        const WatchConfig(id: 'r', name: '半年', period: RecentPeriod(days: 180)),
+      ],
+    );
     expect(find.textContaining('資料可能不完整'), findsOneWidget);
   });
 
@@ -197,7 +223,10 @@ void main() {
     expect(find.text('熱點分享'), findsOneWidget);
     expect(find.text('已移除的應用'), findsOneWidget);
     expect(find.text('系統服務'), findsNothing);
-    expect(tester.getTopLeft(find.text('Big')).dy, lessThan(tester.getTopLeft(find.text('Small')).dy));
+    expect(
+      tester.getTopLeft(find.text('Big')).dy,
+      lessThan(tester.getTopLeft(find.text('Small')).dy),
+    );
     expect(find.text('1.00 GB'), findsOneWidget);
 
     await tester.tap(find.text('Big'));
@@ -228,7 +257,8 @@ void main() {
     await tester.pumpAndSettle();
 
     final screenHeight = tester.view.physicalSize.height;
-    final saveBottom = tester.getBottomLeft(find.widgetWithText(FilledButton, '儲存')).dy *
+    final saveBottom =
+        tester.getBottomLeft(find.widgetWithText(FilledButton, '儲存')).dy *
         tester.view.devicePixelRatio;
     expect(saveBottom, lessThanOrEqualTo(screenHeight - 800));
     addTearDown(tester.view.resetViewInsets);
@@ -248,7 +278,12 @@ void main() {
     // 格式不對時不能按確定。
     await tester.enterText(dialogField, '12345');
     await tester.pump();
-    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, '確定')).onPressed, isNull);
+    expect(
+      tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, '確定'))
+          .onPressed,
+      isNull,
+    );
 
     await tester.enterText(dialogField, '440 10-1234567890');
     await tester.pump();
@@ -289,11 +324,50 @@ void main() {
 
   testWidgets('手動 IMSI 與目前插著的卡電信商不同時，卡片顯示提醒', (tester) async {
     final api = FakeNativeApi()
-      ..onQuery = ((_) => const UsageOk(rx: 1000, tx: 0, warning: 'carrier_mismatch'));
-    await pump(tester, api: api, configs: [
-      monthly.copyWith(sim: SimSelection.manual('440101234567890')),
-    ]);
+      ..onQuery = ((_) =>
+          const UsageOk(rx: 1000, tx: 0, warning: 'carrier_mismatch'));
+    await pump(
+      tester,
+      api: api,
+      configs: [monthly.copyWith(sim: SimSelection.manual('440101234567890'))],
+    );
     expect(find.textContaining('可能已經換卡'), findsOneWidget);
     expect(find.text('IMSI …7890'), findsOneWidget);
+  });
+
+  group('系統導覽列（三顆按鈕）不會蓋住內容', () {
+    // 模擬 144 px（2x 螢幕上是 72 dp）的底部系統導覽列。
+    void withNavBar(WidgetTester tester) {
+      tester.view.padding = const FakeViewPadding(bottom: 144);
+      tester.view.viewPadding = const FakeViewPadding(bottom: 144);
+      addTearDown(tester.view.resetPadding);
+      addTearDown(tester.view.resetViewPadding);
+    }
+
+    double bottomOf(WidgetTester tester, Finder f) =>
+        tester.getBottomLeft(f).dy * tester.view.devicePixelRatio;
+
+    testWidgets('編輯畫面：儲存按鈕在導覽列上方', (tester) async {
+      await pump(tester);
+      withNavBar(tester);
+      await tester.tap(find.text('新增設定').last);
+      await tester.pumpAndSettle();
+      final save = find.widgetWithText(FilledButton, '儲存');
+      expect(
+        bottomOf(tester, save),
+        lessThanOrEqualTo(tester.view.physicalSize.height - 144),
+      );
+    });
+
+    testWidgets('權限引導：按鈕在導覽列上方', (tester) async {
+      withNavBar(tester);
+      await pump(tester, onboarded: false);
+      final button = find.widgetWithText(FilledButton, '開始使用');
+      expect(button, findsOneWidget);
+      expect(
+        bottomOf(tester, button),
+        lessThanOrEqualTo(tester.view.physicalSize.height - 144),
+      );
+    });
   });
 }

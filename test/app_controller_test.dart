@@ -8,19 +8,25 @@ import 'fakes.dart';
 void main() {
   final now = DateTime(2026, 11, 26, 12);
 
-  WatchConfig config(String id, {SimSelection sim = const SimSelection.all()}) => WatchConfig(
-        id: id,
-        name: id,
-        period: const BillingPeriod(day: 1, hour: 0, minute: 0),
-        sim: sim,
-      );
+  WatchConfig config(
+    String id, {
+    SimSelection sim = const SimSelection.all(),
+  }) => WatchConfig(
+    id: id,
+    name: id,
+    period: const BillingPeriod(day: 1, hour: 0, minute: 0),
+    sim: sim,
+  );
 
   AppController make(FakeNativeApi api, MemoryConfigStore store) =>
       AppController(api: api, store: store, clock: () => now);
 
   test('啟動時載入設定並查詢每一組', () async {
     final api = FakeNativeApi();
-    final c = make(api, MemoryConfigStore(configs: [config('a'), config('b')], onboarded: true));
+    final c = make(
+      api,
+      MemoryConfigStore(configs: [config('a'), config('b')], onboarded: true),
+    );
     await c.init();
 
     expect(api.queries, hasLength(2));
@@ -61,9 +67,14 @@ void main() {
 
   test('原生回報錯誤時，卡片保留原因', () async {
     final api = FakeNativeApi()
-      ..onQuery = ((_) =>
-          const UsageFailure(code: UsageErrorCode.shizukuRequired, shizuku: ShizukuStatus.notRunning));
-    final sim = config('a', sim: const SimSelection.specific(key: 'k', label: 'SIM 1'));
+      ..onQuery = ((_) => const UsageFailure(
+        code: UsageErrorCode.shizukuRequired,
+        shizuku: ShizukuStatus.notRunning,
+      ));
+    final sim = config(
+      'a',
+      sim: const SimSelection.specific(key: 'k', label: 'SIM 1'),
+    );
     final c = make(api, MemoryConfigStore(configs: [sim], onboarded: true));
     await c.init();
 
@@ -77,7 +88,10 @@ void main() {
 
   test('查詢丟出例外時轉成失敗結果，不會讓整個重新整理壞掉', () async {
     final api = FakeNativeApi()..onQuery = ((_) => throw StateError('boom'));
-    final c = make(api, MemoryConfigStore(configs: [config('a')], onboarded: true));
+    final c = make(
+      api,
+      MemoryConfigStore(configs: [config('a')], onboarded: true),
+    );
     await c.init();
     final result = c.cardFor(c.configs.single).result;
     expect(result, isA<UsageFailure>());
@@ -89,7 +103,10 @@ void main() {
     final future = WatchConfig(
       id: 'f',
       name: 'f',
-      period: FixedPeriod(start: DateTime(2026, 12, 1), end: DateTime(2026, 12, 5)),
+      period: FixedPeriod(
+        start: DateTime(2026, 12, 1),
+        end: DateTime(2026, 12, 5),
+      ),
     );
     final c = make(api, MemoryConfigStore(configs: [future], onboarded: true));
     await c.init();
@@ -121,7 +138,10 @@ void main() {
 
   test('重新整理進行中又被呼叫，會補跑一次且不會同時跑兩輪', () async {
     final api = FakeNativeApi();
-    final c = make(api, MemoryConfigStore(configs: [config('a')], onboarded: true));
+    final c = make(
+      api,
+      MemoryConfigStore(configs: [config('a')], onboarded: true),
+    );
     await c.init();
     api.queries.clear();
 

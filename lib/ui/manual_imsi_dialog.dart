@@ -137,12 +137,12 @@ class _ManualImsiDialogState extends State<_ManualImsiDialog> {
               expandedCrossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
+                  '沒有一個所有手機都通用的位置，下面是常見的幾種，依機型不一定有：\n'
                   '1. 打開撥號畫面，輸入 *#*#4636#*#*（有些機型打完就會跳出，有些要再按撥號鍵），'
-                  '進入「手機資訊」，部分機型會在這裡顯示 IMSI。\n'
-                  '2. 也可以看「設定 → 關於手機 → SIM 卡狀態」，少數廠牌會列出 IMSI。\n'
-                  '3. 電信業者的 App、客服或 SIM 卡本身的資料，有時也查得到。\n\n'
-                  '注意：*#06# 顯示的是 IMEI（手機本身的序號），不是 IMSI，不能用。\n'
-                  '不是每個廠牌、每個 Android 版本都找得到 IMSI；找不到的話，只能改用 Shizuku。\n\n'
+                  '進入「手機資訊」，看有沒有 IMSI 或「訂閱者 ID」。\n'
+                  '2. 設定 → 關於手機 →「SIM 卡狀態」（或「SIM 卡資訊」），有些廠牌會列出 IMSI。\n'
+                  '3. 電信業者的 App 或客服。\n\n'
+                  '如果以上都找不到，就只能改用 Shizuku 讓 App 自己讀取。\n\n'
                   'IMSI 開頭是 3 碼國碼（台灣 466、日本 440 / 441）加 2–3 碼電信代碼，共 15 碼。',
                   style: theme.textTheme.bodySmall,
                 ),

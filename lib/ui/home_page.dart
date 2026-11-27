@@ -157,7 +157,12 @@ class HomePage extends StatelessWidget {
                 ? _EmptyState(onAdd: () => _openEditor(context, null))
                 : ListView.separated(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      8,
+                      16,
+                      96 + MediaQuery.paddingOf(context).bottom,
+                    ),
                     itemCount: configs.length + 1,
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
