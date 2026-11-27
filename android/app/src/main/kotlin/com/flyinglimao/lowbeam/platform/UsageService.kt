@@ -107,7 +107,6 @@ class UsageService(
         val result = mutableMapOf<String, Any?>(
             "status" to if (error == null) "ok" else "error",
             "apps" to appRows,
-            "system" to (breakdown?.system ?: Usage()).toMap(),
             "tethering" to (breakdown?.tethering ?: Usage()).toMap(),
             "removed" to (breakdown?.removed ?: Usage()).toMap(),
         )

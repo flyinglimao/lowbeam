@@ -191,18 +191,6 @@ class _AppPickerPageState extends State<AppPickerPage> {
           onChanged: (v) => setState(() => _removed = v),
         ),
         const Divider(height: 1),
-        if (!searching || '系統服務'.contains(_search.text.trim()))
-          ListTile(
-            leading: SizedBox(
-              width: 40,
-              height: 40,
-              child: Icon(Icons.settings_suggest_outlined, color: theme.colorScheme.onSurfaceVariant),
-            ),
-            title: const Text('系統服務'),
-            subtitle: const Text('Android 系統與核心服務（無法單獨選取）'),
-            trailing: Text(usage(result.system), style: theme.textTheme.bodyMedium),
-            enabled: false,
-          ),
         if (apps.isEmpty)
           Padding(
             padding: const EdgeInsets.all(32),

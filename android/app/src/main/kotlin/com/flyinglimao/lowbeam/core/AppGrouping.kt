@@ -17,10 +17,7 @@ data class AppGroup(
 
 object AppGrouping {
 
-    /**
-     * 依 UID 合併。UID 屬於「系統服務」（appId < 10000）的 package 不單獨列出，
-     * 它們的流量在 [TrafficAggregator.breakdown] 裡合併成「系統服務」一項。
-     */
+    /** 依 UID 合併；所有已安裝的 package 都列出（包含系統 UID 底下的）。 */
     fun groupByUid(installed: List<InstalledPackage>): List<AppGroup> =
         installed
             .filter { classifyUid(it.uid) == UidKind.APP }

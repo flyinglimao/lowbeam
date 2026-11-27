@@ -12,7 +12,7 @@ class AppGroupingTest {
         // 兩個 package 共用同一個 UID
         InstalledPackage("com.shared.two", "Shared Two", 10200),
         InstalledPackage("com.shared.one", "Shared One", 10200),
-        // 系統 UID 不單獨列出
+        // 系統 UID 底下的 package 也是一般應用
         InstalledPackage("android", "Android 系統", 1000),
         InstalledPackage("com.android.phone", "電話", 1001),
     )
@@ -20,16 +20,21 @@ class AppGroupingTest {
     @Test
     fun groupByUid_mergesPackagesSharingAUid() {
         val groups = AppGrouping.groupByUid(installed)
-        assertEquals(listOf(10101, 10102, 10200), groups.map { it.uid })
+        assertEquals(listOf(1000, 1001, 10101, 10102, 10200), groups.map { it.uid })
         val shared = groups.last()
         assertEquals(listOf("com.shared.one", "com.shared.two"), shared.packages.map { it.packageName })
         assertEquals("Shared One / Shared Two", shared.label)
     }
 
     @Test
-    fun groupByUid_leavesSystemUidsOut() {
+    fun groupByUid_listsSystemUidPackagesLikeAnyOtherApp() {
         val groups = AppGrouping.groupByUid(installed)
-        assertTrue(groups.none { it.uid < FIRST_APPLICATION_UID })
+        assertEquals(listOf("com.android.phone"), groups.first { it.uid == 1001 }.packages.map { it.packageName })
+    }
+
+    @Test
+    fun resolveUids_worksForSystemPackagesToo() {
+        assertEquals(setOf(1001), AppGrouping.resolveUids(listOf("com.android.phone"), installed))
     }
 
     @Test

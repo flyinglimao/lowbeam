@@ -21,12 +21,6 @@ const val ROAMING_NO = 1
 /** NetworkStats.Bucket.ROAMING_YES */
 const val ROAMING_YES = 2
 
-/** 小於此值（取 appId 後）的 UID 視為系統服務。 */
-const val FIRST_APPLICATION_UID = 10000
-
-/** android.os.UserHandle.PER_USER_RANGE：uid = userId * 100000 + appId。 */
-const val PER_USER_RANGE = 100000
-
 /** querySummary 逐一讀出的一個 bucket（只留篩選需要的欄位）。 */
 data class TrafficBucket(
     val uid: Int,
@@ -108,21 +102,23 @@ sealed interface SourceFilter {
     }
 }
 
-enum class UidKind { APP, SYSTEM, TETHERING, REMOVED, OTHER }
+enum class UidKind { APP, TETHERING, REMOVED, OTHER }
 
-/** 依 uid 分類。其他負值（例如 UID_ALL = -1）歸為 OTHER。 */
+/**
+ * 依 uid 分類。除了熱點分享與已移除的應用這兩個特殊 UID 之外，
+ * 所有 uid >= 0 都當成一般應用（系統 UID 底下的 package 也一樣）。
+ * 其他負值（例如 UID_ALL = -1）歸為 OTHER。
+ */
 fun classifyUid(uid: Int): UidKind = when {
     uid == UID_TETHERING -> UidKind.TETHERING
     uid == UID_REMOVED -> UidKind.REMOVED
     uid < 0 -> UidKind.OTHER
-    uid % PER_USER_RANGE < FIRST_APPLICATION_UID -> UidKind.SYSTEM
     else -> UidKind.APP
 }
 
-/** 把「各應用用量」拆成 App / 系統服務 / 熱點分享 / 已移除。 */
+/** 把「各應用用量」拆成 App（依 uid）/ 熱點分享 / 已移除。 */
 data class UsageBreakdown(
     val byAppUid: Map<Int, Usage>,
-    val system: Usage,
     val tethering: Usage,
     val removed: Usage,
     val other: Usage,
@@ -155,7 +151,6 @@ object TrafficAggregator {
         roaming: RoamingFilter,
     ): UsageBreakdown {
         val apps = HashMap<Int, Usage>()
-        var system = Usage()
         var tethering = Usage()
         var removed = Usage()
         var other = Usage()
@@ -163,12 +158,11 @@ object TrafficAggregator {
             if (!roaming.accepts(b.roaming)) continue
             when (classifyUid(b.uid)) {
                 UidKind.APP -> apps[b.uid] = (apps[b.uid] ?: Usage()) + b
-                UidKind.SYSTEM -> system += b
                 UidKind.TETHERING -> tethering += b
                 UidKind.REMOVED -> removed += b
                 UidKind.OTHER -> other += b
             }
         }
-        return UsageBreakdown(apps, system, tethering, removed, other)
+        return UsageBreakdown(apps, tethering, removed, other)
     }
 }
