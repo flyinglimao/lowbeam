@@ -1,5 +1,6 @@
 import '../models/watch_config.dart';
 import 'period_calculator.dart';
+import 'time_zone.dart';
 
 /// 流量數字（10 進位，與電信業者計費一致）：1 GB = 1000 MB。
 String formatBytes(num bytes) {
@@ -43,18 +44,30 @@ String formatFullDateTime(DateTime t) =>
     '${t.year}/${_two(t.month)}/${_two(t.day)} ${formatClock(t)}';
 
 /// 卡片上的期間說明，例如「每月 1 日 00:00 重置 · 11/01 – 11/26」。
-String describePeriod(PeriodSpec spec, ResolvedPeriod resolved, DateTime now) {
-  final end = resolved.effectiveEnd(now);
+/// 日期用 [zoneOffset] 指定的時區顯示（null = 裝置時區）；指定了時區會在最後標示。
+String describePeriod(
+  PeriodSpec spec,
+  ResolvedPeriod resolved,
+  DateTime now, {
+  Duration? zoneOffset,
+}) {
+  final wallNow = toZoneWall(now, zoneOffset);
+  final start = toZoneWall(resolved.start, zoneOffset);
+  final end = toZoneWall(resolved.effectiveEnd(now), zoneOffset);
+  final fullEnd = toZoneWall(resolved.end, zoneOffset);
+  final zone = zoneOffset == null
+      ? ''
+      : '（${offsetLabel(zoneOffset.inMinutes)}）';
   switch (spec) {
     case FixedPeriod():
-      return '固定區間 · ${formatMonthDayTime(resolved.start, now)} – '
-          '${formatMonthDayTime(resolved.end, now)}';
+      return '固定區間 · ${formatMonthDayTime(start, wallNow)} – '
+          '${formatMonthDayTime(fullEnd, wallNow)}$zone';
     case BillingPeriod(:final day, :final hour, :final minute):
       return '每月 $day 日 ${_two(hour)}:${_two(minute)} 重置 · '
-          '${formatMonthDay(resolved.start, now)} – ${formatMonthDay(end, now)}';
+          '${formatMonthDay(start, wallNow)} – ${formatMonthDay(end, wallNow)}$zone';
     case RecentPeriod(:final days):
-      return '最近 $days 天 · ${formatMonthDay(resolved.start, now)} – '
-          '${formatMonthDay(end, now)}';
+      return '最近 $days 天 · ${formatMonthDay(start, wallNow)} – '
+          '${formatMonthDay(end, wallNow)}$zone';
   }
 }
 

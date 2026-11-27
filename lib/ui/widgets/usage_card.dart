@@ -35,7 +35,9 @@ class UsageCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     final colors = LowbeamColors.of(context);
     final config = state.config;
-    final period = state.period ?? resolvePeriod(config.period, now);
+    final period =
+        state.period ??
+        resolvePeriod(config.period, now, zoneOffset: config.zoneOffset);
     final result = state.result;
 
     return SurfaceCard(
@@ -61,7 +63,12 @@ class UsageCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      describePeriod(config.period, period, now),
+                      describePeriod(
+                        config.period,
+                        period,
+                        now,
+                        zoneOffset: config.zoneOffset,
+                      ),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),

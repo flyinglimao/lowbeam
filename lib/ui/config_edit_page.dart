@@ -4,11 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import '../data/native_api.dart';
 import '../logic/format.dart';
 import '../logic/imsi.dart';
+import '../logic/time_zone.dart';
 import '../logic/period_calculator.dart';
 import '../models/watch_config.dart';
 import '../state/app_controller.dart';
 import 'app_picker_page.dart';
 import 'saved_sim_dialog.dart';
+import 'theme.dart';
 import 'permission_page.dart';
 import 'widgets/stats_info.dart';
 
@@ -53,6 +55,12 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
   late String? _simLabel = _base.sim.label;
   late String? _savedId = _base.sim.savedId;
 
+  /// 這組設定的時區（固定 UTC 偏移，分鐘）；null = 裝置時區。
+  late int? _zoneMinutes = _base.utcOffsetMinutes;
+
+  Duration? get _offset =>
+      _zoneMinutes == null ? null : Duration(minutes: _zoneMinutes!);
+
   List<SimInfo>? _sims;
   bool _simsFailed = false;
 
@@ -62,12 +70,20 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
     final now = c.now();
     final spec = _base.period;
     // 各種期間類型的預設值；編輯既有設定時用既有的值。
+    // 固定區間在畫面上用「選定時區的牆上時間」編輯。
+    final wallNow = toZoneWall(now, _offset);
     _fixedStart = spec is FixedPeriod
-        ? spec.start
-        : DateTime(now.year, now.month, 1);
+        ? toZoneWall(spec.start, _offset)
+        : DateTime(wallNow.year, wallNow.month, 1);
     _fixedEnd = spec is FixedPeriod
-        ? spec.end
-        : DateTime(now.year, now.month, now.day, now.hour, now.minute);
+        ? toZoneWall(spec.end, _offset)
+        : DateTime(
+            wallNow.year,
+            wallNow.month,
+            wallNow.day,
+            wallNow.hour,
+            wallNow.minute,
+          );
     final billing = spec is BillingPeriod
         ? spec
         : const BillingPeriod(day: 1, hour: 0, minute: 0);
@@ -109,7 +125,10 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
     switch (_type) {
       case PeriodType.fixed:
         return _fixedEnd.isAfter(_fixedStart)
-            ? FixedPeriod(start: _fixedStart, end: _fixedEnd)
+            ? FixedPeriod(
+                start: fromZoneWall(_fixedStart, _offset),
+                end: fromZoneWall(_fixedEnd, _offset),
+              )
             : null;
       case PeriodType.billing:
         final day = _dayValue;
@@ -182,6 +201,8 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
       roaming: _roaming,
       source: _source(),
       sim: _sim(),
+      utcOffsetMinutes: _zoneMinutes,
+      useDeviceZone: _zoneMinutes == null,
     );
   }
 
@@ -241,6 +262,7 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
     final period = resolvePeriod(
       _period() ?? const RecentPeriod(days: 30),
       now,
+      zoneOffset: _offset,
     );
     final draft = _build() ?? _base;
     final result = await Navigator.of(context).push<AppSelection>(
@@ -248,6 +270,7 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
         builder: (_) => AppPickerPage(
           controller: c,
           period: period,
+          zoneOffset: _offset,
           roaming: _roaming,
           sim: _sim(),
           config: draft,
@@ -358,11 +381,57 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
     );
   }
 
+  /// 時區：預設跟著手機；用國外門號漫遊時，可以改成該門號所在地的時區。
+  Widget _zonePicker(BuildContext context) {
+    final theme = Theme.of(context);
+    final deviceMinutes = deviceOffsetMinutes(c.now());
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        DropdownButtonFormField<int>(
+          key: const ValueKey('zone'),
+          initialValue: _zoneMinutes ?? kDeviceZoneChoice,
+          isExpanded: true,
+          decoration: const InputDecoration(
+            labelText: '時區',
+            border: OutlineInputBorder(),
+            isDense: true,
+          ),
+          items: [
+            DropdownMenuItem(
+              value: kDeviceZoneChoice,
+              child: Text('裝置時區（目前 ${offsetLabel(deviceMinutes)}）'),
+            ),
+            for (final m in kOffsetChoicesMinutes)
+              DropdownMenuItem(value: m, child: Text(zoneChoiceLabel(m))),
+          ],
+          onChanged: (v) => setState(
+            () =>
+                _zoneMinutes = (v == null || v == kDeviceZoneChoice) ? null : v,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 4, left: 4),
+          child: Text(
+            '帳單週期的重置時間與固定區間的時間，都依這個時區計算。'
+            '不含夏令時間，實施夏令時間的地區請依目前的偏移選擇。',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _periodSection(BuildContext context) {
     final theme = Theme.of(context);
     final now = c.now();
     final period = _period();
-    final resolved = period == null ? null : resolvePeriod(period, now);
+    final resolved = period == null
+        ? null
+        : resolvePeriod(period, now, zoneOffset: _offset);
+    final wallNow = toZoneWall(now, _offset);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -379,6 +448,8 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
             onSelectionChanged: (s) => setState(() => _type = s.first),
           ),
         ),
+        const SizedBox(height: 12),
+        _zonePicker(context),
         const SizedBox(height: 12),
         switch (_type) {
           PeriodType.fixed => Column(
@@ -484,8 +555,10 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '目前會查詢：${formatMonthDayTime(resolved.start, now)} – '
-                  '${formatMonthDayTime(resolved.effectiveEnd(now), now)}',
+                  '目前會查詢：'
+                  '${formatMonthDayTime(toZoneWall(resolved.start, _offset), wallNow)} – '
+                  '${formatMonthDayTime(toZoneWall(resolved.effectiveEnd(now), _offset), wallNow)}'
+                  '${_zoneMinutes == null ? '' : '（${offsetLabel(_zoneMinutes!)}）'}',
                   style: theme.textTheme.bodyMedium,
                 ),
                 if (isPossiblyIncomplete(resolved.start, now)) ...[
@@ -493,7 +566,7 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
                   Text(
                     '開始時間早於 $kStatsRetentionDays 天前，資料可能不完整。',
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.tertiary,
+                      color: LowbeamColors.of(context).warning,
                     ),
                   ),
                 ],

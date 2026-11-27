@@ -245,4 +245,18 @@ void main() {
       expect(store.sims, hasLength(1));
     });
   });
+
+  test('設定指定了時區：查詢區間依該時區的帳單週期計算', () async {
+    final api = FakeNativeApi();
+    final tokyo = config('t').copyWith(utcOffsetMinutes: 540);
+    final c = AppController(
+      api: api,
+      store: MemoryConfigStore(configs: [tokyo], onboarded: true),
+      clock: () => DateTime.utc(2026, 11, 26, 15, 30), // 日本時間 11/27 00:30
+    );
+    await c.init();
+    final q = api.queries.single;
+    expect(q.start.toUtc(), DateTime.utc(2026, 10, 31, 15)); // 日本時間 11/01 00:00
+    expect(q.end.toUtc(), DateTime.utc(2026, 11, 26, 15, 30));
+  });
 }
