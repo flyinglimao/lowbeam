@@ -27,7 +27,8 @@ String _two(int n) => n.toString().padLeft(2, '0');
 
 String formatClock(DateTime t) => '${_two(t.hour)}:${_two(t.minute)}';
 
-String formatClockWithSeconds(DateTime t) => '${formatClock(t)}:${_two(t.second)}';
+String formatClockWithSeconds(DateTime t) =>
+    '${formatClock(t)}:${_two(t.second)}';
 
 /// `MM/dd`；與 [now] 不同年份時加上年份。
 String formatMonthDay(DateTime t, DateTime now) =>
@@ -63,10 +64,10 @@ String? roamingChipLabel(RoamingMode mode) =>
 
 /// 指定應用的來源說明，例如「3 個應用」「熱點分享」。
 List<String> appSelectionParts(SourceSpec source) => [
-      if (source.packages.isNotEmpty) '${source.packages.length} 個應用',
-      if (source.tethering) '熱點分享',
-      if (source.removed) '已移除的應用',
-    ];
+  if (source.packages.isNotEmpty) '${source.packages.length} 個應用',
+  if (source.tethering) '熱點分享',
+  if (source.removed) '已移除的應用',
+];
 
 /// 來源條件的標籤文字。
 List<String> sourceChipLabels(SourceSpec source) {

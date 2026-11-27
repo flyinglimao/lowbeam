@@ -64,4 +64,26 @@ class SimProvider(
             )
         }
     }
+
+    /** 目前插著的 SIM 的 MCC+MNC（手動輸入 IMSI 時用來粗略判斷是不是還插著同一家的卡）。 */
+    fun activePlmns(): List<String> {
+        val manager = context.getSystemService(SubscriptionManager::class.java) ?: return emptyList()
+        val infos = try {
+            manager.activeSubscriptionInfoList ?: emptyList()
+        } catch (_: SecurityException) {
+            emptyList()
+        }
+        return infos.flatMap { info ->
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                listOf(info.mccString.orEmpty() + info.mncString.orEmpty())
+            } else {
+                @Suppress("DEPRECATION")
+                val mcc = "%03d".format(info.mcc)
+                @Suppress("DEPRECATION")
+                val mnc = info.mnc
+                // 舊版 API 的 mnc 是整數，看不出是 2 碼還是 3 碼，兩種都算。
+                listOf(mcc + "%02d".format(mnc), mcc + "%03d".format(mnc))
+            }
+        }
+    }
 }

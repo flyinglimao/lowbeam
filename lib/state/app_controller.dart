@@ -10,7 +10,12 @@ import '../models/watch_config.dart';
 /// 一張卡片目前的狀態。
 @immutable
 class CardState {
-  const CardState({required this.config, this.period, this.result, this.loading = false});
+  const CardState({
+    required this.config,
+    this.period,
+    this.result,
+    this.loading = false,
+  });
 
   final WatchConfig config;
 
@@ -27,13 +32,12 @@ class CardState {
     ResolvedPeriod? period,
     UsageResult? result,
     bool? loading,
-  }) =>
-      CardState(
-        config: config ?? this.config,
-        period: period ?? this.period,
-        result: result ?? this.result,
-        loading: loading ?? this.loading,
-      );
+  }) => CardState(
+    config: config ?? this.config,
+    period: period ?? this.period,
+    result: result ?? this.result,
+    loading: loading ?? this.loading,
+  );
 }
 
 class AppController extends ChangeNotifier {
@@ -141,7 +145,8 @@ class AppController extends ChangeNotifier {
   Future<void> _queryAll() async {
     final snapshot = List<WatchConfig>.of(_configs);
     for (final config in snapshot) {
-      _cards[config.id] = cardFor(config).copyWith(config: config, loading: true);
+      _cards[config.id] = cardFor(config)
+          .copyWith(config: config, loading: true);
     }
     notifyListeners();
     await Future.wait(snapshot.map(_queryOne));
@@ -155,13 +160,15 @@ class AppController extends ChangeNotifier {
       result = const UsageOk(rx: 0, tx: 0);
     } else {
       try {
-        result = await api.queryUsage(UsageQuery(
-          start: period.start,
-          end: period.effectiveEnd(now),
-          roaming: config.roaming,
-          source: config.source,
-          sim: config.sim,
-        ));
+        result = await api.queryUsage(
+          UsageQuery(
+            start: period.start,
+            end: period.effectiveEnd(now),
+            roaming: config.roaming,
+            source: config.source,
+            sim: config.sim,
+          ),
+        );
       } catch (e) {
         result = UsageFailure(code: UsageErrorCode.queryFailed, detail: '$e');
       }
@@ -207,7 +214,10 @@ class AppController extends ChangeNotifier {
     final index = _configs.indexWhere((c) => c.id == id);
     if (index < 0) return null;
     final source = _configs[index];
-    final copy = source.copyWith(id: WatchConfig.newId(), name: '${source.name} 複本');
+    final copy = source.copyWith(
+      id: WatchConfig.newId(),
+      name: '${source.name} 複本',
+    );
     final next = List<WatchConfig>.of(_configs)..insert(index + 1, copy);
     _configs = next;
     await store.saveConfigs(_configs);

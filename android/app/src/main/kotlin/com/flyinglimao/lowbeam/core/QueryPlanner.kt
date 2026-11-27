@@ -21,8 +21,11 @@ sealed interface SimRequest {
     /** 全部 SIM：subscriberId 傳 null。 */
     data object All : SimRequest
 
-    /** 指定 SIM，key 見 [SimKey]。 */
-    data class Specific(val key: String) : SimRequest
+    /**
+     * 指定 SIM，key 見 [SimKey]。
+     * [imsi] 不為 null 代表使用者手動輸入了 IMSI，查詢直接用它，不需要 Shizuku。
+     */
+    data class Specific(val key: String, val imsi: String? = null) : SimRequest
 }
 
 /** 一張目前插著的 SIM；key 見 [SimKey]（讀不到時為 null）。 */
@@ -44,7 +47,8 @@ object QueryPlanner {
     ): UsageError? = when {
         !usageAccess -> UsageError.USAGE_ACCESS
         !phoneState -> UsageError.PHONE_PERMISSION
-        sim is SimRequest.Specific && shizuku != ShizukuState.READY -> UsageError.SHIZUKU_REQUIRED
+        sim is SimRequest.Specific && sim.imsi == null && shizuku != ShizukuState.READY ->
+            UsageError.SHIZUKU_REQUIRED
         else -> null
     }
 
@@ -53,5 +57,15 @@ object QueryPlanner {
         val wanted = storedKey.trim()
         if (wanted.isEmpty()) return null
         return candidates.firstOrNull { it.key?.trim() == wanted }
+    }
+
+    /**
+     * 手動輸入 IMSI 時的簡易「換卡偵測」：沒辦法知道 IMSI 屬於哪個插槽，
+     * 只能比對 IMSI 開頭的 MCC+MNC 與目前插著的 SIM。完全對不上時回傳 true。
+     * 目前沒有任何 SIM 資訊時（沒權限或沒插卡）不下判斷。
+     */
+    fun carrierMismatch(imsi: String, activePlmns: List<String>): Boolean {
+        val plmns = activePlmns.filter { it.isNotBlank() }
+        return plmns.isNotEmpty() && plmns.none { imsi.startsWith(it) }
     }
 }

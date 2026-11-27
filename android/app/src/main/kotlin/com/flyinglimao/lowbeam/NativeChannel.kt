@@ -142,7 +142,7 @@ class NativeChannel(
         val key = sim["key"] as? String
         return if (sim["mode"] == "specific") {
             // key 遺失時也當成指定 SIM（找不到）處理，不退回「全部 SIM」。
-            SimRequest.Specific(key.orEmpty())
+            SimRequest.Specific(key.orEmpty(), (sim["imsi"] as? String)?.takeIf { it.isNotBlank() })
         } else {
             SimRequest.All
         }

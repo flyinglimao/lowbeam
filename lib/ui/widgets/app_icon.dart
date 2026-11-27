@@ -12,13 +12,18 @@ class AppIconCache {
   final Map<String, Future<Uint8List?>> _futures = {};
 
   Future<Uint8List?> get(String packageName) => _futures.putIfAbsent(
-        packageName,
-        () => _api.getAppIcon(packageName).catchError((_) => null),
-      );
+    packageName,
+    () => _api.getAppIcon(packageName).catchError((_) => null),
+  );
 }
 
 class AppIcon extends StatelessWidget {
-  const AppIcon({super.key, required this.cache, required this.packageName, this.size = 40});
+  const AppIcon({
+    super.key,
+    required this.cache,
+    required this.packageName,
+    this.size = 40,
+  });
 
   final AppIconCache cache;
   final String packageName;
@@ -39,7 +44,11 @@ class AppIcon extends StatelessWidget {
         builder: (context, snapshot) {
           final bytes = snapshot.data;
           if (bytes == null) return Center(child: placeholder);
-          return Image.memory(bytes, gaplessPlayback: true, filterQuality: FilterQuality.medium);
+          return Image.memory(
+            bytes,
+            gaplessPlayback: true,
+            filterQuality: FilterQuality.medium,
+          );
         },
       ),
     );

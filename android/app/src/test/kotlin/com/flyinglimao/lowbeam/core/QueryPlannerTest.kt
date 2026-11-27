@@ -67,4 +67,33 @@ class QueryPlannerTest {
         assertNull(QueryPlanner.findSim("", sims))
         assertNull(QueryPlanner.findSim("   ", sims))
     }
+
+    @Test
+    fun specificSim_withManualImsi_needsNoShizuku() {
+        val sim = SimRequest.Specific("manual:440101234567890", imsi = "440101234567890")
+        for (state in ShizukuState.values()) {
+            assertNull(check(sim = sim, shizuku = state))
+        }
+    }
+
+    @Test
+    fun specificSim_withManualImsi_stillNeedsThePermissionsFirst() {
+        val sim = SimRequest.Specific("k", imsi = "440101234567890")
+        assertEquals(UsageError.USAGE_ACCESS, check(usage = false, sim = sim))
+        assertEquals(UsageError.PHONE_PERMISSION, check(phone = false, sim = sim))
+    }
+
+    @Test
+    fun carrierMismatch_comparesPlmnPrefix() {
+        val imsi = "440101234567890" // 日本 MCC 440 / MNC 10
+        assertEquals(false, QueryPlanner.carrierMismatch(imsi, listOf("44010")))
+        assertEquals(false, QueryPlanner.carrierMismatch(imsi, listOf("46692", "44010")))
+        assertEquals(true, QueryPlanner.carrierMismatch(imsi, listOf("46692")))
+    }
+
+    @Test
+    fun carrierMismatch_makesNoJudgementWithoutSimInfo() {
+        assertEquals(false, QueryPlanner.carrierMismatch("440101234567890", emptyList()))
+        assertEquals(false, QueryPlanner.carrierMismatch("440101234567890", listOf("", " ")))
+    }
 }

@@ -14,15 +14,19 @@ class HomePage extends StatelessWidget {
   final AppController controller;
 
   void _openEditor(BuildContext context, WatchConfig? config) {
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => ConfigEditPage(controller: controller, initial: config),
-    ));
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ConfigEditPage(controller: controller, initial: config),
+      ),
+    );
   }
 
   void _openPermissions(BuildContext context) {
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => PermissionPage(controller: controller, gate: false),
-    ));
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PermissionPage(controller: controller, gate: false),
+      ),
+    );
   }
 
   Future<void> _showActions(BuildContext context, WatchConfig config) async {
@@ -43,9 +47,14 @@ class HomePage extends StatelessWidget {
               onTap: () => Navigator.pop(context, 'copy'),
             ),
             ListTile(
-              leading: Icon(Icons.delete_outline_rounded,
-                  color: Theme.of(context).colorScheme.error),
-              title: Text('刪除', style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              leading: Icon(
+                Icons.delete_outline_rounded,
+                color: Theme.of(context).colorScheme.error,
+              ),
+              title: Text(
+                '刪除',
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
               onTap: () => Navigator.pop(context, 'delete'),
             ),
           ],
@@ -57,14 +66,17 @@ class HomePage extends StatelessWidget {
       case 'copy':
         await controller.duplicate(config.id);
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('已複製')));
+          ScaffoldMessenger.of(context)
+              .showSnackBar(const SnackBar(content: Text('已複製')));
         }
       case 'delete':
         final ok = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
             title: const Text('刪除這組設定？'),
-            content: Text('「${config.name.isEmpty ? '未命名' : config.name}」會被刪除，無法復原。'),
+            content: Text(
+              '「${config.name.isEmpty ? '未命名' : config.name}」會被刪除，無法復原。',
+            ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
@@ -99,9 +111,12 @@ class HomePage extends StatelessWidget {
               children: [
                 const Text('Lowbeam'),
                 Text(
-                  updated == null ? '尚未更新' : '最後更新 ${formatClockWithSeconds(updated)}',
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  updated == null
+                      ? '尚未更新'
+                      : '最後更新 ${formatClockWithSeconds(updated)}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
@@ -128,7 +143,10 @@ class HomePage extends StatelessWidget {
                 },
                 itemBuilder: (context) => const [
                   PopupMenuItem(value: 'info', child: Text('關於這些數字')),
-                  PopupMenuItem(value: 'permissions', child: Text('權限與 Shizuku')),
+                  PopupMenuItem(
+                    value: 'permissions',
+                    child: Text('權限與 Shizuku'),
+                  ),
                 ],
               ),
             ],
@@ -186,16 +204,20 @@ class _EmptyState extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.network_cell_rounded,
-                    size: 64, color: theme.colorScheme.onSurfaceVariant),
+                Icon(
+                  Icons.network_cell_rounded,
+                  size: 64,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
                 const SizedBox(height: 16),
                 Text('還沒有觀察設定', style: theme.textTheme.titleMedium),
                 const SizedBox(height: 8),
                 Text(
                   '一組設定就是一個「期間 + 條件」，例如「每月 1 日重置的全部流量」。',
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 FilledButton.tonalIcon(
@@ -223,7 +245,9 @@ class _Footnote extends StatelessWidget {
       child: Text(
         '只統計行動網路，不含 Wi-Fi。系統約每 2 小時記錄一次，區間邊緣的數字可能偏多。',
         textAlign: TextAlign.center,
-        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
       ),
     );
   }

@@ -10,7 +10,11 @@ import 'widgets/app_icon.dart';
 
 /// 選擇應用畫面的結果。
 class AppSelection {
-  const AppSelection({required this.packages, required this.tethering, required this.removed});
+  const AppSelection({
+    required this.packages,
+    required this.tethering,
+    required this.removed,
+  });
 
   final List<String> packages;
   final bool tethering;
@@ -91,12 +95,15 @@ class _AppPickerPageState extends State<AppPickerPage> {
     }).toList();
     list.sort((a, b) {
       final byUsage = b.traffic.total.compareTo(a.traffic.total);
-      return byUsage != 0 ? byUsage : a.label.toLowerCase().compareTo(b.label.toLowerCase());
+      return byUsage != 0
+          ? byUsage
+          : a.label.toLowerCase().compareTo(b.label.toLowerCase());
     });
     return list;
   }
 
-  bool _isChecked(AppUsageEntry e) => e.packages.any((p) => _selected.contains(p.packageName));
+  bool _isChecked(AppUsageEntry e) =>
+      e.packages.any((p) => _selected.contains(p.packageName));
 
   void _toggle(AppUsageEntry e) {
     setState(() {
@@ -113,11 +120,13 @@ class _AppPickerPageState extends State<AppPickerPage> {
   }
 
   void _done() {
-    Navigator.of(context).pop(AppSelection(
-      packages: _selected.toList()..sort(),
-      tethering: _tethering,
-      removed: _removed,
-    ));
+    Navigator.of(context).pop(
+      AppSelection(
+        packages: _selected.toList()..sort(),
+        tethering: _tethering,
+        removed: _removed,
+      ),
+    );
   }
 
   @override
@@ -154,16 +163,23 @@ class _AppPickerPageState extends State<AppPickerPage> {
           ? Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
-                child: Text('讀取應用清單失敗：$_loadError', textAlign: TextAlign.center),
+                child: Text(
+                  '讀取應用清單失敗：$_loadError',
+                  textAlign: TextAlign.center,
+                ),
               ),
             )
           : result == null
-              ? const Center(child: CircularProgressIndicator())
-              : _buildList(context, theme, result),
+          ? const Center(child: CircularProgressIndicator())
+          : _buildList(context, theme, result),
     );
   }
 
-  Widget _buildList(BuildContext context, ThemeData theme, AppUsageResult result) {
+  Widget _buildList(
+    BuildContext context,
+    ThemeData theme,
+    AppUsageResult result,
+  ) {
     final apps = _visibleApps(result);
     final failure = result.failure;
     final showUsage = failure == null;
@@ -173,7 +189,12 @@ class _AppPickerPageState extends State<AppPickerPage> {
 
     return ListView(
       children: [
-        _UsageHint(period: widget.period, now: widget.controller.now(), failure: failure, config: widget.config),
+        _UsageHint(
+          period: widget.period,
+          now: widget.controller.now(),
+          failure: failure,
+          config: widget.config,
+        ),
         _SpecialTile(
           icon: Icons.wifi_tethering_rounded,
           title: '熱點分享',
@@ -197,15 +218,24 @@ class _AppPickerPageState extends State<AppPickerPage> {
             child: Center(
               child: Text(
                 searching ? '沒有符合的應用' : '沒有找到已安裝的應用',
-                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
           ),
         for (final app in apps)
           ListTile(
             key: ValueKey(app.uid),
-            leading: AppIcon(cache: _icons, packageName: app.packages.first.packageName),
-            title: Text(app.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+            leading: AppIcon(
+              cache: _icons,
+              packageName: app.packages.first.packageName,
+            ),
+            title: Text(
+              app.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
             subtitle: Text(
               app.packages.length > 1
                   ? '共用同一個 UID：${app.packageNames}'
@@ -217,7 +247,10 @@ class _AppPickerPageState extends State<AppPickerPage> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(usage(app.traffic), style: theme.textTheme.bodyMedium),
-                Checkbox(value: _isChecked(app), onChanged: (_) => _toggle(app)),
+                Checkbox(
+                  value: _isChecked(app),
+                  onChanged: (_) => _toggle(app),
+                ),
               ],
             ),
             onTap: () => _toggle(app),
@@ -248,19 +281,23 @@ class _UsageHint extends StatelessWidget {
     final failure = this.failure;
     final text = failure == null
         ? '用量為 ${formatMonthDayTime(period.start, now)} – '
-            '${formatMonthDayTime(period.effectiveEnd(now), now)}（不套用來源篩選），依用量排序。'
+              '${formatMonthDayTime(period.effectiveEnd(now), now)}（不套用來源篩選），依用量排序。'
         : '${describeFailure(failure, config).title}：${describeFailure(failure, config).body}';
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: failure == null ? scheme.surfaceContainerHigh : scheme.errorContainer,
+        color: failure == null
+            ? scheme.surfaceContainerHigh
+            : scheme.errorContainer,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
         text,
         style: theme.textTheme.bodySmall?.copyWith(
-          color: failure == null ? scheme.onSurfaceVariant : scheme.onErrorContainer,
+          color: failure == null
+              ? scheme.onSurfaceVariant
+              : scheme.onErrorContainer,
         ),
       ),
     );

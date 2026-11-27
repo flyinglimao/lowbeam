@@ -52,7 +52,9 @@ class _LowbeamAppState extends State<LowbeamApp> with WidgetsBindingObserver {
         listenable: c,
         builder: (context, _) {
           if (!c.initialized) {
-            return const Scaffold(body: Center(child: CircularProgressIndicator()));
+            return const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            );
           }
           if (c.needsPermissionGate) {
             return PermissionPage(controller: c, gate: true);
@@ -64,11 +66,11 @@ class _LowbeamAppState extends State<LowbeamApp> with WidgetsBindingObserver {
   }
 
   ThemeData _theme(Brightness brightness) => ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF1E88E5),
-          brightness: brightness,
-        ),
-        visualDensity: VisualDensity.standard,
-      );
+    useMaterial3: true,
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: const Color(0xFF1E88E5),
+      brightness: brightness,
+    ),
+    visualDensity: VisualDensity.standard,
+  );
 }
