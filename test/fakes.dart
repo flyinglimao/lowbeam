@@ -7,10 +7,13 @@ import 'package:lowbeam/models/watch_config.dart';
 class MemoryConfigStore implements ConfigStore {
   MemoryConfigStore({
     List<WatchConfig> configs = const [],
+    List<SavedSim> sims = const [],
     this.onboarded = false,
-  }) : configs = List.of(configs);
+  }) : configs = List.of(configs),
+       sims = List.of(sims);
 
   List<WatchConfig> configs;
+  List<SavedSim> sims;
   bool onboarded;
 
   @override
@@ -19,6 +22,13 @@ class MemoryConfigStore implements ConfigStore {
   @override
   Future<void> saveConfigs(List<WatchConfig> value) async =>
       configs = List.of(value);
+
+  @override
+  Future<List<SavedSim>> loadSavedSims() async => List.of(sims);
+
+  @override
+  Future<void> saveSavedSims(List<SavedSim> value) async =>
+      sims = List.of(value);
 
   @override
   Future<bool> loadOnboarded() async => onboarded;

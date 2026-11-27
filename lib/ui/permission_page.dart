@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/native_api.dart';
 import '../state/app_controller.dart';
+import 'theme.dart';
 
 const String _shizukuSite = 'https://shizuku.rikka.app/';
 
@@ -183,10 +184,9 @@ class _PermissionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    return Card.filled(
-      margin: EdgeInsets.zero,
+    return SurfaceCard(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.zero,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -245,10 +245,9 @@ class _ShizukuCard extends StatelessWidget {
       ShizukuStatus.notRunning => ('沒有執行', '已安裝 Shizuku，但目前沒有啟動。請打開它並依畫面指示啟動。'),
       ShizukuStatus.notInstalled => ('未安裝', '手機上找不到 Shizuku。'),
     };
-    return Card.filled(
-      margin: EdgeInsets.zero,
+    return SurfaceCard(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.zero,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -311,11 +310,13 @@ class _StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final colors = LowbeamColors.of(context);
+    final bg = ok ? colors.successBg : colors.neutralBg;
+    final fg = ok ? colors.success : colors.neutralFg;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: ok ? scheme.primaryContainer : scheme.surfaceContainerHighest,
+        color: bg,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
@@ -324,14 +325,12 @@ class _StatusBadge extends StatelessWidget {
           Icon(
             ok ? Icons.check_circle_rounded : Icons.error_outline_rounded,
             size: 14,
-            color: ok ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
+            color: fg,
           ),
           const SizedBox(width: 4),
           Text(
             label,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: ok ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
-            ),
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(color: fg),
           ),
         ],
       ),

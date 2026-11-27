@@ -78,7 +78,10 @@ class _AppPickerPageState extends State<AppPickerPage> {
         start: widget.period.start,
         end: widget.period.effectiveEnd(now),
         roaming: widget.roaming,
-        sim: widget.sim,
+        // 參照的已儲存 SIM 被刪掉時不能退回「全部 SIM」：交給原生回報錯誤，應用清單仍然會列出。
+        sim:
+            widget.controller.resolveSim(widget.sim) ??
+            const SimSelection.specific(key: 'deleted', label: 'SIM'),
       );
       if (mounted) setState(() => _result = result);
     } catch (e) {

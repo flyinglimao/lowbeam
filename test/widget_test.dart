@@ -9,15 +9,18 @@ import 'fakes.dart';
 
 void main() {
   final now = DateTime(2026, 11, 26, 12);
-  final dialogField = find.descendant(
+  final dialogFields = find.descendant(
     of: find.byType(AlertDialog),
     matching: find.byType(TextField),
   );
+  final nameField = dialogFields.first;
+  final imsiField = dialogFields.last;
 
   Future<AppController> pump(
     WidgetTester tester, {
     FakeNativeApi? api,
     List<WatchConfig> configs = const [],
+    List<SavedSim> sims = const [],
     bool onboarded = true,
   }) async {
     // 夠高的螢幕，ListView 才會把整頁都建出來。
@@ -26,7 +29,11 @@ void main() {
     addTearDown(tester.view.reset);
     final controller = AppController(
       api: api ?? FakeNativeApi(),
-      store: MemoryConfigStore(configs: configs, onboarded: onboarded),
+      store: MemoryConfigStore(
+        configs: configs,
+        sims: sims,
+        onboarded: onboarded,
+      ),
       clock: () => now,
     );
     await tester.pumpWidget(LowbeamApp(controller: controller));
@@ -264,19 +271,18 @@ void main() {
     addTearDown(tester.view.resetViewInsets);
   });
 
-  testWidgets('手動輸入 IMSI：不需要 Shizuku，可驗證並儲存', (tester) async {
+  testWidgets('新增 SIM（手動輸入 IMSI）：不需要 Shizuku，可驗證、儲存，設定只參照它', (tester) async {
     final api = FakeNativeApi();
     final controller = await pump(tester, api: api);
     await tester.tap(find.text('新增設定').last);
     await tester.pumpAndSettle();
 
-    // 沒有 Shizuku 也能選「手動輸入 IMSI」。
-    await tester.tap(find.text('手動輸入 IMSI'));
+    await tester.tap(find.text('新增 SIM（手動輸入 IMSI）'));
     await tester.pumpAndSettle();
     expect(find.text('怎麼找到 IMSI？'), findsOneWidget);
 
     // 格式不對時不能按確定。
-    await tester.enterText(dialogField, '12345');
+    await tester.enterText(imsiField, '12345');
     await tester.pump();
     expect(
       tester
@@ -285,27 +291,77 @@ void main() {
       isNull,
     );
 
-    await tester.enterText(dialogField, '440 10-1234567890');
+    await tester.enterText(nameField, '日本主卡');
+    await tester.enterText(imsiField, '440 10-1234567890');
     await tester.pump();
     await tester.tap(find.text('驗證（查近 90 天）'));
     await tester.pumpAndSettle();
     expect(find.textContaining('看起來正確'), findsOneWidget);
-    // 驗證時是用輸入的 IMSI 查詢。
     expect(api.queries.last.sim.imsi, '440101234567890');
     expect(api.queries.last.end.difference(api.queries.last.start).inDays, 90);
 
     await tester.tap(find.widgetWithText(FilledButton, '確定'));
     await tester.pumpAndSettle();
-    expect(find.text('IMSI …7890'), findsOneWidget);
+    expect(find.text('日本主卡'), findsOneWidget);
+    expect(controller.savedSims.single.imsi, '440101234567890');
 
     await tester.enterText(find.byType(TextFormField).first, '手動 SIM');
     await tester.tap(find.widgetWithText(FilledButton, '儲存'));
     await tester.pumpAndSettle();
+
     final sim = controller.configs.single.sim;
     expect(sim.specific, isTrue);
-    expect(sim.imsi, '440101234567890');
-    // 儲存後主畫面查詢也帶著 IMSI。
+    expect(sim.savedId, controller.savedSims.single.id);
+    // 設定檔裡不重複存 IMSI。
+    expect(sim.imsi, isNull);
+    // 實際查詢時才換成 IMSI。
     expect(api.queries.last.sim.imsi, '440101234567890');
+  });
+
+  testWidgets('輸入過的 SIM 在其他設定直接選，不用再輸入一次', (tester) async {
+    final api = FakeNativeApi();
+    final controller = await pump(
+      tester,
+      api: api,
+      sims: const [SavedSim(id: 's1', name: '日本主卡', imsi: '440101234567890')],
+    );
+    await tester.tap(find.text('新增設定').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('日本主卡'), findsOneWidget);
+    await tester.tap(find.text('日本主卡'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, '第二組');
+    await tester.tap(find.widgetWithText(FilledButton, '儲存'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsNothing, reason: '不需要再輸入 IMSI');
+    expect(controller.configs.single.sim.savedId, 's1');
+    expect(controller.savedSims, hasLength(1));
+    expect(api.queries.last.sim.imsi, '440101234567890');
+  });
+
+  testWidgets('刪除已儲存的 SIM 會提醒有幾組設定在用', (tester) async {
+    final used = monthly.copyWith(
+      sim: SimSelection.saved(
+        const SavedSim(id: 's1', name: '日本主卡', imsi: '440101234567890'),
+      ),
+    );
+    final controller = await pump(
+      tester,
+      configs: [used],
+      sims: const [SavedSim(id: 's1', name: '日本主卡', imsi: '440101234567890')],
+    );
+    await tester.tap(find.text('本月帳單'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('修改或刪除這張 SIM'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, '刪除'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('有 1 組觀察設定正在使用'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, '刪除'));
+    await tester.pumpAndSettle();
+    expect(controller.savedSims, isEmpty);
   });
 
   testWidgets('手動輸入 IMSI 查到 0 時提醒可能輸入錯誤', (tester) async {
@@ -313,9 +369,9 @@ void main() {
     await pump(tester, api: api);
     await tester.tap(find.text('新增設定').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('手動輸入 IMSI'));
+    await tester.tap(find.text('新增 SIM（手動輸入 IMSI）'));
     await tester.pumpAndSettle();
-    await tester.enterText(dialogField, '440101234567890');
+    await tester.enterText(imsiField, '440101234567890');
     await tester.pump();
     await tester.tap(find.text('驗證（查近 90 天）'));
     await tester.pumpAndSettle();

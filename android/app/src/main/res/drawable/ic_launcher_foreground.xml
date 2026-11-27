@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lowbeam：近光燈（車燈 + 往右下斜射的三道光）。設計稿：App 圖示。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:translateX="-6">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M50,38 A16,16 0 0 0 50,70 Z" />
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M58,43 L80,47.4"
+            android:strokeColor="#FFC857"
+            android:strokeLineCap="round"
+            android:strokeWidth="4.5" />
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M58,54 L84,59.2"
+            android:strokeColor="#FFC857"
+            android:strokeLineCap="round"
+            android:strokeWidth="4.5" />
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M58,65 L78,69"
+            android:strokeColor="#FFC857"
+            android:strokeLineCap="round"
+            android:strokeWidth="4.5" />
+    </group>
+</vector>

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'state/app_controller.dart';
 import 'ui/home_page.dart';
 import 'ui/permission_page.dart';
+import 'ui/theme.dart';
 
 class LowbeamApp extends StatefulWidget {
   const LowbeamApp({super.key, required this.controller});
@@ -46,8 +47,8 @@ class _LowbeamAppState extends State<LowbeamApp> with WidgetsBindingObserver {
       supportedLocales: const [Locale('zh', 'TW')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       themeMode: ThemeMode.system,
-      theme: _theme(Brightness.light),
-      darkTheme: _theme(Brightness.dark),
+      theme: buildTheme(Brightness.light),
+      darkTheme: buildTheme(Brightness.dark),
       home: ListenableBuilder(
         listenable: c,
         builder: (context, _) {
@@ -64,13 +65,4 @@ class _LowbeamAppState extends State<LowbeamApp> with WidgetsBindingObserver {
       ),
     );
   }
-
-  ThemeData _theme(Brightness brightness) => ThemeData(
-    useMaterial3: true,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: const Color(0xFF1E88E5),
-      brightness: brightness,
-    ),
-    visualDensity: VisualDensity.standard,
-  );
 }

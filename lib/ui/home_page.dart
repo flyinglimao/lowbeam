@@ -172,6 +172,7 @@ class HomePage extends StatelessWidget {
                         key: ValueKey(config.id),
                         state: controller.cardFor(config),
                         now: now,
+                        simLabel: controller.simLabel(config.sim),
                         onTap: () => _openEditor(context, config),
                         onLongPress: () => _showActions(context, config),
                         onFixPermissions: () => _openPermissions(context),

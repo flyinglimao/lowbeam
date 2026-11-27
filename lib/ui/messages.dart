@@ -1,5 +1,6 @@
 import '../data/native_api.dart';
 import '../models/watch_config.dart';
+import '../state/app_controller.dart';
 
 /// 查不到流量時顯示給使用者的說明。
 class FailureMessage {
@@ -43,6 +44,12 @@ FailureMessage describeFailure(UsageFailure failure, WatchConfig config) {
         needsPermissionPage: true,
       );
     case UsageErrorCode.simMissing:
+      if (failure.detail == kSavedSimDeleted) {
+        return const FailureMessage(
+          title: '這張 SIM 已被刪除',
+          body: '這組設定使用的 SIM 已經從「已儲存的 SIM」刪掉了。編輯這組設定，重新選一張。',
+        );
+      }
       final label = config.sim.label ?? 'SIM';
       return FailureMessage(
         title: '找不到這張 SIM',
