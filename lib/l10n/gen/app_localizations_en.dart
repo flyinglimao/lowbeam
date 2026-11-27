@@ -104,7 +104,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeFootnote =>
-      'Mobile data only (no Wi-Fi). Android records usage roughly every 2 hours, so figures at the edges of a period may read slightly high.';
+      'Mobile data only (no Wi-Fi). Android records usage in time blocks, so figures at the edges of a period are pro-rated estimates.';
 
   @override
   String get permTitleGate => 'Before you start';
@@ -639,7 +639,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statsInfoGranularity =>
-      'Android only records traffic about every 2 hours. A query counts every block that overlaps the period, so the numbers at the start and end of a period may be a little higher than the real figure.';
+      'Android records traffic in time blocks (about 2 hours each). When a period starts or ends partway through a block, only a share of that block proportional to the time is counted, so figures at the edges are estimates and may be higher or lower than the real amount.';
 
   @override
   String statsInfoRetention(int days) {

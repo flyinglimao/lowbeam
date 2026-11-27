@@ -271,7 +271,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeFootnote.
   ///
   /// In zh, this message translates to:
-  /// **'只統計行動網路，不含 Wi-Fi。系統約每 2 小時記錄一次，區間邊緣的數字可能偏多。'**
+  /// **'只統計行動網路，不含 Wi-Fi。系統按時段分格記錄，期間邊緣的數字是按比例估算的。'**
   String get homeFootnote;
 
   /// No description provided for @permTitleGate.
@@ -1129,7 +1129,7 @@ abstract class AppLocalizations {
   /// No description provided for @statsInfoGranularity.
   ///
   /// In zh, this message translates to:
-  /// **'系統大約每 2 小時才記錄一次流量，查詢時會把與區間重疊的整個時段都算進去，所以區間開頭與結尾的數字可能比實際多一些。'**
+  /// **'系統把流量按時段分格記錄（一格大約 2 小時）。期間的開頭或結尾落在某一格中間時，那一格只按時間比例計入，所以邊緣的數字是估算值，可能比實際多，也可能比實際少。'**
   String get statsInfoGranularity;
 
   /// No description provided for @statsInfoRetention.

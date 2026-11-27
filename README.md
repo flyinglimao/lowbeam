@@ -114,8 +114,9 @@ Dart 端的期間計算（帳單週期、最近 N 天）在 `lib/logic/period_ca
 ## 已知限制
 - **數字不會和電信業者的帳單完全一致**：業者是否算入封包標頭、每段連線怎麼進位、怎麼切計費日，都和手機端記錄不同；即使進位方式選對了也會有出入。
 
-- **2 小時粒度**：系統大約每 2 小時才記錄一個統計區塊。查詢會包含與區間重疊的**整個**區塊，
-  所以區間開頭與結尾的數字可能比實際多一些（App 內有說明）。
+- **2 小時粒度**：系統按時段分格記錄流量（一格大約 2 小時）。`querySummary` 對只重疊一部分的格子**按時間比例分攤**
+  （整格計入的是 `queryDetails*`，本 App 沒有用），所以區間開頭與結尾的數字是估算值，可能偏多也可能偏少（App 內有說明）。
+  依據是 AOSP 的 [`NetworkStatsHistory.getValues`](https://android.googlesource.com/platform/packages/modules/Connectivity/+/refs/heads/main/framework-t/src/android/net/NetworkStatsHistory.java)；舊版系統與廠商版本沒有另外確認。
 - **資料保留期間**：系統只保留約 90 天。開始時間早於 90 天前的設定會標示「資料可能不完整」。
 - **漫遊依系統判定**：App 只是照系統當時記錄的標記來篩選，不做任何推測。標記不明（`ROAMING_ALL`）的區塊在篩選漫遊時不計入。
 - **指定 SIM 需要 Shizuku**，而且（非 root 的情況下）Shizuku 在手機重新開機後需要重新啟動。

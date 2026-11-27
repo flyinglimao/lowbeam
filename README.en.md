@@ -38,7 +38,7 @@ Since Android 10, regular apps can't read a SIM's subscriber ID, which per-SIM q
 
 ## Known limitations
 
-- Android records usage in ~2-hour blocks, so numbers at the very start/end of a period can be slightly high.
+- Android records usage in ~2-hour blocks. A block only partly inside a period is pro-rated by time, so numbers at the very start/end of a period are estimates that can be high or low.
 - Android keeps only ~90 days of statistics; watches that start earlier are marked "Data may be incomplete".
 - Whether traffic counts as roaming is Android's own flag; Lowbeam doesn't guess.
 - Data units are switchable (menu → “Data units”): 1 GB = 1024 MB by default, or 1000 MB like Android’s system settings. Carriers differ, so numbers won’t exactly match your bill.

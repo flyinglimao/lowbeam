@@ -100,7 +100,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeEmptyBody => '一組設定就是一個「期間 + 條件」，例如「每月 1 日重置的全部流量」。';
 
   @override
-  String get homeFootnote => '只統計行動網路，不含 Wi-Fi。系統約每 2 小時記錄一次，區間邊緣的數字可能偏多。';
+  String get homeFootnote => '只統計行動網路，不含 Wi-Fi。系統按時段分格記錄，期間邊緣的數字是按比例估算的。';
 
   @override
   String get permTitleGate => '開始之前';
@@ -588,7 +588,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get statsInfoGranularity =>
-      '系統大約每 2 小時才記錄一次流量，查詢時會把與區間重疊的整個時段都算進去，所以區間開頭與結尾的數字可能比實際多一些。';
+      '系統把流量按時段分格記錄（一格大約 2 小時）。期間的開頭或結尾落在某一格中間時，那一格只按時間比例計入，所以邊緣的數字是估算值，可能比實際多，也可能比實際少。';
 
   @override
   String statsInfoRetention(int days) {

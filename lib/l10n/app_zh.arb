@@ -49,7 +49,7 @@
   },
   "homeEmptyTitle": "還沒有觀察設定",
   "homeEmptyBody": "一組設定就是一個「期間 + 條件」，例如「每月 1 日重置的全部流量」。",
-  "homeFootnote": "只統計行動網路，不含 Wi-Fi。系統約每 2 小時記錄一次，區間邊緣的數字可能偏多。",
+  "homeFootnote": "只統計行動網路，不含 Wi-Fi。系統按時段分格記錄，期間邊緣的數字是按比例估算的。",
   "permTitleGate": "開始之前",
   "permTitle": "權限與 Shizuku",
   "permIntro": "Lowbeam 只會讀取手機系統記錄的行動網路用量，不會連上網路，也不會把資料傳到任何地方。下面兩項是必要的。",
@@ -388,7 +388,7 @@
     }
   },
   "statsInfoTitle": "關於這些數字",
-  "statsInfoGranularity": "系統大約每 2 小時才記錄一次流量，查詢時會把與區間重疊的整個時段都算進去，所以區間開頭與結尾的數字可能比實際多一些。",
+  "statsInfoGranularity": "系統把流量按時段分格記錄（一格大約 2 小時）。期間的開頭或結尾落在某一格中間時，那一格只按時間比例計入，所以邊緣的數字是估算值，可能比實際多，也可能比實際少。",
   "statsInfoRetention": "系統只保留約 {days} 天的統計，更早的流量查不到，開始時間早於這個範圍的設定會標示「資料可能不完整」。",
   "@statsInfoRetention": {
     "placeholders": {

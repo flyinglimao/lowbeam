@@ -102,7 +102,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get homeFootnote =>
-      'モバイルデータ通信のみ集計します（Wi-Fi は含みません）。システムは約2時間ごとに記録するため、期間の端の数値は実際より多くなることがあります。';
+      'モバイルデータ通信のみ集計します（Wi-Fi は含みません）。システムは時間ブロックごとに記録するため、期間の端の数値は時間の割合による推定値です。';
 
   @override
   String get permTitleGate => 'はじめに';
@@ -597,7 +597,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get statsInfoGranularity =>
-      'システムは約2時間ごとにしか通信量を記録しません。照会では期間と重なるブロックをすべて集計するため、期間の最初と最後の数値は実際より少し多くなることがあります。';
+      'システムは通信量を時間ブロック（約2時間）ごとに記録します。期間の開始や終了がブロックの途中にある場合、そのブロックは時間の割合に応じた分だけ集計されます。そのため端の数値は推定値で、実際より多いことも少ないこともあります。';
 
   @override
   String statsInfoRetention(int days) {
