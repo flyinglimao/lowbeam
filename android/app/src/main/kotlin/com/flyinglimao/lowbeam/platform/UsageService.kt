@@ -131,8 +131,9 @@ class UsageService(
                 // 指定 SIM 絕不會在這裡退回 null（= 全部 SIM）。
                 val match = QueryPlanner.findSim(sim.key, sims.listActive().map { it.toCandidate() })
                     ?: return Prepared.Failed(UsageError.SIM_MISSING)
-                val imsi = shizuku.subscriberId(match.subscriptionId)
-                    ?: return Prepared.Failed(UsageError.SIM_ID_UNAVAILABLE)
+                val lookup = shizuku.subscriberId(match.subscriptionId)
+                val imsi = lookup.value
+                    ?: return Prepared.Failed(UsageError.SIM_ID_UNAVAILABLE, detail = lookup.error)
                 Prepared.Ready(imsi)
             }
         }

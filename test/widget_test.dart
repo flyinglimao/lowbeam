@@ -216,4 +216,20 @@ void main() {
     expect(saved.tethering, isTrue);
     expect(saved.removed, isFalse);
   });
+
+  testWidgets('鍵盤彈出時，儲存按鈕仍在鍵盤上方', (tester) async {
+    await pump(tester);
+    await tester.tap(find.text('新增設定').last);
+    await tester.pumpAndSettle();
+
+    // 模擬 800 px 高的虛擬鍵盤。
+    tester.view.viewInsets = const FakeViewPadding(bottom: 800);
+    await tester.pumpAndSettle();
+
+    final screenHeight = tester.view.physicalSize.height;
+    final saveBottom = tester.getBottomLeft(find.widgetWithText(FilledButton, '儲存')).dy *
+        tester.view.devicePixelRatio;
+    expect(saveBottom, lessThanOrEqualTo(screenHeight - 800));
+    addTearDown(tester.view.resetViewInsets);
+  });
 }

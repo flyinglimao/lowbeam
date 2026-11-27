@@ -21,11 +21,11 @@ sealed interface SimRequest {
     /** 全部 SIM：subscriberId 傳 null。 */
     data object All : SimRequest
 
-    /** 指定 SIM，key 為 ICCID。 */
+    /** 指定 SIM，key 見 [SimKey]。 */
     data class Specific(val key: String) : SimRequest
 }
 
-/** 一張目前插著的 SIM；key 為 ICCID（讀不到時為 null）。 */
+/** 一張目前插著的 SIM；key 見 [SimKey]（讀不到時為 null）。 */
 data class SimCandidate(val subscriptionId: Int, val key: String?)
 
 object QueryPlanner {

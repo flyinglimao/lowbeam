@@ -50,9 +50,10 @@ FailureMessage describeFailure(UsageFailure failure, WatchConfig config) {
             '可以編輯這組設定改選別張卡。',
       );
     case UsageErrorCode.simIdUnavailable:
-      return const FailureMessage(
+      return FailureMessage(
         title: '讀不到這張 SIM 的資料',
-        body: '請確認 Shizuku 運作正常後再重新整理。',
+        body: '請確認 Shizuku 運作正常後再重新整理。'
+            '${failure.detail == null ? '' : '\n原因：${failure.detail}'}',
         needsPermissionPage: true,
       );
     case UsageErrorCode.queryFailed:

@@ -226,9 +226,20 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
     final isNew = widget.initial == null;
     return Scaffold(
       appBar: AppBar(title: Text(isNew ? '新增設定' : '編輯設定')),
+      // 儲存按鈕固定在底部：Scaffold 會把它推到鍵盤上方，不會被虛擬鍵盤蓋住。
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          child: SizedBox(
+            width: double.infinity,
+            child: FilledButton(onPressed: _save, child: const Text('儲存')),
+          ),
+        ),
+      ),
       body: Form(
         key: _formKey,
         child: ListView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             TextFormField(
@@ -260,8 +271,6 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
             _sourceSection(context),
             const _SectionTitle('SIM'),
             _simSection(context),
-            const SizedBox(height: 24),
-            FilledButton(onPressed: _save, child: const Text('儲存')),
           ],
         ),
       ),
@@ -477,7 +486,7 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
             !shizukuReady
                 ? '需要 Shizuku'
                 : sim.key == null
-                    ? '讀不到這張卡的識別碼'
+                    ? '讀不到這張卡的識別碼：${sim.keyError ?? '原因不明'}'
                     : '只計算這張卡的流量',
           ),
         ),

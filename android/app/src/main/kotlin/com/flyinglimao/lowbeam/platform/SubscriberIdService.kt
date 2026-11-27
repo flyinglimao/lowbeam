@@ -1,45 +1,49 @@
 package com.flyinglimao.lowbeam.platform
 
 import android.os.Binder
-import android.os.IBinder
 import android.os.Build
+import android.os.IBinder
 import android.os.Parcel
 import rikka.shizuku.SystemServiceHelper
 import java.lang.reflect.Field
 
 /**
  * 跑在 Shizuku 啟動的 shell 身分程序（UserService）裡，而不是 App 自己的程序。
- * 用 raw binder transaction 呼叫 `iphonesubinfo` 的
- * `getSubscriberIdForSubscriber` / `getIccSerialNumberForSubscriber`。
+ * 用 raw binder transaction 呼叫 `iphonesubinfo` 的 `getSubscriberIdForSubscriber`。
  *
  * transaction code 隨 Android 版本不同，所以執行時才從 `IPhoneSubInfo$Stub`
  * 的 `TRANSACTION_<method>` 欄位讀出來（做法參考 leekleak/traffic-light，MIT）。
+ *
+ * 回覆格式：writeNoException、值（失敗時為 null）、錯誤說明（成功時為 null）。
+ * 失敗原因會一路帶回畫面，不再只說「讀不到」。
  *
  * 必須有無參數建構子，且不能引用 Context。
  */
 class SubscriberIdService : Binder() {
 
     override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
-        val method = when (code) {
-            CODE_SUBSCRIBER_ID -> "getSubscriberIdForSubscriber"
-            CODE_ICCID -> "getIccSerialNumberForSubscriber"
-            else -> return super.onTransact(code, data, reply, flags)
-        }
+        if (code != CODE_SUBSCRIBER_ID) return super.onTransact(code, data, reply, flags)
         data.enforceInterface(DESCRIPTOR)
         val subscriptionId = data.readInt()
-        val value = try {
-            readPhoneSubInfo(method, subscriptionId)
-        } catch (_: Throwable) {
-            null
+        var value: String? = null
+        var error: String? = null
+        try {
+            value = readSubscriberId(subscriptionId)
+            if (value == null) error = "系統回傳空值（subId=$subscriptionId）"
+        } catch (t: Throwable) {
+            error = "${t.javaClass.simpleName}: ${t.message}"
         }
         reply?.writeNoException()
         reply?.writeString(value)
+        reply?.writeString(error)
         return true
     }
 
-    private fun readPhoneSubInfo(method: String, subscriptionId: Int): String? {
-        val binder = SystemServiceHelper.getSystemService("iphonesubinfo") ?: return null
-        val txCode = transactionCode(PHONE_SUB_INFO_STUB, method) ?: return null
+    private fun readSubscriberId(subscriptionId: Int): String? {
+        val binder = SystemServiceHelper.getSystemService("iphonesubinfo")
+            ?: throw IllegalStateException("找不到 iphonesubinfo 服務")
+        val txCode = transactionCode(PHONE_SUB_INFO_STUB, METHOD)
+            ?: throw IllegalStateException("找不到 TRANSACTION_$METHOD")
         val data = Parcel.obtain()
         val reply = Parcel.obtain()
         try {
@@ -80,8 +84,8 @@ class SubscriberIdService : Binder() {
     companion object {
         const val DESCRIPTOR = "com.flyinglimao.lowbeam.SubscriberIdService"
         const val CODE_SUBSCRIBER_ID = IBinder.FIRST_CALL_TRANSACTION
-        const val CODE_ICCID = IBinder.FIRST_CALL_TRANSACTION + 1
 
+        private const val METHOD = "getSubscriberIdForSubscriber"
         private const val PHONE_SUB_INFO = "com.android.internal.telephony.IPhoneSubInfo"
         private const val PHONE_SUB_INFO_STUB = "com.android.internal.telephony.IPhoneSubInfo\$Stub"
     }

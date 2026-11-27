@@ -68,6 +68,7 @@ class SimInfo {
     required this.displayName,
     required this.carrierName,
     required this.key,
+    this.keyError,
   });
 
   final int subscriptionId;
@@ -75,8 +76,11 @@ class SimInfo {
   final String displayName;
   final String carrierName;
 
-  /// 穩定識別（ICCID）。讀不到時為 null，這張卡就不能被指定。
+  /// 穩定識別（由 IMSI 雜湊而來）。讀不到時為 null，這張卡就不能被指定。
   final String? key;
+
+  /// [key] 讀不到的原因（給使用者看）。
+  final String? keyError;
 
   String get slotLabel => 'SIM ${slotIndex + 1}';
 
@@ -92,6 +96,7 @@ class SimInfo {
         displayName: map['displayName'] as String? ?? '',
         carrierName: map['carrierName'] as String? ?? '',
         key: (map['key'] as String?)?.isEmpty ?? true ? null : map['key'] as String?,
+        keyError: map['keyError'] as String?,
       );
 }
 
