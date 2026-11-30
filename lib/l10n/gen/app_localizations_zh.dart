@@ -221,7 +221,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aboutSectionLicense => '授權';
 
   @override
-  String get aboutLicenseName => 'GNU GPL v3 或更新版本';
+  String get aboutLicenseName => 'GNU GPL v3（僅此版本）';
 
   @override
   String get aboutLicenseSummary =>

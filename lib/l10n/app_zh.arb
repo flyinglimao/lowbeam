@@ -94,7 +94,7 @@
   "aboutSponsor": "贊助作者",
   "aboutSponsorSubtitle": "透過 GitHub Sponsors，完全自願",
   "aboutSectionLicense": "授權",
-  "aboutLicenseName": "GNU GPL v3 或更新版本",
+  "aboutLicenseName": "GNU GPL v3（僅此版本）",
   "aboutLicenseSummary": "你可以自由使用、研究、修改與散布本 App；散布修改後的版本時，必須以相同授權公開原始碼。",
   "aboutOssLicenses": "開放原始碼授權",
   "aboutOssLicensesSubtitle": "Flutter、Shizuku 等所使用的元件",

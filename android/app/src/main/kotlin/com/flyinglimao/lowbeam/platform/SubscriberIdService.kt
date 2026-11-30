@@ -13,7 +13,7 @@ import java.lang.reflect.Field
  *
  * transaction code 隨 Android 版本不同，所以執行時才從 `IPhoneSubInfo$Stub`
  * 的 `TRANSACTION_<method>` 欄位讀出來。這段查找做法與 leekleak/traffic-light
- * （GPL-3.0）的 `getTransactionCode` 非常接近，視為改寫自該專案；因此本專案採 GPL-3.0-or-later。
+ * （GPL-3.0）的 `getTransactionCode` 非常接近，視為改寫自該專案；因此本專案採 GPL-3.0-only。
  *
  * 回覆格式：writeNoException、值（失敗時為 null）、錯誤說明（成功時為 null）。
  * 失敗原因會一路帶回畫面，不再只說「讀不到」。

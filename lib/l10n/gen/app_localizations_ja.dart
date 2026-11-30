@@ -226,7 +226,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get aboutSectionLicense => 'ライセンス';
 
   @override
-  String get aboutLicenseName => 'GNU GPL v3 以降';
+  String get aboutLicenseName => 'GNU GPL v3 のみ';
 
   @override
   String get aboutLicenseSummary =>

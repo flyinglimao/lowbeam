@@ -2,4 +2,4 @@
 const String kRepoUrl = 'https://github.com/flyinglimao/lowbeam';
 const String kIssuesUrl = '$kRepoUrl/issues';
 const String kSponsorUrl = 'https://github.com/sponsors/flyinglimao';
-const String kLicenseSpdx = 'GPL-3.0-or-later';
+const String kLicenseSpdx = 'GPL-3.0-only';

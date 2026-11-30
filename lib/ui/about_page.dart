@@ -53,7 +53,7 @@ class _AboutPageState extends State<AboutPage> {
       context: context,
       applicationName: 'Lowbeam',
       applicationVersion: _version,
-      applicationLegalese: 'GPL-3.0-or-later',
+      applicationLegalese: 'GPL-3.0-only',
     );
   }
 

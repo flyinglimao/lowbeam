@@ -66,7 +66,7 @@
   "aboutSponsor": "開発者を支援する",
   "aboutSponsorSubtitle": "GitHub Sponsors 経由・完全に任意です",
   "aboutSectionLicense": "ライセンス",
-  "aboutLicenseName": "GNU GPL v3 以降",
+  "aboutLicenseName": "GNU GPL v3 のみ",
   "aboutLicenseSummary": "このアプリは自由に使用・研究・改変・再配布できます。改変版を配布する場合は、同じライセンスでソースコードを公開する必要があります。",
   "aboutOssLicenses": "オープンソースライセンス",
   "aboutOssLicensesSubtitle": "使用している Flutter、Shizuku などのコンポーネント",

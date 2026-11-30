@@ -2,7 +2,7 @@
 
 [正體中文](README.md) · [English](README.en.md) · **日本語**
 
-[![License: GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
+[![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0--only-blue.svg)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/flyinglimao)
 
 個人向けの Android 用 **通信量ウォッチャー**（Flutter + Kotlin）。主な用途はモバイルデータです。
@@ -65,7 +65,7 @@ flutter run
 
 ## ライセンス
 
-Lowbeam は **GNU General Public License v3.0 以降（GPL-3.0-or-later）** で公開しています。全文は [LICENSE](LICENSE) をご覧ください。第三者コンポーネントとそのライセンスは [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) と、アプリ内の「Lowbeam について → オープンソースライセンス」に記載しています。
+Lowbeam は **GNU General Public License v3.0 のみ（GPL-3.0-only）** で公開しています。全文は [LICENSE](LICENSE) をご覧ください。第三者コンポーネントとそのライセンスは [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) と、アプリ内の「Lowbeam について → オープンソースライセンス」に記載しています。
 
 `SubscriberIdService.kt` の binder transaction code の取得方法は [leekleak/traffic-light](https://github.com/leekleak/traffic-light)（GPL-3.0）と非常に近いため、同プロジェクトからの改変として扱っています。
 

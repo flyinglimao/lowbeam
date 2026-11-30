@@ -2,7 +2,7 @@
 
 [正體中文](README.md) · **English** · [日本語](README.ja.md)
 
-[![License: GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
+[![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0--only-blue.svg)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/flyinglimao)
 
 A personal **data usage watcher** for Android (Flutter + Kotlin), mainly for mobile data.
@@ -65,7 +65,7 @@ Strings live in `lib/l10n/app_zh.arb` (template, Traditional Chinese), `app_en.a
 
 ## License
 
-Lowbeam is released under the **GNU General Public License v3.0 or later** — see [LICENSE](LICENSE). Third-party components and their licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and in the app under **About → Open-source licenses**.
+Lowbeam is released under the **GNU General Public License v3.0 only (GPL-3.0-only)** — see [LICENSE](LICENSE). Third-party components and their licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and in the app under **About → Open-source licenses**.
 
 The way `SubscriberIdService.kt` looks up the binder transaction code closely follows [leekleak/traffic-light](https://github.com/leekleak/traffic-light) (GPL-3.0), so it is treated as adapted from it.
 

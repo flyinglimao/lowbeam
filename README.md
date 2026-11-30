@@ -2,7 +2,7 @@
 
 **正體中文** · [English](README.en.md) · [日本語](README.ja.md)
 
-[![License: GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
+[![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0--only-blue.svg)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/flyinglimao)
 
 個人用的 Android 流量觀察 App（Flutter + Kotlin），主要用來看行動網路。
@@ -248,11 +248,11 @@ build universal APK → Kotlin 單元測試 → 用 `apksigner verify --print-ce
 （`getSubscriberIdForSubscriber`）；transaction code 在執行時從
 `IPhoneSubInfo$Stub` 讀取，所以不綁定 Android 版本。做法參考開源專案
 [leekleak/traffic-light](https://github.com/leekleak/traffic-light)（**GPL-3.0**）。
-`SubscriberIdService.kt` 裡查找 transaction code 的那段寫法和它非常接近，視為改寫自該專案，所以 Lowbeam 整體以 GPL-3.0-or-later 釋出（見下方〈授權〉）。
+`SubscriberIdService.kt` 裡查找 transaction code 的那段寫法和它非常接近，視為改寫自該專案，所以 Lowbeam 整體以 GPL-3.0-only 釋出（見下方〈授權〉）。
 
 ## 授權
 
-Lowbeam 以 **GNU General Public License v3.0 或更新版本（GPL-3.0-or-later）** 釋出，全文見 [LICENSE](LICENSE)。
+Lowbeam 以 **GNU General Public License v3.0（僅此版本，GPL-3.0-only）** 釋出，全文見 [LICENSE](LICENSE)。
 使用到的第三方元件與其授權見 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)；App 內「關於 → 開放原始碼授權」也能看到。
 
 ## 贊助

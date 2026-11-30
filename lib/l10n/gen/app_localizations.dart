@@ -499,7 +499,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutLicenseName.
   ///
   /// In zh, this message translates to:
-  /// **'GNU GPL v3 或更新版本'**
+  /// **'GNU GPL v3（僅此版本）'**
   String get aboutLicenseName;
 
   /// No description provided for @aboutLicenseSummary.
