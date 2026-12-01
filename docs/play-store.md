@@ -58,9 +58,19 @@ Numbers come from Android and may differ from your carrier’s bill.
 数値は Android の統計に基づくため、請求額と異なる場合があります。
 ```
 
+## 圖片素材（在 `play-assets/`）
+
+| 欄位 | 檔案 |
+| --- | --- |
+| 應用程式圖示 | `icon-512.png` |
+| 主題圖片 | `feature-1024x500.png` |
+| 手機螢幕截圖（各語言 2 張） | `screenshots/zh-TW-*.png`、`en-US-*.png`、`ja-JP-*.png` |
+
+截圖用 v0.3.1 正式版在 1080×1920 模擬器拍攝，用量是測試資料。
+
 ## 隱私權政策網址
 
-`https://github.com/flyinglimao/lowbeam/blob/main/PRIVACY.md`（repo 公開後才能用）
+`https://github.com/flyinglimao/lowbeam/blob/main/PRIVACY.md`
 
 ## 資料安全表單
 

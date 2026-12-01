@@ -35,7 +35,7 @@ jobs:
           [ -n "$ANDROID_KEY_PASSWORD" ]      || missing+=("ANDROID_KEY_PASSWORD")
           if [ "${#missing[@]}" -gt 0 ]; then
             for name in "${missing[@]}"; do
-              echo "::error title=缺少 secret::repository secret '$name' 沒有設定（或是空的）。請到 Settings → Secrets and variables → Actions 新增，做法見 README。"
+              echo "::error title=缺少 secret::repository secret '$name' 沒有設定（或是空的）。請到 Settings → Secrets and variables → Actions 新增，做法見 docs/development.md。"
             done
             echo "缺少的 secrets：${missing[*]}" >&2
             exit 1

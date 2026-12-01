@@ -5,75 +5,57 @@
 [![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0--only-blue.svg)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/flyinglimao)
 
-A personal **data usage watcher** for Android (Flutter + Kotlin), mainly for mobile data.
+**How much data have you used? Count it your way.**
 
-Create any number of "watches" (a period + conditions) and the home screen shows one card per watch with the **mobile-data** or **Wi-Fi** usage under those conditions. Wi-Fi is counted as all networks combined.
-No live speed meter and no notifications. A compact home-screen widget is included.
+Lowbeam is a data usage viewer for Android. Pick the period and conditions you care about, then check the app or its home-screen widget.
+It has no internet permission, ads or analytics, so checking your usage doesn’t use up more data.
 
-- Android only. `minSdk 26`, `targetSdk 37`. Material 3.
-- UI languages: 正體中文, English, 日本語 (follows the system by default; change it under “Language” in the menu. On Android 13+ this stays in sync with the system’s per-app language).
-- **No `INTERNET` permission** (checked in CI for release APKs). The app never connects to the network and never sends anything out.
-- Sideload only (not on Google Play), hence the `QUERY_ALL_PACKAGES` permission used to list installed apps.
+<p align="center">
+  <img src="docs/play-assets/screenshots/en-US-1.png" width="270" alt="Home screen">
+  <img src="docs/play-assets/screenshots/en-US-2.png" width="270" alt="Editor">
+</p>
 
-## Features
+## What you can do
 
-- **Watches** — add, edit, duplicate, delete
-  - Name
-  - Period (pick one): fixed range · billing cycle (resets on day N at HH:mm; the last day of the month is used if N is larger) · last N days
-  - Time zone per watch (fixed UTC offset), handy when using a foreign SIM abroad
-  - Roaming: all / roaming only / non-roaming only
-  - Traffic source: all / exclude tethering / tethering only / selected apps (stored by package name)
-  - SIM: all SIMs / a specific SIM (read via Shizuku, or enter the IMSI manually once)
-- **Home screen** — one card per watch; refreshed on open, on resume, by pull-to-refresh or the refresh button, and every 30 seconds while the app is on screen (queries read on-device statistics and use no network data). If a number can't be read (SIM missing, Shizuku not running, permission missing), the card says why.
-- **App picker** — search, special items (tethering, uninstalled apps), usage per app for the watch's period.
-- **Permission guide** — shown on first launch or when a required permission is missing.
+- **Follow your billing cycle:** choose the day and time it resets. Or view the last few days or a fixed range.
+- **Check mobile data or Wi-Fi:** Wi-Fi is the total across all networks.
+- **Narrow it down:** roaming, tethering, or just the apps you choose.
+- **Separate your SIMs:** count only one of them. This needs [Shizuku](https://shizuku.rikka.app/), or the SIM’s IMSI entered once.
+- **Match time zones when abroad:** each watch can use its own.
+- **Put it on your home screen:** see usage in a widget.
+- **Look back:** usage from before you installed the app is there too. Android keeps about 90 days.
 
-### Specific SIMs: Shizuku or manual IMSI
+You can create several watches. Available in 正體中文, English and 日本語.
 
-Since Android 10, regular apps can't read a SIM's subscriber ID, which per-SIM queries need.
+## Install
 
-- **Shizuku** (optional): Lowbeam reads the identifier through Shizuku as the shell user.
-- **Manual IMSI** (no Shizuku): enter the IMSI once under "Add a SIM"; it is saved in the app and every watch can pick it. The "Verify" button queries the last 90 days to confirm it works. The raw IMSI is stored only on the phone (excluded from backups).
-- "All SIMs" needs neither.
+Requires Android 8.0 or later.
 
-## Known limitations
+1. Download the APK from the [latest release](https://github.com/flyinglimao/lowbeam/releases/latest) and install it. When your phone asks, allow installs from that source.
+2. Open Lowbeam and follow the prompts to grant “Usage access” and “Phone”.
+3. Create your first watch.
 
-- Android records usage in ~2-hour blocks. A block only partly inside a period is pro-rated by time, so numbers at the very start/end of a period are estimates.
-- Android keeps only ~90 days of statistics; watches that start earlier are marked "Data may be incomplete".
-- Whether traffic counts as roaming is Android's own flag; Lowbeam doesn't guess.
-- Data units are switchable (menu → “Data units”): 1 GB = 1024 MB by default, or 1000 MB like Android’s system settings. Carriers differ, so numbers won’t exactly match your bill.
-- Only the primary user (user 0) is handled.
+## Join the Google Play test
 
-## Development
+Sign up to test the Google Play version. You need an Android phone and a Google account, and we hope you can stay in for at least 14 days in a row.
 
-Requires Flutter (stable), JDK 17+, Android SDK (platform 37).
+**[Join the testing group](https://groups.google.com/g/lowbeam-testing)** with the account you use on Google Play on your phone. The test invitation link will be posted here when it opens.
 
-```bash
-flutter pub get
-flutter gen-l10n                                      # after editing lib/l10n/*.arb
-flutter analyze
-flutter test
-(cd android && ./gradlew :app:testDebugUnitTest)      # Kotlin unit tests
-flutter run
-```
+## How accurate is it?
 
-Releases are built by `.github/workflows/release.yml` when a `vX.Y.Z` tag is pushed (signing secrets are required; see the signing and release sections of the [Chinese README](README.md)).
-
-### Translations
-
-Strings live in `lib/l10n/app_zh.arb` (template, Traditional Chinese), `app_en.arb` and `app_ja.arb`. Edit all three, then run `flutter gen-l10n`. To add a language, add an ARB file and register it in `resolveAppLocale` (`lib/l10n/l10n.dart`) and `android/app/src/main/res/xml/locales_config.xml`. Translation fixes are very welcome — open a PR or an issue.
+The numbers come from Android’s own statistics and may differ from your carrier’s bill, which is what counts against your plan.
+Android records usage in blocks of about 2 hours, so figures at the very start and end of a period are estimates.
+If they differ from your system settings, try “Data units” in the menu to switch between 1 GB = 1024 MB and 1000 MB.
 
 ## Privacy
 
-See the [privacy policy](PRIVACY.md#english).
+Your usage records and settings are processed on your phone. See the [privacy policy](PRIVACY.md#english).
 
-## License
+## Feedback and support
 
-Lowbeam is released under the **GNU General Public License v3.0 only (GPL-3.0-only)** — see [LICENSE](LICENSE). Third-party components and their licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and in the app under **About → Open-source licenses**.
+Found a problem, want a feature or spotted an awkward translation? [Open an issue](https://github.com/flyinglimao/lowbeam/issues).
+Lowbeam is free. If you find it useful, you can support it through [GitHub Sponsors](https://github.com/sponsors/flyinglimao).
 
-The way `SubscriberIdService.kt` looks up the binder transaction code closely follows [leekleak/traffic-light](https://github.com/leekleak/traffic-light) (GPL-3.0), so it is treated as adapted from it.
+## Open source
 
-## Sponsor
-
-Lowbeam is a free, personally developed app. If it is useful to you, you can support it through [GitHub Sponsors](https://github.com/sponsors/flyinglimao) — entirely optional.
-Bug reports and suggestions: [Issues](https://github.com/flyinglimao/lowbeam/issues).
+Released under [GPL-3.0-only](LICENSE). See the [third-party notices](THIRD_PARTY_NOTICES.md). To build it or contribute, see the [development notes](docs/development.md) (in Chinese).
