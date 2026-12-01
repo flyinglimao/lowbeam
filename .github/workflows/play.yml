@@ -82,7 +82,13 @@ jobs:
         run: |
           set -euo pipefail
           api="https://androidpublisher.googleapis.com/androidpublisher/v3/applications/$PACKAGE_NAME/edits"
-          call() { curl -sS --fail-with-body -H "Authorization: Bearer $TOKEN" "$@"; }
+          # 失敗時把回應內容印到 stderr；只印到 stdout 會被下面的 jq 吃掉。
+          call() {
+            local out
+            out="$(curl -sS --fail-with-body -H "Authorization: Bearer $TOKEN" "$@")" \
+              || { printf '%s\n' "$out" >&2; return 1; }
+            printf '%s\n' "$out"
+          }
           edit="$(call -X POST -H 'Content-Type: application/json' -d '{}' "$api" | jq -er .id)"
           tracks="$(call "$api/$edit/tracks" | jq -r '.tracks[].track')"
           call -X DELETE "$api/$edit" >/dev/null
