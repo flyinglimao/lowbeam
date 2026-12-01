@@ -126,4 +126,62 @@ void main() {
     expect(c.sim, full.sim);
     expect(c.id, full.id);
   });
+
+  group('額度提醒', () {
+    const base = WatchConfig(
+      id: 'a',
+      name: 'n',
+      period: BillingPeriod(day: 1, hour: 0, minute: 0),
+      quota: '5GB',
+    );
+
+    test('預設不提醒，JSON 也不帶提醒欄位', () {
+      expect(base.alertPercent, isNull);
+      expect(base.alertPersistent, isFalse);
+      expect(base.toJson().keys, isNot(contains('alertPercent')));
+      expect(base.toJson().keys, isNot(contains('alertPersistent')));
+    });
+
+    test('門檻與常駐設定能往返', () {
+      final c = base.copyWith(alertPercent: 80, alertPersistent: true);
+      expect(c.toJson()['alertPercent'], 80);
+      expect(c.toJson()['alertPersistent'], true);
+      expect(decodeConfigs(encodeConfigs([c])).single, c);
+    });
+
+    test('沒開提醒就沒有「常駐」', () {
+      const c = WatchConfig(
+        id: 'a',
+        name: 'n',
+        period: BillingPeriod(day: 1, hour: 0, minute: 0),
+        alertPersistent: true,
+      );
+      expect(c.alertPersistent, isFalse);
+      final fromJson = WatchConfig.fromJson({'alertPersistent': true});
+      expect(fromJson.alertPersistent, isFalse);
+    });
+
+    test('門檻不在 1–100 或不是整數時當作沒開', () {
+      for (final bad in <Object?>[0, -5, 101, 80.5, '80', null, true]) {
+        expect(
+          WatchConfig.fromJson({'alertPercent': bad}).alertPercent,
+          isNull,
+          reason: '$bad',
+        );
+      }
+      for (final ok in [1, 50, 100]) {
+        expect(WatchConfig.fromJson({'alertPercent': ok}).alertPercent, ok);
+      }
+    });
+
+    test('clearAlert 同時清掉門檻與常駐；一般 copyWith 保留它們', () {
+      final c = base.copyWith(alertPercent: 90, alertPersistent: true);
+      final renamed = c.copyWith(name: 'x');
+      expect(renamed.alertPercent, 90);
+      expect(renamed.alertPersistent, isTrue);
+      final cleared = c.copyWith(clearAlert: true);
+      expect(cleared.alertPercent, isNull);
+      expect(cleared.alertPersistent, isFalse);
+    });
+  });
 }

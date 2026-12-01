@@ -288,6 +288,23 @@ void main() {
     expect(api.widgetUpdates, before + 1);
   });
 
+  test('重新整理與刪除設定後會通知原生端同步額度提醒', () async {
+    final api = FakeNativeApi();
+    final c = make(
+      api,
+      MemoryConfigStore(configs: [config('a')], onboarded: true),
+    );
+    await c.init();
+    expect(api.alertSyncs, greaterThanOrEqualTo(1));
+    var before = api.alertSyncs;
+    await c.remove('a');
+    expect(api.alertSyncs, before + 1);
+    before = api.alertSyncs;
+    await c.upsert(config('b'));
+    await pumpEventQueue();
+    expect(api.alertSyncs, greaterThan(before));
+  });
+
   test('Wi-Fi 設定不帶漫遊與 SIM 條件，查詢指定 Wi-Fi', () async {
     const config = WatchConfig(
       id: 'w',

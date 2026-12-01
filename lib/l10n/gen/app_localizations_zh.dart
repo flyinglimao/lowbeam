@@ -687,6 +687,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get editQuotaInvalid => '請輸入大於 0 的數字';
 
   @override
+  String get editAlert => '用量提醒';
+
+  @override
+  String get editAlertHint => '用量達到下面的比例時通知，每一期只通知一次。約每 15 分鐘檢查一次，省電時系統可能延後。';
+
+  @override
+  String get editAlertPercent => '通知門檻';
+
+  @override
+  String get editAlertPercentInvalid => '請輸入 1 到 100 的整數';
+
+  @override
+  String get editAlertPersistent => '消不掉的通知';
+
+  @override
+  String get editAlertPersistentHint =>
+      '一直顯示，直到用量低於門檻（例如新的一期開始）。Android 14 以上的系統允許滑掉它，滑掉後會再顯示。';
+
+  @override
+  String get editAlertNoPermission => '尚未允許通知，提醒不會顯示。';
+
+  @override
   String cardQuotaLeft(String left, String quota) {
     return '剩 $left／$quota';
   }

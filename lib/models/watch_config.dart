@@ -195,6 +195,20 @@ int? quotaBytes(String? quota, int base) {
   return (double.parse(q.amount) * unit).round();
 }
 
+/// 額度提醒門檻（%）的範圍。
+const int kAlertPercentMin = 1;
+const int kAlertPercentMax = 100;
+
+/// 提醒門檻的預設值。
+const int kAlertPercentDefault = 80;
+
+/// 讀取提醒門檻；不在範圍內或格式不對時回傳 null（等於沒開提醒）。
+int? _readAlertPercent(Object? value) {
+  if (value is! num || value != value.toInt()) return null;
+  final n = value.toInt();
+  return n >= kAlertPercentMin && n <= kAlertPercentMax ? n : null;
+}
+
 /// 最近 [days] 天：從現在往回推。
 final class RecentPeriod extends PeriodSpec {
   const RecentPeriod({required this.days});
@@ -415,13 +429,17 @@ final class WatchConfig {
     SimSelection sim = const SimSelection.all(),
     this.utcOffsetMinutes,
     this.quota,
+    this.alertPercent,
+    bool alertPersistent = false,
   }) : // 漫遊與 SIM 只對行動網路有意義；Wi-Fi 一律不帶這兩個條件。
        roaming = identical(network, NetworkKind.wifi)
            ? RoamingMode.all
            : roaming,
        sim = identical(network, NetworkKind.wifi)
            ? const SimSelection.all()
-           : sim;
+           : sim,
+       // 提醒要有額度才有意義；沒開提醒就沒有「常駐」可言。
+       alertPersistent = alertPercent != null && alertPersistent;
 
   final String id;
   final String name;
@@ -437,6 +455,13 @@ final class WatchConfig {
 
   /// 流量額度，例如 `1GB`、`500MB`；null = 沒有設定。
   final String? quota;
+
+  /// 用量達額度的幾 %（[kAlertPercentMin]–[kAlertPercentMax]）時發通知；null = 不通知。
+  /// 只有設定了 [quota] 才會生效，原生端也會檢查。
+  final int? alertPercent;
+
+  /// 提醒的通知是否做成消不掉的常駐通知（用量降到門檻以下，例如換了新的一期，才會自己消失）。
+  final bool alertPersistent;
 
   Duration? get zoneOffset =>
       utcOffsetMinutes == null ? null : Duration(minutes: utcOffsetMinutes!);
@@ -460,6 +485,9 @@ final class WatchConfig {
     bool useDeviceZone = false,
     String? quota,
     bool clearQuota = false,
+    int? alertPercent,
+    bool clearAlert = false,
+    bool? alertPersistent,
   }) => WatchConfig(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -473,6 +501,10 @@ final class WatchConfig {
         ? null
         : (utcOffsetMinutes ?? this.utcOffsetMinutes),
     quota: clearQuota ? null : (quota ?? this.quota),
+    alertPercent: clearAlert ? null : (alertPercent ?? this.alertPercent),
+    alertPersistent: clearAlert
+        ? false
+        : (alertPersistent ?? this.alertPersistent),
   );
 
   Map<String, Object?> toJson() => {
@@ -485,6 +517,8 @@ final class WatchConfig {
     'sim': sim.toJson(),
     if (utcOffsetMinutes != null) 'utcOffsetMinutes': utcOffsetMinutes,
     if (quota != null) 'quota': quota,
+    if (alertPercent != null) 'alertPercent': alertPercent,
+    if (alertPersistent) 'alertPersistent': true,
   };
 
   factory WatchConfig.fromJson(Map<String, Object?> json) => WatchConfig(
@@ -499,6 +533,8 @@ final class WatchConfig {
         ? (json['utcOffsetMinutes']! as num).toInt().clamp(-720, 840)
         : null,
     quota: parseQuota(json['quota']) == null ? null : json['quota']! as String,
+    alertPercent: _readAlertPercent(json['alertPercent']),
+    alertPersistent: json['alertPersistent'] == true,
   );
 
   @override
@@ -512,7 +548,9 @@ final class WatchConfig {
       other.source == source &&
       other.sim == sim &&
       other.utcOffsetMinutes == utcOffsetMinutes &&
-      other.quota == quota;
+      other.quota == quota &&
+      other.alertPercent == alertPercent &&
+      other.alertPersistent == alertPersistent;
 
   @override
   int get hashCode => Object.hash(
@@ -525,6 +563,8 @@ final class WatchConfig {
     sim,
     utcOffsetMinutes,
     quota,
+    alertPercent,
+    alertPersistent,
   );
 
   static final _random = Random();

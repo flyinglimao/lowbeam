@@ -94,4 +94,23 @@ class ConfigJsonTest {
         assertEquals(1_000_000_000L, Quota.bytes("1GB", 1000))
         assertEquals(1_073_741_824L, Quota.bytes("1GB", 1024))
     }
+
+    @Test
+    fun parsesAlertSettingsAndRejectsBadThresholds() {
+        fun parse(extra: String) = ConfigJson.parseConfigs(
+            """{"configs":[{"id":"a","period":{"type":"recent","days":2},"quota":"5GB"$extra}]}""",
+        ).single()
+
+        val plain = parse("")
+        assertNull(plain.alertPercent)
+        assertEquals(false, plain.alertPersistent)
+        val on = parse(""","alertPercent":80,"alertPersistent":true""")
+        assertEquals(80, on.alertPercent)
+        assertEquals(true, on.alertPersistent)
+        assertEquals(1, parse(""","alertPercent":1""").alertPercent)
+        assertEquals(100, parse(""","alertPercent":100""").alertPercent)
+        for (bad in listOf("0", "101", "-3", "\"80\"", "null", "80.5")) {
+            assertNull(bad, parse(""","alertPercent":$bad""").alertPercent)
+        }
+    }
 }

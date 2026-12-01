@@ -6,20 +6,10 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import com.flyinglimao.lowbeam.R
-import com.flyinglimao.lowbeam.core.PeriodCalc
-import com.flyinglimao.lowbeam.core.RoamingFilter
-import com.flyinglimao.lowbeam.core.UsageOutcome
-import com.flyinglimao.lowbeam.core.WatchConfigModel
 import com.flyinglimao.lowbeam.core.WidgetModel
 import com.flyinglimao.lowbeam.core.WidgetStrings
 import com.flyinglimao.lowbeam.platform.AppLanguage
-import com.flyinglimao.lowbeam.platform.InstalledApps
-import com.flyinglimao.lowbeam.platform.Permissions
-import com.flyinglimao.lowbeam.platform.ShizukuBridge
-import com.flyinglimao.lowbeam.platform.SimProvider
-import com.flyinglimao.lowbeam.platform.SourceSpec
-import com.flyinglimao.lowbeam.platform.UsageRequest
-import com.flyinglimao.lowbeam.platform.UsageService
+import com.flyinglimao.lowbeam.platform.ConfigUsage
 import java.time.Instant
 import java.time.ZoneId
 import java.util.concurrent.Executors
@@ -51,17 +41,6 @@ class UsageWidgetProvider : AppWidgetProvider() {
         const val ACTION_REFRESH = "com.flyinglimao.lowbeam.widget.REFRESH"
 
         private val executor = Executors.newSingleThreadExecutor()
-
-        @Volatile
-        private var service: UsageService? = null
-
-        private fun usageService(context: Context): UsageService = service ?: synchronized(this) {
-            service ?: run {
-                val app = context.applicationContext
-                val shizuku = ShizukuBridge(app)
-                UsageService(app, Permissions(app), shizuku, SimProvider(app, shizuku), InstalledApps(app))
-            }.also { service = it }
-        }
 
         /** App 重新整理後呼叫：更新桌面上所有的 widget。 */
         fun requestUpdateAll(context: Context) {
@@ -97,49 +76,10 @@ class UsageWidgetProvider : AppWidgetProvider() {
             val savedSims = WidgetStore.savedSims(ctx)
             val now = Instant.now()
             val deviceZone = ZoneId.systemDefault()
-            val outcome = query(ctx, config, savedSims, now, deviceZone)
+            val outcome = ConfigUsage.query(ctx, config, savedSims, now, deviceZone)
             val strings = WidgetStrings { id, args -> ctx.getString(id, *args) }
             val state = WidgetModel.build(config, savedSims, WidgetStore.unitBase(ctx), now, deviceZone, outcome, strings)
             return WidgetRenderer.render(ctx, widgetId, state)
-        }
-
-        private fun query(
-            ctx: Context,
-            config: WatchConfigModel,
-            savedSims: List<com.flyinglimao.lowbeam.core.SavedSimConfig>,
-            now: Instant,
-            deviceZone: ZoneId,
-        ): UsageOutcome {
-            // 參照的已儲存 SIM 被刪掉：不可以退回全部 SIM。
-            val sim = WidgetModel.simRequest(config, savedSims)
-                ?: return UsageOutcome.Fail("sim_missing", WidgetModel.KEY_DELETED_SIM)
-            val zone = PeriodCalc.zoneFor(config.utcOffsetMinutes, deviceZone)
-            val period = PeriodCalc.resolve(config.period, now, zone)
-            if (period.isEmptyAt(now)) return UsageOutcome.Ok(0, 0)
-
-            val request = UsageRequest(
-                startMillis = period.start.toEpochMilli(),
-                endMillis = period.effectiveEnd(now).toEpochMilli(),
-                roaming = RoamingFilter.parse(config.roaming),
-                source = SourceSpec(
-                    mode = config.source.mode,
-                    packages = config.source.packages,
-                    includeTethering = config.source.tethering,
-                    includeRemoved = config.source.removed,
-                ),
-                sim = sim,
-                wifi = config.network == "wifi",
-            )
-            val result = usageService(ctx).query(request)
-            return if (result["status"] == "ok") {
-                UsageOutcome.Ok(
-                    (result["rx"] as? Number)?.toLong() ?: 0L,
-                    (result["tx"] as? Number)?.toLong() ?: 0L,
-                    result["warning"] as? String,
-                )
-            } else {
-                UsageOutcome.Fail(result["code"] as? String ?: "query_failed", result["detail"] as? String)
-            }
         }
     }
 }

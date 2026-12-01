@@ -44,6 +44,10 @@ data class WatchConfigModel(
     val network: String = "mobile",
     /** 流量額度，例如 `1GB`；null = 沒有設定。 */
     val quota: String? = null,
+    /** 用量達額度的幾 %（1–100）時通知；null = 不通知。需要有額度才有意義。 */
+    val alertPercent: Int? = null,
+    /** 通知是否做成消不掉（ongoing）的常駐通知。 */
+    val alertPersistent: Boolean = false,
 )
 
 /** 與 lib/models/watch_config.dart 的 parseQuota / quotaBytes 一致。 */
@@ -104,6 +108,9 @@ object ConfigJson {
                 o.optInt("utcOffsetMinutes").coerceIn(-720, 840) else null,
             network = if (wifi) "wifi" else "mobile",
             quota = o.optString("quota").takeIf { Quota.bytes(it, 1024) != null },
+            alertPercent = if (o.has("alertPercent") && !o.isNull("alertPercent"))
+                o.optInt("alertPercent", 0).takeIf { it in 1..100 } else null,
+            alertPersistent = o.optBoolean("alertPersistent", false),
         )
     }
 

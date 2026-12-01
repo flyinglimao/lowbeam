@@ -57,6 +57,18 @@ class PhonePermissionResult {
 }
 
 @immutable
+class NotificationPermissionResult {
+  const NotificationPermissionResult({
+    required this.granted,
+    required this.permanentlyDenied,
+  });
+  final bool granted;
+
+  /// 不能再跳出系統對話框：只能請使用者到系統設定開。
+  final bool permanentlyDenied;
+}
+
+@immutable
 class ShizukuPermissionResult {
   const ShizukuPermissionResult({
     required this.granted,
@@ -301,6 +313,16 @@ abstract class NativeApi {
   Future<void> openAppSettings();
   Future<PhonePermissionResult> requestPhonePermission();
   Future<ShizukuPermissionResult> requestShizukuPermission();
+
+  /// 通知目前是否允許（Android 13 起的執行期權限，以及系統設定裡的總開關）。
+  Future<bool> notificationsAllowed();
+
+  /// 請使用者允許通知。Android 12 以前沒有這個對話框，被關掉時直接回傳 permanentlyDenied。
+  Future<NotificationPermissionResult> requestNotificationPermission();
+
+  /// 設定有變動或用量重新整理後呼叫：原生端依設定排程定期檢查、立刻檢查一次，
+  /// 並收掉已不需要的額度通知。
+  Future<void> syncAlerts();
   Future<bool> launchShizuku();
   Future<bool> openUrl(String url);
 
@@ -378,6 +400,22 @@ class MethodChannelNativeApi implements NativeApi {
       canAskAgain: m['canAskAgain'] != false,
     );
   }
+
+  @override
+  Future<bool> notificationsAllowed() async =>
+      await _channel.invokeMethod<bool>('notificationsAllowed') ?? false;
+
+  @override
+  Future<NotificationPermissionResult> requestNotificationPermission() async {
+    final m = await _map('requestNotificationPermission');
+    return NotificationPermissionResult(
+      granted: m['granted'] == true,
+      permanentlyDenied: m['permanentlyDenied'] == true,
+    );
+  }
+
+  @override
+  Future<void> syncAlerts() => _channel.invokeMethod<void>('syncAlerts');
 
   @override
   Future<bool> launchShizuku() async =>
