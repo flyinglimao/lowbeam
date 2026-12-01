@@ -25,7 +25,7 @@ void main() {
     List<WatchConfig> configs = const [],
     List<SavedSim> sims = const [],
     bool onboarded = true,
-    Locale locale = kTraditionalChinese,
+    Locale? locale = kTraditionalChinese,
   }) async {
     // 夠高的螢幕，ListView 才會把整頁都建出來。
     tester.view.physicalSize = const Size(1080, 4000);
@@ -43,6 +43,13 @@ void main() {
     await tester.pumpWidget(LowbeamApp(controller: controller, locale: locale));
     await tester.pumpAndSettle();
     return controller;
+  }
+
+  Future<void> openAdvanced(WidgetTester tester) async {
+    final tile = find.byType(ExpansionTile);
+    await tester.ensureVisible(tile);
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
   }
 
   const monthly = WatchConfig(
@@ -176,6 +183,7 @@ void main() {
     await pump(tester, api: api);
     await tester.tap(find.text('新增設定').last);
     await tester.pumpAndSettle();
+    await openAdvanced(tester);
 
     expect(find.text('流量來源'), findsOneWidget);
     expect(find.text('SIM 1 · Docomo'), findsOneWidget);
@@ -188,21 +196,83 @@ void main() {
     expect(tile.enabled, isFalse);
   });
 
-  testWidgets('新增設定：名稱必填，儲存後出現在主畫面', (tester) async {
+  testWidgets('新增設定：預設只有精簡欄位，名稱可以留空', (tester) async {
     final controller = await pump(tester);
     await tester.tap(find.text('新增設定').last);
     await tester.pumpAndSettle();
+    expect(find.text('進階設定'), findsOneWidget);
+    expect(find.text('流量來源'), findsNothing);
+    expect(find.text('僅漫遊'), findsNothing);
+    expect(find.textContaining('裝置時區'), findsNothing);
 
-    await tester.tap(find.text('儲存'));
+    await tester.tap(find.widgetWithText(FilledButton, '儲存'));
     await tester.pumpAndSettle();
-    expect(find.text('請輸入名稱'), findsOneWidget);
+    expect(controller.configs.single.name, isEmpty);
+    expect(find.text('未命名'), findsOneWidget);
+  });
+
+  testWidgets('編輯有進階條件的設定時，進階區塊自動展開', (tester) async {
+    await pump(tester, configs: [monthly.copyWith(roaming: RoamingMode.only)]);
+    await tester.tap(find.text('本月帳單'));
+    await tester.pumpAndSettle();
+    expect(find.text('流量來源'), findsOneWidget);
+  });
+
+  testWidgets('第一次通過權限引導會開精簡編輯器，返回就是略過', (tester) async {
+    final controller = await pump(tester, onboarded: false);
+    await tester.tap(find.text('開始使用'));
+    await tester.pumpAndSettle();
+    expect(find.text('進階設定'), findsOneWidget);
+    expect(controller.onboarded, isTrue);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('還沒有觀察設定'), findsOneWidget);
     expect(controller.configs, isEmpty);
+  });
 
-    await tester.enterText(find.byType(TextFormField).first, '我的設定');
-    await tester.tap(find.text('儲存'));
+  testWidgets('已經有設定時，通過權限引導直接回主畫面', (tester) async {
+    await pump(tester, onboarded: false, configs: [monthly]);
+    await tester.tap(find.text('開始使用'));
     await tester.pumpAndSettle();
-    expect(controller.configs.single.name, '我的設定');
-    expect(find.text('我的設定'), findsOneWidget);
+    expect(find.text('本月帳單'), findsOneWidget);
+    expect(find.text('進階設定'), findsNothing);
+  });
+
+  testWidgets('可以在選單切換語言，也能改回跟隨系統', (tester) async {
+    final api = FakeNativeApi();
+    final controller = await pump(
+      tester,
+      api: api,
+      configs: [monthly],
+      locale: null,
+    );
+    tester.platformDispatcher.localesTestValue = const [Locale('zh', 'TW')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    await tester.pumpAndSettle();
+
+    Future<void> choose(String menu, String option) async {
+      await tester.tap(find.byType(PopupMenuButton<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(menu));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option));
+      await tester.pumpAndSettle();
+    }
+
+    final updates = api.widgetUpdates;
+    await choose('語言', 'English');
+    expect(api.language, 'en');
+    expect(find.text('New watch'), findsOneWidget);
+    expect(api.widgetUpdates, greaterThan(updates), reason: 'widget 要跟著換語言');
+
+    await choose('Language', '正體中文');
+    expect(api.language, 'zh-TW');
+    expect(find.text('新增設定'), findsOneWidget);
+
+    await choose('語言', '跟隨系統');
+    expect(api.language, '');
+    expect(controller.language, '');
   });
 
   testWidgets('選擇應用：特殊項目固定在最上方，依用量排序，可以勾選', (tester) async {
@@ -226,6 +296,7 @@ void main() {
     final controller = await pump(tester, api: api);
     await tester.tap(find.text('新增設定').last);
     await tester.pumpAndSettle();
+    await openAdvanced(tester);
     await tester.tap(find.text('指定應用'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('尚未選擇應用'));
@@ -280,6 +351,7 @@ void main() {
     final controller = await pump(tester, api: api);
     await tester.tap(find.text('新增設定').last);
     await tester.pumpAndSettle();
+    await openAdvanced(tester);
 
     await tester.tap(find.text('新增 SIM（手動輸入 IMSI）'));
     await tester.pumpAndSettle();
@@ -331,6 +403,7 @@ void main() {
     );
     await tester.tap(find.text('新增設定').last);
     await tester.pumpAndSettle();
+    await openAdvanced(tester);
 
     expect(find.text('日本主卡'), findsOneWidget);
     await tester.tap(find.text('日本主卡'));
@@ -373,6 +446,7 @@ void main() {
     await pump(tester, api: api);
     await tester.tap(find.text('新增設定').last);
     await tester.pumpAndSettle();
+    await openAdvanced(tester);
     await tester.tap(find.text('新增 SIM（手動輸入 IMSI）'));
     await tester.pumpAndSettle();
     await tester.enterText(imsiField, '440101234567890');
@@ -435,6 +509,7 @@ void main() {
     final controller = await pump(tester);
     await tester.tap(find.text('新增設定').last);
     await tester.pumpAndSettle();
+    await openAdvanced(tester);
 
     expect(find.textContaining('裝置時區'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('zone')));
@@ -508,6 +583,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('観察設定を追加'), findsOneWidget);
       expect(find.text('請求サイクル'), findsOneWidget);
+      await openAdvanced(tester);
       expect(find.textContaining('端末のタイムゾーン'), findsOneWidget);
       expect(find.text('保存'), findsOneWidget);
     });
@@ -615,6 +691,7 @@ void main() {
     final controller = await pump(tester, api: api);
     await tester.tap(find.text('新增設定').last);
     await tester.pumpAndSettle();
+    await openAdvanced(tester);
     expect(find.text('僅漫遊'), findsOneWidget);
     expect(find.text('全部 SIM'), findsOneWidget);
 

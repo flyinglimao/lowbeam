@@ -72,6 +72,30 @@ class AppController extends ChangeNotifier {
     notifyListeners();
   }
 
+  String _language = '';
+
+  /// 使用者選的語言代碼（zh、en、ja）；空字串代表跟隨系統。
+  String get language => _language;
+
+  /// 重新讀取語言。Android 13 起使用者也可能從系統設定改掉。
+  Future<void> loadLanguage() async {
+    try {
+      final code = (await api.getAppLanguage()).split('-').first;
+      if (code == _language) return;
+      _language = code;
+      notifyListeners();
+    } catch (_) {
+      // 讀不到就維持目前的語言。
+    }
+  }
+
+  Future<void> setLanguage(String tag) async {
+    await api.setAppLanguage(tag);
+    _language = tag.split('-').first;
+    notifyListeners();
+    updateWidgets();
+  }
+
   bool _onboarded = false;
   bool get onboarded => _onboarded;
 
@@ -110,6 +134,7 @@ class AppController extends ChangeNotifier {
     await _migrateInlineImsi();
     _unitBase = await store.loadUnitBase();
     _onboarded = await store.loadOnboarded();
+    await loadLanguage();
     try {
       _permissions = await api.getPermissionStatus();
     } catch (_) {

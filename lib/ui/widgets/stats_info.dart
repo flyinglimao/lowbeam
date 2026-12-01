@@ -80,3 +80,50 @@ Future<void> showUnitBaseDialog(
     ),
   );
 }
+
+/// 選擇 App 語言。語言名稱固定用該語言自己的寫法，看不懂目前語言也找得到。
+Future<void> showLanguageDialog(
+  BuildContext context,
+  String current,
+  ValueChanged<String> onSelected,
+) {
+  return showDialog<void>(
+    context: context,
+    builder: (context) {
+      final options = {
+        '': context.l10n.languageSystem,
+        'zh-TW': '正體中文',
+        'en': 'English',
+        'ja': '日本語',
+      };
+      return AlertDialog(
+        title: Text(context.l10n.homeMenuLanguage),
+        content: RadioGroup<String>(
+          groupValue: current,
+          onChanged: (v) {
+            if (v == null) return;
+            // 對話框的選項值是語言代碼，存的時候換回完整的 tag。
+            onSelected(v == 'zh' ? 'zh-TW' : v);
+            Navigator.pop(context);
+          },
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final MapEntry(:key, :value) in options.entries)
+                RadioListTile<String>(
+                  value: key.split('-').first,
+                  title: Text(value),
+                ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(context.l10n.commonCancel),
+          ),
+        ],
+      );
+    },
+  );
+}

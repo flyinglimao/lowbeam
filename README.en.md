@@ -11,7 +11,7 @@ Create any number of "watches" (a period + conditions) and the home screen shows
 No live speed meter and no notifications. A compact home-screen widget is included.
 
 - Android only. `minSdk 26`, `targetSdk 37`. Material 3.
-- UI languages: 正體中文, English, 日本語 (follows the system language; on Android 13+ you can also set it per app in system settings).
+- UI languages: 正體中文, English, 日本語 (follows the system by default; change it under “Language” in the menu. On Android 13+ this stays in sync with the system’s per-app language).
 - **No `INTERNET` permission** (checked in CI for release APKs). The app never connects to the network and never sends anything out.
 - Sideload only (not on Google Play), hence the `QUERY_ALL_PACKAGES` permission used to list installed apps.
 

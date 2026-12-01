@@ -124,4 +124,12 @@ class FakeNativeApi implements NativeApi {
 
   @override
   Future<String?> getAppVersion() async => '1.2.3';
+
+  String language = '';
+
+  @override
+  Future<String> getAppLanguage() async => language;
+
+  @override
+  Future<void> setAppLanguage(String tag) async => language = tag;
 }

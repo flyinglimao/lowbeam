@@ -18,6 +18,8 @@ object WidgetRenderer {
     fun render(ctx: Context, widgetId: Int, state: WidgetState): RemoteViews {
         val views = RemoteViews(ctx.packageName, R.layout.widget_usage)
         views.setTextViewText(R.id.w_name, state.name)
+        // layout 裡的字串由桌面依系統語言解析，這裡用 App 的語言蓋掉。
+        views.setContentDescription(R.id.w_refresh, ctx.getString(R.string.widget_refresh))
         views.setTextViewText(R.id.w_period, state.periodText)
         views.setTextViewText(R.id.w_total, state.total.orEmpty())
         views.setViewVisibility(R.id.w_total, if (state.total == null) View.GONE else View.VISIBLE)

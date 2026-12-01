@@ -73,7 +73,11 @@ class HomePage extends StatelessWidget {
     if (!context.mounted) return;
     switch (action) {
       case 'copy':
-        await controller.duplicate(config.id, copyName: l10n.homeCopyName);
+        await controller.duplicate(
+          config.id,
+          copyName: (name) =>
+              l10n.homeCopyName(name.isEmpty ? l10n.commonUnnamed : name),
+        );
         if (context.mounted) {
           ScaffoldMessenger.of(context)
               .showSnackBar(SnackBar(content: Text(l10n.homeDuplicated)));
@@ -154,6 +158,13 @@ class HomePage extends StatelessWidget {
                       controller.setUnitBase,
                     );
                   }
+                  if (value == 'language') {
+                    showLanguageDialog(
+                      context,
+                      controller.language,
+                      controller.setLanguage,
+                    );
+                  }
                   if (value == 'permissions') _openPermissions(context);
                   if (value == 'about') _openAbout(context);
                 },
@@ -163,6 +174,10 @@ class HomePage extends StatelessWidget {
                     child: Text(l10n.homeMenuStatsInfo),
                   ),
                   PopupMenuItem(value: 'unit', child: Text(l10n.homeMenuUnit)),
+                  PopupMenuItem(
+                    value: 'language',
+                    child: Text(l10n.homeMenuLanguage),
+                  ),
                   PopupMenuItem(
                     value: 'permissions',
                     child: Text(l10n.homeMenuPermissions),

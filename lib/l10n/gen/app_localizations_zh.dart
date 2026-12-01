@@ -48,6 +48,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeMenuStatsInfo => '關於這些數字';
 
   @override
+  String get homeMenuLanguage => '語言';
+
+  @override
+  String get languageSystem => '跟隨系統';
+
+  @override
+  String get editAdvanced => '進階設定';
+
+  @override
   String get homeMenuUnit => '流量單位';
 
   @override
@@ -212,13 +221,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get editTitleEdit => '編輯設定';
 
   @override
-  String get editNameLabel => '名稱';
+  String get editNameLabel => '名稱（選填）';
 
   @override
   String get editNameHint => '例如：本月帳單、旅遊漫遊';
-
-  @override
-  String get editNameRequired => '請輸入名稱';
 
   @override
   String get editSectionPeriod => '期間';

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/native_api.dart';
 import '../l10n/l10n.dart';
 import '../state/app_controller.dart';
+import 'config_edit_page.dart';
 import 'theme.dart';
 
 const String _shizukuSite = 'https://shizuku.rikka.app/';
@@ -67,6 +68,19 @@ class _PermissionPageState extends State<PermissionPage>
     if (!result.granted && !result.canAskAgain) {
       setState(() => _notice = l10n.permNoticeShizukuDenied);
       await c.api.launchShizuku();
+    }
+  }
+
+  /// 完成權限引導。第一次使用且還沒有任何設定時，接著建立第一組觀察；
+  /// 按返回就是略過，之後不會再自動打開。
+  void _start() {
+    final createFirst = !c.onboarded && c.configs.isEmpty;
+    final navigator = Navigator.of(context);
+    c.completeOnboarding();
+    if (createFirst) {
+      navigator.push(
+        MaterialPageRoute<void>(builder: (_) => ConfigEditPage(controller: c)),
+      );
     }
   }
 
@@ -148,7 +162,7 @@ class _PermissionPageState extends State<PermissionPage>
                     const SizedBox(height: 24),
                     if (widget.gate)
                       FilledButton(
-                        onPressed: requiredOk ? c.completeOnboarding : null,
+                        onPressed: requiredOk ? _start : null,
                         child: Text(
                           requiredOk ? l10n.permStart : l10n.permFinishRequired,
                         ),

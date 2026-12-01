@@ -48,6 +48,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeMenuStatsInfo => 'About these numbers';
 
   @override
+  String get homeMenuLanguage => 'Language';
+
+  @override
+  String get languageSystem => 'System default';
+
+  @override
+  String get editAdvanced => 'Advanced';
+
+  @override
   String get homeMenuUnit => 'Data units';
 
   @override
@@ -221,13 +230,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editTitleEdit => 'Edit watch';
 
   @override
-  String get editNameLabel => 'Name';
+  String get editNameLabel => 'Name (optional)';
 
   @override
   String get editNameHint => 'e.g. This month’s bill, Travel roaming';
-
-  @override
-  String get editNameRequired => 'Please enter a name';
 
   @override
   String get editSectionPeriod => 'Period';

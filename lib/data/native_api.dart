@@ -306,6 +306,10 @@ abstract class NativeApi {
 
   /// 這個 App 的版本名稱（versionName）；查不到時回傳 null。
   Future<String?> getAppVersion();
+
+  /// 使用者選的語言（BCP 47 tag）；空字串代表跟隨系統。
+  Future<String> getAppLanguage();
+  Future<void> setAppLanguage(String tag);
   Future<List<SimInfo>> listSims();
   Future<UsageResult> queryUsage(UsageQuery query);
   Future<AppUsageResult> queryUsageByApp({
@@ -383,6 +387,14 @@ class MethodChannelNativeApi implements NativeApi {
   @override
   Future<String?> getAppVersion() =>
       _channel.invokeMethod<String>('getAppVersion');
+
+  @override
+  Future<String> getAppLanguage() async =>
+      await _channel.invokeMethod<String>('getAppLanguage') ?? '';
+
+  @override
+  Future<void> setAppLanguage(String tag) =>
+      _channel.invokeMethod<void>('setAppLanguage', {'tag': tag});
 
   @override
   Future<List<SimInfo>> listSims() async {

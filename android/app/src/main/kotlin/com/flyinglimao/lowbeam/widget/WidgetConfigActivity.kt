@@ -2,6 +2,7 @@ package com.flyinglimao.lowbeam.widget
 
 import android.app.Activity
 import android.appwidget.AppWidgetManager
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.Gravity
@@ -12,9 +13,14 @@ import android.widget.ListView
 import android.widget.TextView
 import com.flyinglimao.lowbeam.MainActivity
 import com.flyinglimao.lowbeam.R
+import com.flyinglimao.lowbeam.platform.AppLanguage
 
 /** 把 widget 放到桌面時，選擇它要顯示哪一組觀察設定。 */
 class WidgetConfigActivity : Activity() {
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

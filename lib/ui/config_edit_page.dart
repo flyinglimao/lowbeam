@@ -56,6 +56,13 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
   late String? _simLabel = _base.sim.label;
   late String? _savedId = _base.sim.savedId;
 
+  /// 進階區塊裡有任何非預設值時要展開，免得看不到的條件影響結果。
+  late final bool _startAdvanced =
+      _base.utcOffsetMinutes != null ||
+      _base.roaming != RoamingMode.all ||
+      _base.source.mode != SourceMode.all ||
+      _base.sim.specific;
+
   /// 這組設定的時區（固定 UTC 偏移，分鐘）；null = 裝置時區。
   late int? _zoneMinutes = _base.utcOffsetMinutes;
 
@@ -342,9 +349,6 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
                         border: const OutlineInputBorder(),
                       ),
                       textInputAction: TextInputAction.done,
-                      validator: (v) => (v == null || v.trim().isEmpty)
-                          ? l10n.editNameRequired
-                          : null,
                     ),
                     _SectionTitle(l10n.editSectionPeriod),
                     _periodSection(context),
@@ -368,31 +372,45 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
                             setState(() => _network = s.first),
                       ),
                     ),
-                    if (_network == NetworkKind.mobile) ...[
-                      _SectionTitle(l10n.editSectionRoaming),
-                      SizedBox(
-                        width: double.infinity,
-                        child: SegmentedButton<RoamingMode>(
-                          showSelectedIcon: false,
-                          segments: [
-                            for (final m in RoamingMode.values)
-                              ButtonSegment(
-                                value: m,
-                                label: Text(roamingLabel(m, l10n)),
-                              ),
-                          ],
-                          selected: {_roaming},
-                          onSelectionChanged: (s) =>
-                              setState(() => _roaming = s.first),
-                        ),
-                      ),
-                    ],
-                    _SectionTitle(l10n.editSectionSource),
-                    _sourceSection(context),
-                    if (_network == NetworkKind.mobile) ...[
-                      _SectionTitle(l10n.editSectionSim),
-                      _simSection(context),
-                    ],
+                    const SizedBox(height: 16),
+                    ExpansionTile(
+                      title: Text(l10n.editAdvanced),
+                      initiallyExpanded: _startAdvanced,
+                      maintainState: true,
+                      tilePadding: EdgeInsets.zero,
+                      childrenPadding: const EdgeInsets.only(top: 8),
+                      expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                      shape: const Border(),
+                      collapsedShape: const Border(),
+                      children: [
+                        _zonePicker(context),
+                        if (_network == NetworkKind.mobile) ...[
+                          _SectionTitle(l10n.editSectionRoaming),
+                          SizedBox(
+                            width: double.infinity,
+                            child: SegmentedButton<RoamingMode>(
+                              showSelectedIcon: false,
+                              segments: [
+                                for (final m in RoamingMode.values)
+                                  ButtonSegment(
+                                    value: m,
+                                    label: Text(roamingLabel(m, l10n)),
+                                  ),
+                              ],
+                              selected: {_roaming},
+                              onSelectionChanged: (s) =>
+                                  setState(() => _roaming = s.first),
+                            ),
+                          ),
+                        ],
+                        _SectionTitle(l10n.editSectionSource),
+                        _sourceSection(context),
+                        if (_network == NetworkKind.mobile) ...[
+                          _SectionTitle(l10n.editSectionSim),
+                          _simSection(context),
+                        ],
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -493,8 +511,6 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
             onSelectionChanged: (s) => setState(() => _type = s.first),
           ),
         ),
-        const SizedBox(height: 12),
-        _zonePicker(context),
         const SizedBox(height: 12),
         switch (_type) {
           PeriodType.fixed => Column(

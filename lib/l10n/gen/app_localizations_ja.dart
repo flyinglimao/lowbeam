@@ -48,6 +48,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeMenuStatsInfo => 'この数値について';
 
   @override
+  String get homeMenuLanguage => '言語';
+
+  @override
+  String get languageSystem => 'システムの設定に従う';
+
+  @override
+  String get editAdvanced => '詳細設定';
+
+  @override
   String get homeMenuUnit => '通信量の単位';
 
   @override
@@ -212,13 +221,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get editTitleEdit => '観察設定を編集';
 
   @override
-  String get editNameLabel => '名前';
+  String get editNameLabel => '名前（任意）';
 
   @override
   String get editNameHint => '例：今月の請求、旅行ローミング';
-
-  @override
-  String get editNameRequired => '名前を入力してください';
 
   @override
   String get editSectionPeriod => '期間';

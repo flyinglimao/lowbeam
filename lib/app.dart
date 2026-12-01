@@ -57,7 +57,10 @@ class _LowbeamAppState extends State<LowbeamApp> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      if (c.initialized) c.refresh();
+      if (c.initialized) {
+        c.loadLanguage();
+        c.refresh();
+      }
       _startTicker();
     } else {
       _ticker?.cancel();
@@ -68,34 +71,33 @@ class _LowbeamAppState extends State<LowbeamApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Lowbeam',
-      debugShowCheckedModeBanner: false,
-      locale: widget.locale,
-      onGenerateTitle: (_) => 'Lowbeam',
-      supportedLocales: AppLocalizations.supportedLocales,
-      localeResolutionCallback: resolveAppLocale,
-      localizationsDelegates: [
-        AppLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
-      themeMode: ThemeMode.system,
-      theme: buildTheme(Brightness.light),
-      darkTheme: buildTheme(Brightness.dark),
-      home: ListenableBuilder(
-        listenable: c,
-        builder: (context, _) {
-          if (!c.initialized) {
-            return const Scaffold(
-              body: Center(child: CircularProgressIndicator()),
-            );
-          }
-          if (c.needsPermissionGate) {
-            return PermissionPage(controller: c, gate: true);
-          }
-          return HomePage(controller: c);
-        },
+    return ListenableBuilder(
+      listenable: c,
+      builder: (context, _) => MaterialApp(
+        title: 'Lowbeam',
+        debugShowCheckedModeBanner: false,
+        locale:
+            widget.locale ?? (c.language.isEmpty ? null : Locale(c.language)),
+        onGenerateTitle: (_) => 'Lowbeam',
+        supportedLocales: AppLocalizations.supportedLocales,
+        localeResolutionCallback: resolveAppLocale,
+        localizationsDelegates: [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        themeMode: ThemeMode.system,
+        theme: buildTheme(Brightness.light),
+        darkTheme: buildTheme(Brightness.dark),
+        home: _home(),
       ),
     );
+  }
+
+  Widget _home() {
+    if (!c.initialized) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    if (c.needsPermissionGate) return PermissionPage(controller: c, gate: true);
+    return HomePage(controller: c);
   }
 }

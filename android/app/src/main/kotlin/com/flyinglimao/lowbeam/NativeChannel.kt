@@ -7,6 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import com.flyinglimao.lowbeam.core.RoamingFilter
 import com.flyinglimao.lowbeam.core.SimRequest
+import com.flyinglimao.lowbeam.platform.AppLanguage
 import com.flyinglimao.lowbeam.platform.AppUsageRequest
 import com.flyinglimao.lowbeam.platform.InstalledApps
 import com.flyinglimao.lowbeam.platform.Permissions
@@ -99,6 +100,13 @@ class NativeChannel(
 
             "updateWidgets" -> {
                 com.flyinglimao.lowbeam.widget.UsageWidgetProvider.requestUpdateAll(activity.applicationContext)
+                result.success(null)
+            }
+
+            "getAppLanguage" -> result.success(AppLanguage.get(activity))
+
+            "setAppLanguage" -> {
+                AppLanguage.set(activity, call.argument<String>("tag").orEmpty())
                 result.success(null)
             }
 

@@ -172,6 +172,24 @@ abstract class AppLocalizations {
   /// **'關於這些數字'**
   String get homeMenuStatsInfo;
 
+  /// No description provided for @homeMenuLanguage.
+  ///
+  /// In zh, this message translates to:
+  /// **'語言'**
+  String get homeMenuLanguage;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In zh, this message translates to:
+  /// **'跟隨系統'**
+  String get languageSystem;
+
+  /// No description provided for @editAdvanced.
+  ///
+  /// In zh, this message translates to:
+  /// **'進階設定'**
+  String get editAdvanced;
+
   /// No description provided for @homeMenuUnit.
   ///
   /// In zh, this message translates to:
@@ -487,7 +505,7 @@ abstract class AppLocalizations {
   /// No description provided for @editNameLabel.
   ///
   /// In zh, this message translates to:
-  /// **'名稱'**
+  /// **'名稱（選填）'**
   String get editNameLabel;
 
   /// No description provided for @editNameHint.
@@ -495,12 +513,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'例如：本月帳單、旅遊漫遊'**
   String get editNameHint;
-
-  /// No description provided for @editNameRequired.
-  ///
-  /// In zh, this message translates to:
-  /// **'請輸入名稱'**
-  String get editNameRequired;
 
   /// No description provided for @editSectionPeriod.
   ///

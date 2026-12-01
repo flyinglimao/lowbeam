@@ -12,6 +12,7 @@ import com.flyinglimao.lowbeam.core.UsageOutcome
 import com.flyinglimao.lowbeam.core.WatchConfigModel
 import com.flyinglimao.lowbeam.core.WidgetModel
 import com.flyinglimao.lowbeam.core.WidgetStrings
+import com.flyinglimao.lowbeam.platform.AppLanguage
 import com.flyinglimao.lowbeam.platform.InstalledApps
 import com.flyinglimao.lowbeam.platform.Permissions
 import com.flyinglimao.lowbeam.platform.ShizukuBridge
@@ -70,7 +71,7 @@ class UsageWidgetProvider : AppWidgetProvider() {
         }
 
         fun refresh(context: Context, ids: IntArray, pending: android.content.BroadcastReceiver.PendingResult?) {
-            val app = context.applicationContext
+            val app = AppLanguage.wrap(context.applicationContext)
             executor.execute {
                 try {
                     val manager = AppWidgetManager.getInstance(app)

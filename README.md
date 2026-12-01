@@ -16,7 +16,7 @@
 > 它出現在 `android/app/build.gradle.kts`（`applicationId` / `namespace`）與 Kotlin 原始碼的 package 路徑。
 
 - 只做 Android，`minSdk 26`，`targetSdk 37`
-- Material 3，介面語言：正體中文、English、日本語（跟著系統語言；Android 13 以上也可以在系統的「應用程式語言」單獨設定）
+- Material 3，介面語言：正體中文、English、日本語（預設跟隨系統，可在選單的「語言」切換；Android 13 以上和系統的「應用程式語言」同步）
 - **不申請 `INTERNET` 權限**（release APK 內沒有；CI 會檢查）。App 不連網，也不會傳出任何資料。
   - 例外：debug / profile 建置會由 Flutter 工具另外加上 `INTERNET`，那是 hot reload 與除錯需要的，不會進到 release。
 - 只供個人側載，不上架 Play（因此宣告了 `QUERY_ALL_PACKAGES`）
@@ -133,7 +133,7 @@ Dart 端的期間計算（帳單週期、最近 N 天）在 `lib/logic/period_ca
 ## 多語系（i18n）
 
 - 語言：正體中文（`zh`，範本）、English（`en`）、日本語（`ja`）。字串在 `lib/l10n/app_*.arb`，用 Flutter 的 `gen-l10n` 產生程式碼到 `lib/l10n/gen/`（已 commit）。
-- 系統語言是任何中文（含簡體、香港）都會顯示正體中文；日文顯示日文；其他語言顯示英文。
+- 跟隨系統時，任何中文（含簡體、香港）都會顯示正體中文；日文顯示日文；其他語言顯示英文。
 - 在畫面中使用：`context.l10n.xxx`；不是 Widget 的邏輯函式（例如 `describePeriod`）由呼叫端傳入 `AppLocalizations`。
 - 新增或修改字串：先改 `app_zh.arb`（範本，要有 `@key` 的 placeholder 定義），再同步 `app_en.arb`、`app_ja.arb`，最後執行 `flutter gen-l10n`。
 - 新增語言：加一個 `app_<語言代碼>.arb`、widget 的 `values-<語言代碼>/strings.xml`、在 `resolveAppLocale`（`lib/l10n/l10n.dart`）與 `android/app/src/main/res/xml/locales_config.xml` 補上該語言。
