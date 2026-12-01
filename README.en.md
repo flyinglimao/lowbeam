@@ -63,6 +63,10 @@ Releases are built by `.github/workflows/release.yml` when a `vX.Y.Z` tag is pus
 
 Strings live in `lib/l10n/app_zh.arb` (template, Traditional Chinese), `app_en.arb` and `app_ja.arb`. Edit all three, then run `flutter gen-l10n`. To add a language, add an ARB file and register it in `resolveAppLocale` (`lib/l10n/l10n.dart`) and `android/app/src/main/res/xml/locales_config.xml`. Translation fixes are very welcome — open a PR or an issue.
 
+## Privacy
+
+See the [privacy policy](PRIVACY.md#english).
+
 ## License
 
 Lowbeam is released under the **GNU General Public License v3.0 only (GPL-3.0-only)** — see [LICENSE](LICENSE). Third-party components and their licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and in the app under **About → Open-source licenses**.

@@ -201,6 +201,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutSectionLinks => 'Links';
 
   @override
+  String get aboutPrivacyPolicy => 'Privacy policy';
+
+  @override
   String get aboutSourceCode => 'Source code';
 
   @override

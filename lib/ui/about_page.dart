@@ -122,15 +122,22 @@ class _AboutPageState extends State<AboutPage> {
                   onTap: () => _open(kIssuesUrl),
                 ),
                 ListTile(
-                  leading: Icon(
-                    Icons.favorite_rounded,
-                    color: LowbeamColors.of(context).roamingFg,
-                  ),
-                  title: Text(l10n.aboutSponsor),
-                  subtitle: const Text(kSponsorUrl),
+                  leading: const Icon(Icons.privacy_tip_outlined),
+                  title: Text(l10n.aboutPrivacyPolicy),
                   trailing: const Icon(Icons.open_in_new_rounded, size: 18),
-                  onTap: () => _open(kSponsorUrl),
+                  onTap: () => _open(kPrivacyUrl),
                 ),
+                if (!kPlayBuild)
+                  ListTile(
+                    leading: Icon(
+                      Icons.favorite_rounded,
+                      color: LowbeamColors.of(context).roamingFg,
+                    ),
+                    title: Text(l10n.aboutSponsor),
+                    subtitle: const Text(kSponsorUrl),
+                    trailing: const Icon(Icons.open_in_new_rounded, size: 18),
+                    onTap: () => _open(kSponsorUrl),
+                  ),
               ],
             ),
           ),

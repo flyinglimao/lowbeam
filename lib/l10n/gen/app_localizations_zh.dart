@@ -192,6 +192,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aboutSectionLinks => '連結';
 
   @override
+  String get aboutPrivacyPolicy => '隱私權政策';
+
+  @override
   String get aboutSourceCode => '原始碼';
 
   @override

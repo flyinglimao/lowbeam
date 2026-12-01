@@ -664,12 +664,20 @@ void main() {
 
       expect(find.text('Version 1.2.3'), findsOneWidget);
       expect(find.text(kRepoUrl), findsOneWidget);
-      expect(find.text('Sponsor the author'), findsOneWidget);
+      // Play 版不能出現贊助連結（用 --dart-define=PLAY_STORE=true 跑一次來驗證）。
+      expect(
+        find.text('Sponsor the author'),
+        kPlayBuild ? findsNothing : findsOneWidget,
+      );
       expect(find.text('Open-source licenses'), findsOneWidget);
 
-      await tester.tap(find.text('Sponsor the author'));
+      await tester.tap(find.text('Privacy policy'));
       await tester.pumpAndSettle();
-      expect(api.openedUrls, [kSponsorUrl]);
+      if (!kPlayBuild) {
+        await tester.tap(find.text('Sponsor the author'));
+        await tester.pumpAndSettle();
+      }
+      expect(api.openedUrls, [kPrivacyUrl, if (!kPlayBuild) kSponsorUrl]);
     });
 
     testWidgets('網址開不起來時，顯示網址讓使用者自己前往', (tester) async {

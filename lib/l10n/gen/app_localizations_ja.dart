@@ -192,6 +192,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get aboutSectionLinks => 'リンク';
 
   @override
+  String get aboutPrivacyPolicy => 'プライバシーポリシー';
+
+  @override
   String get aboutSourceCode => 'ソースコード';
 
   @override

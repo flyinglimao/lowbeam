@@ -58,6 +58,7 @@
   "aboutVersion": "バージョン {version}",
   "aboutPrivacy": "インターネット権限はありません。データは端末の外に送信されません。",
   "aboutSectionLinks": "リンク",
+  "aboutPrivacyPolicy": "プライバシーポリシー",
   "aboutSourceCode": "ソースコード",
   "aboutReportIssue": "不具合の報告・ご要望",
   "aboutSponsor": "開発者を支援する",

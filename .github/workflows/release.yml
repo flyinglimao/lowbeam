@@ -154,6 +154,36 @@ jobs:
             ${{ steps.apk.outputs.file }}.sha256
           if-no-files-found: error
 
+      # Play 版：隱藏贊助連結（見 lib/app_info.dart 的 kPlayBuild）。只放在這次 run 的
+      # artifacts，不附到 GitHub Release。用同一把 key 簽章。
+      - name: Build Play app bundle
+        id: aab
+        run: |
+          set -euo pipefail
+          flutter build appbundle --release --dart-define=PLAY_STORE=true \
+            --build-name "${{ steps.version.outputs.BUILD_NAME }}" \
+            --build-number "${{ steps.version.outputs.BUILD_NUMBER }}"
+          aab="build/app/outputs/bundle/release/app-release.aab"
+          # 先收進變數：直接 pipe 給 grep -q，在 pipefail 下可能因為 SIGPIPE 誤判失敗。
+          signed="$(jarsigner -verify "$aab")"
+          grep -q "jar verified" <<<"$signed" \
+            || { echo "::error::AAB 簽章驗證失敗。"; exit 1; }
+          unzip -p "$aab" base/manifest/AndroidManifest.xml > /tmp/aab-manifest.pb
+          if grep -qa "android.permission.INTERNET" /tmp/aab-manifest.pb; then
+            echo "::error::Play 版不應該有 INTERNET 權限。"
+            exit 1
+          fi
+          out="${APK_BASENAME}-${{ steps.version.outputs.tag }}-play.aab"
+          cp "$aab" "$out"
+          echo "file=$out" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Play app bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.aab.outputs.file }}
+          path: ${{ steps.aab.outputs.file }}
+          if-no-files-found: error
+
       - name: Create GitHub Release
         if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2

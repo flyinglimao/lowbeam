@@ -10,7 +10,8 @@
         tools:ignore="ProtectedPermissions" />
     <!-- 列出目前插入的 SIM。 -->
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
-    <!-- 個人側載用，不上架 Play：列出所有已安裝的應用供選擇。 -->
+    <!-- 流量依 UID 記錄，任何已安裝的套件都可能用到流量：列出全部才能對應名稱、供使用者選擇。
+         上架 Play 需要申報，理由見 docs/play-store.md。 -->
     <uses-permission
         android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission" />

@@ -448,6 +448,12 @@ abstract class AppLocalizations {
   /// **'連結'**
   String get aboutSectionLinks;
 
+  /// No description provided for @aboutPrivacyPolicy.
+  ///
+  /// In zh, this message translates to:
+  /// **'隱私權政策'**
+  String get aboutPrivacyPolicy;
+
   /// No description provided for @aboutSourceCode.
   ///
   /// In zh, this message translates to:

@@ -250,6 +250,10 @@ build universal APK → Kotlin 單元測試 → 用 `apksigner verify --print-ce
 [leekleak/traffic-light](https://github.com/leekleak/traffic-light)（**GPL-3.0**）。
 `SubscriberIdService.kt` 裡查找 transaction code 的那段寫法和它非常接近，視為改寫自該專案，所以 Lowbeam 整體以 GPL-3.0-only 釋出（見下方〈授權〉）。
 
+## 隱私權
+
+見 [隱私權政策](PRIVACY.md)。
+
 ## 授權
 
 Lowbeam 以 **GNU General Public License v3.0（僅此版本，GPL-3.0-only）** 釋出，全文見 [LICENSE](LICENSE)。

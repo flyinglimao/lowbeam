@@ -63,6 +63,10 @@ flutter run
 
 文字列は `lib/l10n/app_zh.arb`（テンプレート、繁体字中国語）・`app_en.arb`・`app_ja.arb` にあります。3つとも編集してから `flutter gen-l10n` を実行してください。言語を追加するには、ARB ファイルを追加し、`resolveAppLocale`（`lib/l10n/l10n.dart`）と `android/app/src/main/res/xml/locales_config.xml` に登録します。翻訳の修正は大歓迎です。PR または Issue でお知らせください。
 
+## プライバシー
+
+[プライバシーポリシー](PRIVACY.md#日本語)をご覧ください。
+
 ## ライセンス
 
 Lowbeam は **GNU General Public License v3.0 のみ（GPL-3.0-only）** で公開しています。全文は [LICENSE](LICENSE) をご覧ください。第三者コンポーネントとそのライセンスは [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) と、アプリ内の「Lowbeam について → オープンソースライセンス」に記載しています。
