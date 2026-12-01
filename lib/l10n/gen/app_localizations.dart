@@ -187,7 +187,7 @@ abstract class AppLocalizations {
   /// No description provided for @unit1024Subtitle.
   ///
   /// In zh, this message translates to:
-  /// **'部分業者的算法（例如 Verizon、mineo），數字比較接近它們 App 顯示的用量'**
+  /// **'部分業者採用（例如 Verizon、mineo）'**
   String get unit1024Subtitle;
 
   /// No description provided for @unit1000Title.
@@ -199,7 +199,7 @@ abstract class AppLocalizations {
   /// No description provided for @unit1000Subtitle.
   ///
   /// In zh, this message translates to:
-  /// **'和 Android 系統設定頁的流量數字一致'**
+  /// **'與 Android 系統設定一致'**
   String get unit1000Subtitle;
 
   /// No description provided for @homeMenuPermissions.
@@ -219,12 +219,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'新增設定'**
   String get homeAddConfig;
-
-  /// No description provided for @homeActionsPrompt.
-  ///
-  /// In zh, this message translates to:
-  /// **'要對這組設定做什麼？'**
-  String get homeActionsPrompt;
 
   /// No description provided for @homeDuplicate.
   ///
@@ -265,14 +259,8 @@ abstract class AppLocalizations {
   /// No description provided for @homeEmptyBody.
   ///
   /// In zh, this message translates to:
-  /// **'一組設定就是一個「期間 + 條件」，例如「每月 1 日重置的全部流量」。'**
+  /// **'例如：每月 1 日重置的行動網路用量'**
   String get homeEmptyBody;
-
-  /// No description provided for @homeFootnote.
-  ///
-  /// In zh, this message translates to:
-  /// **'每組設定只統計行動網路或 Wi-Fi 其中一種。系統按時段分格記錄，期間邊緣的數字是按比例估算的。'**
-  String get homeFootnote;
 
   /// No description provided for @permTitleGate.
   ///
@@ -289,7 +277,7 @@ abstract class AppLocalizations {
   /// No description provided for @permIntro.
   ///
   /// In zh, this message translates to:
-  /// **'Lowbeam 只會讀取手機系統記錄的流量用量，不會連上網路，也不會把資料傳到任何地方。下面兩項是必要的。'**
+  /// **'Lowbeam 不會連上網路。'**
   String get permIntro;
 
   /// No description provided for @permUsageTitle.
@@ -301,7 +289,7 @@ abstract class AppLocalizations {
   /// No description provided for @permUsageDesc.
   ///
   /// In zh, this message translates to:
-  /// **'讓 Lowbeam 讀取手機記錄的各應用流量。在系統設定的清單裡找到 Lowbeam，打開開關。'**
+  /// **'用來讀取各應用的流量。在清單中找到 Lowbeam 並開啟。'**
   String get permUsageDesc;
 
   /// No description provided for @permPhoneTitle.
@@ -313,7 +301,7 @@ abstract class AppLocalizations {
   /// No description provided for @permPhoneDesc.
   ///
   /// In zh, this message translates to:
-  /// **'用來認出手機裡目前插著哪幾張 SIM。不會撥打或讀取通話。'**
+  /// **'用來辨識插著的 SIM，不會撥打或讀取通話。'**
   String get permPhoneDesc;
 
   /// No description provided for @permBadgeGranted.
@@ -343,7 +331,7 @@ abstract class AppLocalizations {
   /// No description provided for @permShizukuIntro.
   ///
   /// In zh, this message translates to:
-  /// **'只有想「分開計算某一張 SIM」時才需要。如果你只看全部 SIM 的流量，可以不用管它；想分卡但不想用 Shizuku，也可以在設定裡手動輸入 IMSI。'**
+  /// **'分開計算單一 SIM 時才需要，也可以改為手動輸入 IMSI。'**
   String get permShizukuIntro;
 
   /// No description provided for @permShizukuReadyBadge.
@@ -352,23 +340,11 @@ abstract class AppLocalizations {
   /// **'可以使用'**
   String get permShizukuReadyBadge;
 
-  /// No description provided for @permShizukuReadyDetail.
-  ///
-  /// In zh, this message translates to:
-  /// **'Shizuku 運作中，已允許 Lowbeam。'**
-  String get permShizukuReadyDetail;
-
   /// No description provided for @permShizukuNoPermBadge.
   ///
   /// In zh, this message translates to:
   /// **'尚未允許'**
   String get permShizukuNoPermBadge;
-
-  /// No description provided for @permShizukuNoPermDetail.
-  ///
-  /// In zh, this message translates to:
-  /// **'Shizuku 運作中，但還沒允許 Lowbeam。'**
-  String get permShizukuNoPermDetail;
 
   /// No description provided for @permShizukuNotRunningBadge.
   ///
@@ -379,7 +355,7 @@ abstract class AppLocalizations {
   /// No description provided for @permShizukuNotRunningDetail.
   ///
   /// In zh, this message translates to:
-  /// **'已安裝 Shizuku，但目前沒有啟動。請打開它並依畫面指示啟動。'**
+  /// **'請打開 Shizuku，依畫面指示啟動。'**
   String get permShizukuNotRunningDetail;
 
   /// No description provided for @permShizukuNotInstalledBadge.
@@ -387,12 +363,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'未安裝'**
   String get permShizukuNotInstalledBadge;
-
-  /// No description provided for @permShizukuNotInstalledDetail.
-  ///
-  /// In zh, this message translates to:
-  /// **'手機上找不到 Shizuku。'**
-  String get permShizukuNotInstalledDetail;
 
   /// No description provided for @permShizukuLearnMore.
   ///
@@ -409,13 +379,13 @@ abstract class AppLocalizations {
   /// No description provided for @permNoticePhoneDenied.
   ///
   /// In zh, this message translates to:
-  /// **'系統不會再跳出詢問，請到 App 設定頁的「權限」手動允許「電話」。'**
+  /// **'請在 App 設定頁的「權限」允許「電話」。'**
   String get permNoticePhoneDenied;
 
   /// No description provided for @permNoticeShizukuDenied.
   ///
   /// In zh, this message translates to:
-  /// **'你之前選了「拒絕且不再詢問」，請打開 Shizuku，到授權管理裡允許本 App。'**
+  /// **'請在 Shizuku 的授權管理中允許 Lowbeam。'**
   String get permNoticeShizukuDenied;
 
   /// No description provided for @permNoticeShizukuOpenFailed.
@@ -433,7 +403,7 @@ abstract class AppLocalizations {
   /// No description provided for @permFinishRequired.
   ///
   /// In zh, this message translates to:
-  /// **'請先完成上面兩個必要項目'**
+  /// **'請先允許必要權限'**
   String get permFinishRequired;
 
   /// No description provided for @aboutTitle.
@@ -448,16 +418,10 @@ abstract class AppLocalizations {
   /// **'版本 {version}'**
   String aboutVersion(String version);
 
-  /// No description provided for @aboutTagline.
-  ///
-  /// In zh, this message translates to:
-  /// **'個人用的流量觀察 App。免費、開放原始碼。'**
-  String get aboutTagline;
-
   /// No description provided for @aboutPrivacy.
   ///
   /// In zh, this message translates to:
-  /// **'本 App 不申請網路（INTERNET）權限，只讀取系統記錄的流量統計，不會傳出任何資料。'**
+  /// **'沒有網路權限，資料不會傳出手機。'**
   String get aboutPrivacy;
 
   /// No description provided for @aboutSectionLinks.
@@ -484,12 +448,6 @@ abstract class AppLocalizations {
   /// **'贊助作者'**
   String get aboutSponsor;
 
-  /// No description provided for @aboutSponsorSubtitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'透過 GitHub Sponsors，完全自願'**
-  String get aboutSponsorSubtitle;
-
   /// No description provided for @aboutSectionLicense.
   ///
   /// In zh, this message translates to:
@@ -502,23 +460,11 @@ abstract class AppLocalizations {
   /// **'GNU GPL v3（僅此版本）'**
   String get aboutLicenseName;
 
-  /// No description provided for @aboutLicenseSummary.
-  ///
-  /// In zh, this message translates to:
-  /// **'你可以自由使用、研究、修改與散布本 App；散布修改後的版本時，必須以相同授權公開原始碼。'**
-  String get aboutLicenseSummary;
-
   /// No description provided for @aboutOssLicenses.
   ///
   /// In zh, this message translates to:
   /// **'開放原始碼授權'**
   String get aboutOssLicenses;
-
-  /// No description provided for @aboutOssLicensesSubtitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'Flutter、Shizuku 等所使用的元件'**
-  String get aboutOssLicensesSubtitle;
 
   /// No description provided for @aboutOpenFailed.
   ///
@@ -580,12 +526,6 @@ abstract class AppLocalizations {
   /// **'Wi-Fi（全部）'**
   String get networkWifi;
 
-  /// No description provided for @networkWifiNote.
-  ///
-  /// In zh, this message translates to:
-  /// **'計算所有 Wi-Fi 的合計。'**
-  String get networkWifiNote;
-
   /// No description provided for @editSectionRoaming.
   ///
   /// In zh, this message translates to:
@@ -613,7 +553,7 @@ abstract class AppLocalizations {
   /// No description provided for @editPeriodInvalid.
   ///
   /// In zh, this message translates to:
-  /// **'期間的設定有誤，請檢查'**
+  /// **'期間設定有誤'**
   String get editPeriodInvalid;
 
   /// No description provided for @editPickAtLeastOne.
@@ -745,7 +685,7 @@ abstract class AppLocalizations {
   /// No description provided for @zoneHelp.
   ///
   /// In zh, this message translates to:
-  /// **'帳單週期的重置時間與固定區間的時間，都依這個時區計算。不含夏令時間，實施夏令時間的地區請依目前的偏移選擇。'**
+  /// **'不含夏令時間，請依目前的時差選擇。'**
   String get zoneHelp;
 
   /// No description provided for @zoneChoice.
@@ -817,7 +757,7 @@ abstract class AppLocalizations {
   /// No description provided for @editBillingNote.
   ///
   /// In zh, this message translates to:
-  /// **'大於當月天數時用月底（例如設 31 日，2 月會在 28 或 29 日重置）。'**
+  /// **'超過當月天數時以月底計。'**
   String get editBillingNote;
 
   /// No description provided for @editRecentPrefix.
@@ -829,13 +769,13 @@ abstract class AppLocalizations {
   /// No description provided for @editRecentSuffix.
   ///
   /// In zh, this message translates to:
-  /// **'天（從現在往回推）'**
+  /// **'天'**
   String get editRecentSuffix;
 
   /// No description provided for @editWillQuery.
   ///
   /// In zh, this message translates to:
-  /// **'目前會查詢：{range}'**
+  /// **'查詢範圍：{range}'**
   String editWillQuery(String range);
 
   /// No description provided for @editPossiblyIncomplete.
@@ -886,12 +826,6 @@ abstract class AppLocalizations {
   /// **'原因不明'**
   String get simUnknownReason;
 
-  /// No description provided for @simOnlyThisCard.
-  ///
-  /// In zh, this message translates to:
-  /// **'只計算這張卡的流量'**
-  String get simOnlyThisCard;
-
   /// No description provided for @simLoading.
   ///
   /// In zh, this message translates to:
@@ -903,12 +837,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'目前沒有偵測到這張卡'**
   String get simNotDetected;
-
-  /// No description provided for @simSavedSubtitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'{label} · 不需要 Shizuku'**
-  String simSavedSubtitle(String label);
 
   /// No description provided for @simEditTooltip.
   ///
@@ -925,7 +853,7 @@ abstract class AppLocalizations {
   /// No description provided for @simDeletedSubtitle.
   ///
   /// In zh, this message translates to:
-  /// **'這張 SIM 已經從清單刪除，請改選別張'**
+  /// **'請改選其他 SIM'**
   String get simDeletedSubtitle;
 
   /// No description provided for @simAddTitle.
@@ -933,12 +861,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'新增 SIM（手動輸入 IMSI）'**
   String get simAddTitle;
-
-  /// No description provided for @simAddSubtitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'輸入一次，之後所有設定都能直接選'**
-  String get simAddSubtitle;
 
   /// No description provided for @simLoadFailed.
   ///
@@ -955,25 +877,25 @@ abstract class AppLocalizations {
   /// No description provided for @simShizukuNote.
   ///
   /// In zh, this message translates to:
-  /// **'指定單一張 SIM 需要 Shizuku：Android 不讓一般 App 讀取 SIM 的識別資料，要透過 Shizuku 取得。{hint}也可以改用「新增 SIM（手動輸入 IMSI）」，輸入一次就好。'**
+  /// **'指定單一 SIM 需要 Shizuku，或手動輸入 IMSI。{hint}'**
   String simShizukuNote(String hint);
 
   /// No description provided for @simShizukuHintNotInstalled.
   ///
   /// In zh, this message translates to:
-  /// **'目前手機上沒有安裝。'**
+  /// **'目前未安裝 Shizuku。'**
   String get simShizukuHintNotInstalled;
 
   /// No description provided for @simShizukuHintNotRunning.
   ///
   /// In zh, this message translates to:
-  /// **'目前已安裝但沒有執行。'**
+  /// **'Shizuku 目前沒有執行。'**
   String get simShizukuHintNotRunning;
 
   /// No description provided for @simShizukuHintNoPermission.
   ///
   /// In zh, this message translates to:
-  /// **'目前還沒允許本 App。'**
+  /// **'Shizuku 尚未允許 Lowbeam。'**
   String get simShizukuHintNoPermission;
 
   /// No description provided for @simViewShizuku.
@@ -1006,18 +928,6 @@ abstract class AppLocalizations {
   /// **'讀取應用清單失敗：{error}'**
   String pickerLoadFailed(String error);
 
-  /// No description provided for @pickerTetheringSubtitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'分享給其他裝置的流量（tethering）'**
-  String get pickerTetheringSubtitle;
-
-  /// No description provided for @pickerRemovedSubtitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'已經解除安裝的應用留下的流量（removed）'**
-  String get pickerRemovedSubtitle;
-
   /// No description provided for @pickerNoMatch.
   ///
   /// In zh, this message translates to:
@@ -1039,7 +949,7 @@ abstract class AppLocalizations {
   /// No description provided for @pickerUsageHint.
   ///
   /// In zh, this message translates to:
-  /// **'用量為 {range}（不套用來源篩選），依用量排序。'**
+  /// **'依 {range} 的用量排序'**
   String pickerUsageHint(String range);
 
   /// No description provided for @simDialogTitleNew.
@@ -1057,7 +967,7 @@ abstract class AppLocalizations {
   /// No description provided for @simDialogIntro.
   ///
   /// In zh, this message translates to:
-  /// **'輸入 SIM 的 IMSI（用戶識別碼），系統的流量統計就是靠它區分是哪一張卡。只要輸入一次，存好之後所有觀察設定都能直接選，也不需要 Shizuku。只會存在這支手機裡。'**
+  /// **'IMSI 只會存在這支手機裡。'**
   String get simDialogIntro;
 
   /// No description provided for @simDialogNameLabel.
@@ -1093,7 +1003,7 @@ abstract class AppLocalizations {
   /// No description provided for @simDialogHowBody.
   ///
   /// In zh, this message translates to:
-  /// **'沒有一個所有手機都通用的位置，下面是常見的幾種，依機型不一定有：\n1. 打開撥號畫面，輸入 *#*#4636#*#*（有些機型打完就會跳出，有些要再按撥號鍵），進入「手機資訊」，看有沒有 IMSI 或「訂閱者 ID」。\n2. 設定 → 關於手機 →「SIM 卡狀態」（或「SIM 卡資訊」），有些廠牌會列出 IMSI。\n3. 電信業者的 App 或客服。\n\n如果以上都找不到，就只能改用 Shizuku 讓 App 自己讀取。\n\nIMSI 開頭是 3 碼國碼（台灣 466、日本 440 / 441）加 2–3 碼電信代碼，共 15 碼。'**
+  /// **'依機型而定，可以試試：\n1. 撥號畫面輸入 *#*#4636#*#*（可能要按撥號鍵），在「手機資訊」找 IMSI 或「訂閱者 ID」。\n2. 設定 → 關於手機 →「SIM 卡狀態」。\n3. 電信業者的 App 或客服。\n\n都找不到時，請改用 Shizuku。\n\nIMSI 開頭是國碼（台灣 466、日本 440／441）。'**
   String get simDialogHowBody;
 
   /// No description provided for @simDialogVerify.
@@ -1111,7 +1021,7 @@ abstract class AppLocalizations {
   /// No description provided for @simVerifyZero.
   ///
   /// In zh, this message translates to:
-  /// **'查到 0 B。可能是 IMSI 輸入錯誤，也可能這張卡近 90 天沒有用過行動數據。'**
+  /// **'查到 0 B。IMSI 可能有誤，或這張卡近 90 天沒用過行動數據。'**
   String get simVerifyZero;
 
   /// No description provided for @simVerifyMismatch.
@@ -1135,13 +1045,13 @@ abstract class AppLocalizations {
   /// No description provided for @simDialogDeleteUnused.
   ///
   /// In zh, this message translates to:
-  /// **'會從已儲存的 SIM 刪除，無法復原。'**
+  /// **'刪除後無法復原。'**
   String get simDialogDeleteUnused;
 
   /// No description provided for @simDialogDeleteUsed.
   ///
   /// In zh, this message translates to:
-  /// **'有 {count} 組觀察設定正在使用這張 SIM，刪除後它們會顯示「這張 SIM 已被刪除」，需要重新選擇。'**
+  /// **'有 {count} 組設定正在使用這張 SIM，刪除後需重新選擇。'**
   String simDialogDeleteUsed(int count);
 
   /// No description provided for @statsInfoTitle.
@@ -1153,32 +1063,26 @@ abstract class AppLocalizations {
   /// No description provided for @statsInfoGranularity.
   ///
   /// In zh, this message translates to:
-  /// **'系統把流量按時段分格記錄（一格大約 2 小時）。期間的開頭或結尾落在某一格中間時，那一格只按時間比例計入，所以邊緣的數字是估算值。'**
+  /// **'系統以約 2 小時為一格記錄流量。期間頭尾不滿一格的部分按時間比例估算。'**
   String get statsInfoGranularity;
 
   /// No description provided for @statsInfoRetention.
   ///
   /// In zh, this message translates to:
-  /// **'系統只保留約 {days} 天的統計，更早的流量查不到，開始時間早於這個範圍的設定會標示「資料可能不完整」。'**
+  /// **'系統只保留約 {days} 天的統計。'**
   String statsInfoRetention(int days);
 
   /// No description provided for @statsInfoRoaming.
   ///
   /// In zh, this message translates to:
-  /// **'是否為漫遊，是依系統當時的判定。熱點分享與已移除的應用會各自獨立計算。'**
+  /// **'漫遊依系統判定。'**
   String get statsInfoRoaming;
 
   /// No description provided for @statsInfoUnits.
   ///
   /// In zh, this message translates to:
-  /// **'各家電信業者換算 GB 的方式不盡相同：有些用 1 GB = 1024 MB，手機的系統設定頁則用 1 GB = 1000 MB。可以在選單的「流量單位」切換，預設 1024。'**
+  /// **'業者的計算方式不同，數字可能與帳單不一致。'**
   String get statsInfoUnits;
-
-  /// No description provided for @statsInfoBilling.
-  ///
-  /// In zh, this message translates to:
-  /// **'業者計費時是否算入封包標頭、怎麼進位、怎麼切計費日，都和手機端的記錄不同，所以即使進位方式選對了，數字也不會和帳單完全一致。'**
-  String get statsInfoBilling;
 
   /// No description provided for @statsInfoGotIt.
   ///
@@ -1201,7 +1105,7 @@ abstract class AppLocalizations {
   /// No description provided for @cardCarrierMismatch.
   ///
   /// In zh, this message translates to:
-  /// **'目前插著的 SIM 和這個 IMSI 不是同一家電信，可能已經換卡。'**
+  /// **'插著的 SIM 與這個 IMSI 不是同一家電信，可能已換卡。'**
   String get cardCarrierMismatch;
 
   /// No description provided for @cardIncomplete.
@@ -1219,7 +1123,7 @@ abstract class AppLocalizations {
   /// No description provided for @failUsageAccessBody.
   ///
   /// In zh, this message translates to:
-  /// **'需要先在系統設定中允許本 App 查看使用情況，才讀得到流量。'**
+  /// **'請到系統設定開啟權限。'**
   String get failUsageAccessBody;
 
   /// No description provided for @failPhoneTitle.
@@ -1231,7 +1135,7 @@ abstract class AppLocalizations {
   /// No description provided for @failPhoneBody.
   ///
   /// In zh, this message translates to:
-  /// **'需要「電話」權限才能辨識目前插著的 SIM。'**
+  /// **'辨識 SIM 需要這個權限。'**
   String get failPhoneBody;
 
   /// No description provided for @failShizukuTitle.
@@ -1239,12 +1143,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'需要 Shizuku'**
   String get failShizukuTitle;
-
-  /// No description provided for @failShizukuBody.
-  ///
-  /// In zh, this message translates to:
-  /// **'要分開計算單一張 SIM 的流量，需要 Shizuku。{detail}'**
-  String failShizukuBody(String detail);
 
   /// No description provided for @failShizukuNotInstalled.
   ///
@@ -1279,7 +1177,7 @@ abstract class AppLocalizations {
   /// No description provided for @failSimDeletedBody.
   ///
   /// In zh, this message translates to:
-  /// **'這組設定使用的 SIM 已經從「已儲存的 SIM」刪掉了。編輯這組設定，重新選一張。'**
+  /// **'請編輯設定，重新選擇 SIM。'**
   String get failSimDeletedBody;
 
   /// No description provided for @failSimMissingTitle.
@@ -1291,7 +1189,7 @@ abstract class AppLocalizations {
   /// No description provided for @failSimMissingBody.
   ///
   /// In zh, this message translates to:
-  /// **'目前沒有插著「{label}」。可能已經拔出或更換，可以編輯這組設定改選別張卡。'**
+  /// **'目前沒有插著「{label}」。'**
   String failSimMissingBody(String label);
 
   /// No description provided for @failSimIdTitle.
@@ -1303,7 +1201,7 @@ abstract class AppLocalizations {
   /// No description provided for @failSimIdBody.
   ///
   /// In zh, this message translates to:
-  /// **'請確認 Shizuku 運作正常後再重新整理。{reason}'**
+  /// **'請確認 Shizuku 正常運作後重新整理。{reason}'**
   String failSimIdBody(String reason);
 
   /// No description provided for @failSimIdReason.

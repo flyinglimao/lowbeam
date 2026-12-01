@@ -368,15 +368,7 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
                             setState(() => _network = s.first),
                       ),
                     ),
-                    if (_network == NetworkKind.wifi)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Text(
-                          l10n.networkWifiNote,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      )
-                    else ...[
+                    if (_network == NetworkKind.mobile) ...[
                       _SectionTitle(l10n.editSectionRoaming),
                       SizedBox(
                         width: double.infinity,
@@ -630,13 +622,6 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
                     ),
                   ),
                 ],
-                const SizedBox(height: 4),
-                Text(
-                  l10n.statsInfoGranularity,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
               ],
             ),
           ),
@@ -720,13 +705,11 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
           enabled: shizukuReady && sim.key != null,
           contentPadding: EdgeInsets.zero,
           title: Text(sim.label),
-          subtitle: Text(
-            !shizukuReady
-                ? l10n.simNeedsShizuku
-                : sim.key == null
-                ? l10n.simKeyError(sim.keyError ?? l10n.simUnknownReason)
-                : l10n.simOnlyThisCard,
-          ),
+          subtitle: !shizukuReady
+              ? Text(l10n.simNeedsShizuku)
+              : sim.key == null
+              ? Text(l10n.simKeyError(sim.keyError ?? l10n.simUnknownReason))
+              : null,
         ),
       if (shizukuKeyMissing)
         RadioListTile<String>(
@@ -741,7 +724,7 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
           value: 'saved:${saved.id}',
           contentPadding: EdgeInsets.zero,
           title: Text(saved.name),
-          subtitle: Text(l10n.simSavedSubtitle(imsiLabel(saved.imsi))),
+          subtitle: Text(imsiLabel(saved.imsi)),
           secondary: IconButton(
             tooltip: l10n.simEditTooltip,
             icon: const Icon(Icons.edit_outlined),
@@ -759,7 +742,6 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
         value: _addSimToken,
         contentPadding: EdgeInsets.zero,
         title: Text(l10n.simAddTitle),
-        subtitle: Text(l10n.simAddSubtitle),
       ),
     ];
 

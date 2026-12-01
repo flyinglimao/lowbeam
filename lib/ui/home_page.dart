@@ -49,10 +49,7 @@ class HomePage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ListTile(
-              title: Text(displayName),
-              subtitle: Text(l10n.homeActionsPrompt),
-            ),
+            ListTile(title: Text(displayName)),
             ListTile(
               leading: const Icon(Icons.copy_rounded),
               title: Text(l10n.homeDuplicate),
@@ -190,10 +187,9 @@ class HomePage extends StatelessWidget {
                       16,
                       96 + MediaQuery.paddingOf(context).bottom,
                     ),
-                    itemCount: configs.length + 1,
+                    itemCount: configs.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
-                      if (index == configs.length) return const _Footnote();
                       final config = configs[index];
                       return UsageCard(
                         key: ValueKey(config.id),
@@ -263,25 +259,6 @@ class _EmptyState extends StatelessWidget {
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Footnote extends StatelessWidget {
-  const _Footnote();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Text(
-        context.l10n.homeFootnote,
-        textAlign: TextAlign.center,
-        style: theme.textTheme.bodySmall?.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
         ),
       ),
     );

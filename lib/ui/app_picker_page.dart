@@ -216,7 +216,6 @@ class _AppPickerPageState extends State<AppPickerPage> {
         _SpecialTile(
           icon: Icons.wifi_tethering_rounded,
           title: l10n.specialTethering,
-          subtitle: l10n.pickerTetheringSubtitle,
           usage: usage(result.tethering),
           value: _tethering,
           onChanged: (v) => setState(() => _tethering = v),
@@ -224,7 +223,6 @@ class _AppPickerPageState extends State<AppPickerPage> {
         _SpecialTile(
           icon: Icons.delete_sweep_outlined,
           title: l10n.specialRemoved,
-          subtitle: l10n.pickerRemovedSubtitle,
           usage: usage(result.removed),
           value: _removed,
           onChanged: (v) => setState(() => _removed = v),
@@ -334,7 +332,6 @@ class _SpecialTile extends StatelessWidget {
   const _SpecialTile({
     required this.icon,
     required this.title,
-    required this.subtitle,
     required this.usage,
     required this.value,
     required this.onChanged,
@@ -342,7 +339,6 @@ class _SpecialTile extends StatelessWidget {
 
   final IconData icon;
   final String title;
-  final String subtitle;
   final String usage;
   final bool value;
   final ValueChanged<bool> onChanged;
@@ -357,7 +353,6 @@ class _SpecialTile extends StatelessWidget {
         child: Icon(icon, color: theme.colorScheme.primary),
       ),
       title: Text(title),
-      subtitle: Text(subtitle),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

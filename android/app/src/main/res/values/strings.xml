@@ -3,7 +3,7 @@
 <resources>
     <string name="widget_description">Data usage for one watch</string>
     <string name="widget_pick_title">Which watch should this widget show?</string>
-    <string name="widget_no_config">No watches yet. Open Lowbeam and create one, then add the widget again.</string>
+    <string name="widget_no_config">No watches yet. Create one in Lowbeam first.</string>
     <string name="widget_open_app">Open Lowbeam</string>
     <string name="widget_refresh">Refresh</string>
     <string name="widget_tap_to_open">Tap to open the app</string>

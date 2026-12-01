@@ -21,13 +21,12 @@
   "homeMenuStatsInfo": "關於這些數字",
   "homeMenuUnit": "流量單位",
   "unit1024Title": "1 GB = 1024 MB（預設）",
-  "unit1024Subtitle": "部分業者的算法（例如 Verizon、mineo），數字比較接近它們 App 顯示的用量",
+  "unit1024Subtitle": "部分業者採用（例如 Verizon、mineo）",
   "unit1000Title": "1 GB = 1000 MB",
-  "unit1000Subtitle": "和 Android 系統設定頁的流量數字一致",
+  "unit1000Subtitle": "與 Android 系統設定一致",
   "homeMenuPermissions": "權限與 Shizuku",
   "homeMenuAbout": "關於 Lowbeam",
   "homeAddConfig": "新增設定",
-  "homeActionsPrompt": "要對這組設定做什麼？",
   "homeDuplicate": "複製",
   "homeDuplicated": "已複製",
   "homeCopyName": "{name} 複本",
@@ -48,35 +47,31 @@
     }
   },
   "homeEmptyTitle": "還沒有觀察設定",
-  "homeEmptyBody": "一組設定就是一個「期間 + 條件」，例如「每月 1 日重置的全部流量」。",
-  "homeFootnote": "每組設定只統計行動網路或 Wi-Fi 其中一種。系統按時段分格記錄，期間邊緣的數字是按比例估算的。",
+  "homeEmptyBody": "例如：每月 1 日重置的行動網路用量",
   "permTitleGate": "開始之前",
   "permTitle": "權限與 Shizuku",
-  "permIntro": "Lowbeam 只會讀取手機系統記錄的流量用量，不會連上網路，也不會把資料傳到任何地方。下面兩項是必要的。",
+  "permIntro": "Lowbeam 不會連上網路。",
   "permUsageTitle": "查看使用情況",
-  "permUsageDesc": "讓 Lowbeam 讀取手機記錄的各應用流量。在系統設定的清單裡找到 Lowbeam，打開開關。",
+  "permUsageDesc": "用來讀取各應用的流量。在清單中找到 Lowbeam 並開啟。",
   "permPhoneTitle": "電話",
-  "permPhoneDesc": "用來認出手機裡目前插著哪幾張 SIM。不會撥打或讀取通話。",
+  "permPhoneDesc": "用來辨識插著的 SIM，不會撥打或讀取通話。",
   "permBadgeGranted": "已允許",
   "permBadgeRequiredMissing": "必要・未允許",
   "permBadgeMissing": "未允許",
   "permShizukuTitle": "Shizuku（選用）",
-  "permShizukuIntro": "只有想「分開計算某一張 SIM」時才需要。如果你只看全部 SIM 的流量，可以不用管它；想分卡但不想用 Shizuku，也可以在設定裡手動輸入 IMSI。",
+  "permShizukuIntro": "分開計算單一 SIM 時才需要，也可以改為手動輸入 IMSI。",
   "permShizukuReadyBadge": "可以使用",
-  "permShizukuReadyDetail": "Shizuku 運作中，已允許 Lowbeam。",
   "permShizukuNoPermBadge": "尚未允許",
-  "permShizukuNoPermDetail": "Shizuku 運作中，但還沒允許 Lowbeam。",
   "permShizukuNotRunningBadge": "沒有執行",
-  "permShizukuNotRunningDetail": "已安裝 Shizuku，但目前沒有啟動。請打開它並依畫面指示啟動。",
+  "permShizukuNotRunningDetail": "請打開 Shizuku，依畫面指示啟動。",
   "permShizukuNotInstalledBadge": "未安裝",
-  "permShizukuNotInstalledDetail": "手機上找不到 Shizuku。",
   "permShizukuLearnMore": "了解 Shizuku",
   "permShizukuOpen": "打開 Shizuku",
-  "permNoticePhoneDenied": "系統不會再跳出詢問，請到 App 設定頁的「權限」手動允許「電話」。",
-  "permNoticeShizukuDenied": "你之前選了「拒絕且不再詢問」，請打開 Shizuku，到授權管理裡允許本 App。",
+  "permNoticePhoneDenied": "請在 App 設定頁的「權限」允許「電話」。",
+  "permNoticeShizukuDenied": "請在 Shizuku 的授權管理中允許 Lowbeam。",
   "permNoticeShizukuOpenFailed": "開不起來，請手動打開 Shizuku。",
   "permStart": "開始使用",
-  "permFinishRequired": "請先完成上面兩個必要項目",
+  "permFinishRequired": "請先允許必要權限",
   "aboutTitle": "關於 Lowbeam",
   "aboutVersion": "版本 {version}",
   "@aboutVersion": {
@@ -86,18 +81,14 @@
       }
     }
   },
-  "aboutTagline": "個人用的流量觀察 App。免費、開放原始碼。",
-  "aboutPrivacy": "本 App 不申請網路（INTERNET）權限，只讀取系統記錄的流量統計，不會傳出任何資料。",
+  "aboutPrivacy": "沒有網路權限，資料不會傳出手機。",
   "aboutSectionLinks": "連結",
   "aboutSourceCode": "原始碼",
   "aboutReportIssue": "回報問題或提出建議",
   "aboutSponsor": "贊助作者",
-  "aboutSponsorSubtitle": "透過 GitHub Sponsors，完全自願",
   "aboutSectionLicense": "授權",
   "aboutLicenseName": "GNU GPL v3（僅此版本）",
-  "aboutLicenseSummary": "你可以自由使用、研究、修改與散布本 App；散布修改後的版本時，必須以相同授權公開原始碼。",
   "aboutOssLicenses": "開放原始碼授權",
-  "aboutOssLicensesSubtitle": "Flutter、Shizuku 等所使用的元件",
   "aboutOpenFailed": "開不起來，請手動前往：{url}",
   "@aboutOpenFailed": {
     "placeholders": {
@@ -115,12 +106,11 @@
   "editSectionNetwork": "網路",
   "networkMobile": "行動網路",
   "networkWifi": "Wi-Fi（全部）",
-  "networkWifiNote": "計算所有 Wi-Fi 的合計。",
   "editSectionRoaming": "漫遊",
   "editSectionSource": "流量來源",
   "editSectionSim": "SIM",
   "editSave": "儲存",
-  "editPeriodInvalid": "期間的設定有誤，請檢查",
+  "editPeriodInvalid": "期間設定有誤",
   "editPickAtLeastOne": "請至少選擇一個應用或特殊項目",
   "roamingAll": "全部",
   "roamingOnly": "僅漫遊",
@@ -202,7 +192,7 @@
       }
     }
   },
-  "zoneHelp": "帳單週期的重置時間與固定區間的時間，都依這個時區計算。不含夏令時間，實施夏令時間的地區請依目前的偏移選擇。",
+  "zoneHelp": "不含夏令時間，請依目前的時差選擇。",
   "zoneChoice": "{offset}（{example}）",
   "@zoneChoice": {
     "placeholders": {
@@ -224,10 +214,10 @@
   "editBillingPrefix": "每月第",
   "editBillingSuffix": "日重置",
   "editBillingTime": "重置時間",
-  "editBillingNote": "大於當月天數時用月底（例如設 31 日，2 月會在 28 或 29 日重置）。",
+  "editBillingNote": "超過當月天數時以月底計。",
   "editRecentPrefix": "最近",
-  "editRecentSuffix": "天（從現在往回推）",
-  "editWillQuery": "目前會查詢：{range}",
+  "editRecentSuffix": "天",
+  "editWillQuery": "查詢範圍：{range}",
   "@editWillQuery": {
     "placeholders": {
       "range": {
@@ -271,17 +261,8 @@
     }
   },
   "simUnknownReason": "原因不明",
-  "simOnlyThisCard": "只計算這張卡的流量",
   "simLoading": "讀取中…",
   "simNotDetected": "目前沒有偵測到這張卡",
-  "simSavedSubtitle": "{label} · 不需要 Shizuku",
-  "@simSavedSubtitle": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      }
-    }
-  },
   "simEditTooltip": "修改或刪除這張 SIM",
   "simDeletedTitle": "{name}（已刪除）",
   "@simDeletedTitle": {
@@ -291,12 +272,11 @@
       }
     }
   },
-  "simDeletedSubtitle": "這張 SIM 已經從清單刪除，請改選別張",
+  "simDeletedSubtitle": "請改選其他 SIM",
   "simAddTitle": "新增 SIM（手動輸入 IMSI）",
-  "simAddSubtitle": "輸入一次，之後所有設定都能直接選",
   "simLoadFailed": "讀取 SIM 清單失敗。",
   "simNoPhonePermission": "還沒有允許「電話」權限，看不到目前插著的 SIM。",
-  "simShizukuNote": "指定單一張 SIM 需要 Shizuku：Android 不讓一般 App 讀取 SIM 的識別資料，要透過 Shizuku 取得。{hint}也可以改用「新增 SIM（手動輸入 IMSI）」，輸入一次就好。",
+  "simShizukuNote": "指定單一 SIM 需要 Shizuku，或手動輸入 IMSI。{hint}",
   "@simShizukuNote": {
     "placeholders": {
       "hint": {
@@ -304,9 +284,9 @@
       }
     }
   },
-  "simShizukuHintNotInstalled": "目前手機上沒有安裝。",
-  "simShizukuHintNotRunning": "目前已安裝但沒有執行。",
-  "simShizukuHintNoPermission": "目前還沒允許本 App。",
+  "simShizukuHintNotInstalled": "目前未安裝 Shizuku。",
+  "simShizukuHintNotRunning": "Shizuku 目前沒有執行。",
+  "simShizukuHintNoPermission": "Shizuku 尚未允許 Lowbeam。",
   "simViewShizuku": "查看 Shizuku 狀態",
   "pickerTitle": "選擇應用",
   "pickerTitleCount": "選擇應用（已選 {count} 項）",
@@ -326,8 +306,6 @@
       }
     }
   },
-  "pickerTetheringSubtitle": "分享給其他裝置的流量（tethering）",
-  "pickerRemovedSubtitle": "已經解除安裝的應用留下的流量（removed）",
   "pickerNoMatch": "沒有符合的應用",
   "pickerNoApps": "沒有找到已安裝的應用",
   "pickerSharedUid": "共用同一個 UID：{names}",
@@ -338,7 +316,7 @@
       }
     }
   },
-  "pickerUsageHint": "用量為 {range}（不套用來源篩選），依用量排序。",
+  "pickerUsageHint": "依 {range} 的用量排序",
   "@pickerUsageHint": {
     "placeholders": {
       "range": {
@@ -348,13 +326,13 @@
   },
   "simDialogTitleNew": "新增 SIM",
   "simDialogTitleEdit": "修改 SIM",
-  "simDialogIntro": "輸入 SIM 的 IMSI（用戶識別碼），系統的流量統計就是靠它區分是哪一張卡。只要輸入一次，存好之後所有觀察設定都能直接選，也不需要 Shizuku。只會存在這支手機裡。",
+  "simDialogIntro": "IMSI 只會存在這支手機裡。",
   "simDialogNameLabel": "名稱（選填）",
   "simDialogNameHint": "例如：日本主卡、旅遊 SIM",
   "simDialogImsiLabel": "IMSI（14–15 位數字）",
   "simDialogImsiError": "應為 14–15 位數字",
   "simDialogHowTitle": "怎麼找到 IMSI？",
-  "simDialogHowBody": "沒有一個所有手機都通用的位置，下面是常見的幾種，依機型不一定有：\n1. 打開撥號畫面，輸入 *#*#4636#*#*（有些機型打完就會跳出，有些要再按撥號鍵），進入「手機資訊」，看有沒有 IMSI 或「訂閱者 ID」。\n2. 設定 → 關於手機 →「SIM 卡狀態」（或「SIM 卡資訊」），有些廠牌會列出 IMSI。\n3. 電信業者的 App 或客服。\n\n如果以上都找不到，就只能改用 Shizuku 讓 App 自己讀取。\n\nIMSI 開頭是 3 碼國碼（台灣 466、日本 440 / 441）加 2–3 碼電信代碼，共 15 碼。",
+  "simDialogHowBody": "依機型而定，可以試試：\n1. 撥號畫面輸入 *#*#4636#*#*（可能要按撥號鍵），在「手機資訊」找 IMSI 或「訂閱者 ID」。\n2. 設定 → 關於手機 →「SIM 卡狀態」。\n3. 電信業者的 App 或客服。\n\n都找不到時，請改用 Shizuku。\n\nIMSI 開頭是國碼（台灣 466、日本 440／441）。",
   "simDialogVerify": "驗證（查近 90 天）",
   "simVerifyOk": "查到近 90 天共 {total}，看起來正確。",
   "@simVerifyOk": {
@@ -364,7 +342,7 @@
       }
     }
   },
-  "simVerifyZero": "查到 0 B。可能是 IMSI 輸入錯誤，也可能這張卡近 90 天沒有用過行動數據。",
+  "simVerifyZero": "查到 0 B。IMSI 可能有誤，或這張卡近 90 天沒用過行動數據。",
   "simVerifyMismatch": "\n注意：目前插著的 SIM 和這個 IMSI 不是同一家電信。",
   "simVerifyError": "驗證失敗：{error}",
   "@simVerifyError": {
@@ -382,8 +360,8 @@
       }
     }
   },
-  "simDialogDeleteUnused": "會從已儲存的 SIM 刪除，無法復原。",
-  "simDialogDeleteUsed": "有 {count} 組觀察設定正在使用這張 SIM，刪除後它們會顯示「這張 SIM 已被刪除」，需要重新選擇。",
+  "simDialogDeleteUnused": "刪除後無法復原。",
+  "simDialogDeleteUsed": "有 {count} 組設定正在使用這張 SIM，刪除後需重新選擇。",
   "@simDialogDeleteUsed": {
     "placeholders": {
       "count": {
@@ -392,8 +370,8 @@
     }
   },
   "statsInfoTitle": "關於這些數字",
-  "statsInfoGranularity": "系統把流量按時段分格記錄（一格大約 2 小時）。期間的開頭或結尾落在某一格中間時，那一格只按時間比例計入，所以邊緣的數字是估算值。",
-  "statsInfoRetention": "系統只保留約 {days} 天的統計，更早的流量查不到，開始時間早於這個範圍的設定會標示「資料可能不完整」。",
+  "statsInfoGranularity": "系統以約 2 小時為一格記錄流量。期間頭尾不滿一格的部分按時間比例估算。",
+  "statsInfoRetention": "系統只保留約 {days} 天的統計。",
   "@statsInfoRetention": {
     "placeholders": {
       "days": {
@@ -401,9 +379,8 @@
       }
     }
   },
-  "statsInfoRoaming": "是否為漫遊，是依系統當時的判定。熱點分享與已移除的應用會各自獨立計算。",
-  "statsInfoUnits": "各家電信業者換算 GB 的方式不盡相同：有些用 1 GB = 1024 MB，手機的系統設定頁則用 1 GB = 1000 MB。可以在選單的「流量單位」切換，預設 1024。",
-  "statsInfoBilling": "業者計費時是否算入封包標頭、怎麼進位、怎麼切計費日，都和手機端的記錄不同，所以即使進位方式選對了，數字也不會和帳單完全一致。",
+  "statsInfoRoaming": "漫遊依系統判定。",
+  "statsInfoUnits": "業者的計算方式不同，數字可能與帳單不一致。",
   "statsInfoGotIt": "知道了",
   "cardDownload": "下載 {bytes}",
   "@cardDownload": {
@@ -421,7 +398,7 @@
       }
     }
   },
-  "cardCarrierMismatch": "目前插著的 SIM 和這個 IMSI 不是同一家電信，可能已經換卡。",
+  "cardCarrierMismatch": "插著的 SIM 與這個 IMSI 不是同一家電信，可能已換卡。",
   "cardIncomplete": "資料可能不完整（系統只保留約 {days} 天）",
   "@cardIncomplete": {
     "placeholders": {
@@ -431,26 +408,18 @@
     }
   },
   "failUsageAccessTitle": "尚未允許存取使用情況",
-  "failUsageAccessBody": "需要先在系統設定中允許本 App 查看使用情況，才讀得到流量。",
+  "failUsageAccessBody": "請到系統設定開啟權限。",
   "failPhoneTitle": "尚未允許電話權限",
-  "failPhoneBody": "需要「電話」權限才能辨識目前插著的 SIM。",
+  "failPhoneBody": "辨識 SIM 需要這個權限。",
   "failShizukuTitle": "需要 Shizuku",
-  "failShizukuBody": "要分開計算單一張 SIM 的流量，需要 Shizuku。{detail}",
-  "@failShizukuBody": {
-    "placeholders": {
-      "detail": {
-        "type": "String"
-      }
-    }
-  },
   "failShizukuNotInstalled": "手機上還沒有安裝 Shizuku。",
   "failShizukuNotRunning": "Shizuku 目前沒有在執行，請先啟動它。",
   "failShizukuNoPermission": "請在 Shizuku 裡允許本 App。",
   "failShizukuGeneric": "請確認 Shizuku 已啟動並授權本 App。",
   "failSimDeletedTitle": "這張 SIM 已被刪除",
-  "failSimDeletedBody": "這組設定使用的 SIM 已經從「已儲存的 SIM」刪掉了。編輯這組設定，重新選一張。",
+  "failSimDeletedBody": "請編輯設定，重新選擇 SIM。",
   "failSimMissingTitle": "找不到這張 SIM",
-  "failSimMissingBody": "目前沒有插著「{label}」。可能已經拔出或更換，可以編輯這組設定改選別張卡。",
+  "failSimMissingBody": "目前沒有插著「{label}」。",
   "@failSimMissingBody": {
     "placeholders": {
       "label": {
@@ -459,7 +428,7 @@
     }
   },
   "failSimIdTitle": "讀不到這張 SIM 的資料",
-  "failSimIdBody": "請確認 Shizuku 運作正常後再重新整理。{reason}",
+  "failSimIdBody": "請確認 Shizuku 正常運作後重新整理。{reason}",
   "@failSimIdBody": {
     "placeholders": {
       "reason": {

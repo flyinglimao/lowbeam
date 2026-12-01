@@ -3,7 +3,7 @@
 <resources>
     <string name="widget_description">1つの観察設定の通信量</string>
     <string name="widget_pick_title">どの観察設定を表示しますか？</string>
-    <string name="widget_no_config">観察設定がまだありません。Lowbeam を開いて追加してから、もう一度ウィジェットを追加してください。</string>
+    <string name="widget_no_config">先に Lowbeam で観察設定を追加してください。</string>
     <string name="widget_open_app">Lowbeam を開く</string>
     <string name="widget_refresh">再読み込み</string>
     <string name="widget_tap_to_open">タップしてアプリを開く</string>

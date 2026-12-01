@@ -45,7 +45,7 @@ FailureMessage describeFailure(
       };
       return FailureMessage(
         title: l10n.failShizukuTitle,
-        body: l10n.failShizukuBody(detail),
+        body: detail,
         needsPermissionPage: true,
       );
     case UsageErrorCode.simMissing:

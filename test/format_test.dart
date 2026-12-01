@@ -136,8 +136,8 @@ void main() {
     test('英文的單複數', () {
       expect(en.sourceAppCount(1), '1 app');
       expect(en.sourceAppCount(3), '3 apps');
-      expect(en.simDialogDeleteUsed(1), startsWith('1 watch is using'));
-      expect(en.simDialogDeleteUsed(2), startsWith('2 watches are using'));
+      expect(en.simDialogDeleteUsed(1), startsWith('1 watch uses'));
+      expect(en.simDialogDeleteUsed(2), startsWith('2 watches use'));
     });
 
     test('日文', () {
@@ -154,7 +154,7 @@ void main() {
 
     test('三種語言的訊息 key 與 placeholder 一致（缺譯會讓 gen-l10n 報錯）', () {
       for (final l in [zh, en, ja]) {
-        expect(l.homeFootnote, isNotEmpty);
+        expect(l.homeEmptyBody, isNotEmpty);
         expect(l.simVerifyOk('1 GB'), contains('1 GB'));
         expect(l.failSimMissingBody('X'), contains('X'));
       }

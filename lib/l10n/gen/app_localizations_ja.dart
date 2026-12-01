@@ -54,14 +54,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get unit1024Title => '1 GB = 1024 MB（既定）';
 
   @override
-  String get unit1024Subtitle =>
-      '一部の通信事業者（Verizon、mineo など）の計算方法で、事業者アプリの表示に近くなります';
+  String get unit1024Subtitle => '一部の事業者で採用（Verizon、mineo など）';
 
   @override
   String get unit1000Title => '1 GB = 1000 MB';
 
   @override
-  String get unit1000Subtitle => 'Android のシステム設定の通信量と一致します';
+  String get unit1000Subtitle => 'Android のシステム設定と同じ';
 
   @override
   String get homeMenuPermissions => '権限と Shizuku';
@@ -71,9 +70,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get homeAddConfig => '観察設定を追加';
-
-  @override
-  String get homeActionsPrompt => 'この観察設定をどうしますか？';
 
   @override
   String get homeDuplicate => '複製';
@@ -98,11 +94,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeEmptyTitle => '観察設定がまだありません';
 
   @override
-  String get homeEmptyBody => '観察設定は「期間 + 条件」の組み合わせです。例：「毎月1日にリセットされる全通信」。';
-
-  @override
-  String get homeFootnote =>
-      '各観察設定はモバイルデータか Wi-Fi のどちらかを集計します。システムは時間ブロックごとに記録するため、期間の端の数値は時間の割合による推定値です。';
+  String get homeEmptyBody => '例：毎月1日にリセットするモバイルデータ通信量';
 
   @override
   String get permTitleGate => 'はじめに';
@@ -111,22 +103,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get permTitle => '権限と Shizuku';
 
   @override
-  String get permIntro =>
-      'Lowbeam は、端末のシステムが記録している通信量を読み取るだけです。インターネットには接続せず、データをどこにも送信しません。下の2項目は必須です。';
+  String get permIntro => 'Lowbeam はインターネットに接続しません。';
 
   @override
   String get permUsageTitle => '使用状況へのアクセス';
 
   @override
-  String get permUsageDesc =>
-      '端末が記録しているアプリごとの通信量を Lowbeam が読み取れるようにします。システム設定の一覧で Lowbeam を探し、オンにしてください。';
+  String get permUsageDesc => 'アプリごとの通信量を読み取ります。一覧の Lowbeam をオンにしてください。';
 
   @override
   String get permPhoneTitle => '電話';
 
   @override
-  String get permPhoneDesc =>
-      '現在挿入されている SIM を識別するために使います。通話の発信や通話履歴の読み取りは行いません。';
+  String get permPhoneDesc => '挿入中の SIM の識別に使います。発信や通話履歴の読み取りはしません。';
 
   @override
   String get permBadgeGranted => '許可済み';
@@ -141,33 +130,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get permShizukuTitle => 'Shizuku（任意）';
 
   @override
-  String get permShizukuIntro =>
-      '「特定の SIM だけを集計したい」場合にのみ必要です。すべての SIM の合計だけを見るなら無視して構いません。Shizuku を使わずに SIM ごとに集計したい場合は、観察設定で IMSI を手動入力することもできます。';
+  String get permShizukuIntro => '特定の SIM を集計する場合のみ必要です。IMSI の手動入力でも代用できます。';
 
   @override
   String get permShizukuReadyBadge => '利用可能';
 
   @override
-  String get permShizukuReadyDetail => 'Shizuku は動作中で、Lowbeam が許可されています。';
-
-  @override
   String get permShizukuNoPermBadge => '未許可';
-
-  @override
-  String get permShizukuNoPermDetail => 'Shizuku は動作中ですが、Lowbeam はまだ許可されていません。';
 
   @override
   String get permShizukuNotRunningBadge => '停止中';
 
   @override
-  String get permShizukuNotRunningDetail =>
-      'Shizuku はインストールされていますが、起動していません。Shizuku を開き、画面の案内に従って起動してください。';
+  String get permShizukuNotRunningDetail => 'Shizuku を開き、画面の案内に従って起動してください。';
 
   @override
   String get permShizukuNotInstalledBadge => '未インストール';
-
-  @override
-  String get permShizukuNotInstalledDetail => 'この端末に Shizuku が見つかりません。';
 
   @override
   String get permShizukuLearnMore => 'Shizuku について';
@@ -176,12 +154,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get permShizukuOpen => 'Shizuku を開く';
 
   @override
-  String get permNoticePhoneDenied =>
-      'システムはこれ以上確認ダイアログを表示しません。アプリの設定画面の「権限」から「電話」を手動で許可してください。';
+  String get permNoticePhoneDenied => 'アプリの設定の「権限」で「電話」を許可してください。';
 
   @override
-  String get permNoticeShizukuDenied =>
-      '以前に「拒否して今後表示しない」を選択しています。Shizuku を開き、認可の管理でこのアプリを許可してください。';
+  String get permNoticeShizukuDenied => 'Shizuku の認可管理で Lowbeam を許可してください。';
 
   @override
   String get permNoticeShizukuOpenFailed => '開けませんでした。Shizuku を手動で開いてください。';
@@ -190,7 +166,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get permStart => '使い始める';
 
   @override
-  String get permFinishRequired => '上の必須2項目を先に完了してください';
+  String get permFinishRequired => '必須の権限を許可してください';
 
   @override
   String get aboutTitle => 'Lowbeam について';
@@ -201,11 +177,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get aboutTagline => '個人向けの通信量ウォッチャー。無料・オープンソース。';
-
-  @override
-  String get aboutPrivacy =>
-      'このアプリはインターネット（INTERNET）権限を要求せず、システムが記録する通信量の統計を読み取るだけで、データを外部へ送信しません。';
+  String get aboutPrivacy => 'インターネット権限はありません。データは端末の外に送信されません。';
 
   @override
   String get aboutSectionLinks => 'リンク';
@@ -220,23 +192,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get aboutSponsor => '開発者を支援する';
 
   @override
-  String get aboutSponsorSubtitle => 'GitHub Sponsors 経由・完全に任意です';
-
-  @override
   String get aboutSectionLicense => 'ライセンス';
 
   @override
   String get aboutLicenseName => 'GNU GPL v3 のみ';
 
   @override
-  String get aboutLicenseSummary =>
-      'このアプリは自由に使用・研究・改変・再配布できます。改変版を配布する場合は、同じライセンスでソースコードを公開する必要があります。';
-
-  @override
   String get aboutOssLicenses => 'オープンソースライセンス';
-
-  @override
-  String get aboutOssLicensesSubtitle => '使用している Flutter、Shizuku などのコンポーネント';
 
   @override
   String aboutOpenFailed(String url) {
@@ -271,9 +233,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get networkWifi => 'Wi-Fi（すべて）';
 
   @override
-  String get networkWifiNote => 'すべての Wi-Fi の合計を集計します。';
-
-  @override
   String get editSectionRoaming => 'ローミング';
 
   @override
@@ -286,7 +245,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get editSave => '保存';
 
   @override
-  String get editPeriodInvalid => '期間の設定に誤りがあります。確認してください。';
+  String get editPeriodInvalid => '期間の設定に誤りがあります';
 
   @override
   String get editPickAtLeastOne => 'アプリまたは特別項目を1つ以上選択してください';
@@ -364,8 +323,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get zoneHelp =>
-      '請求サイクルのリセット時刻と固定期間の時刻は、このタイムゾーンで計算されます。夏時間には対応していないため、夏時間のある地域では現在のオフセットを選んでください。';
+  String get zoneHelp => '夏時間には対応していません。現在のオフセットを選んでください。';
 
   @override
   String zoneChoice(String example, String offset) {
@@ -403,18 +361,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get editBillingTime => 'リセット時刻';
 
   @override
-  String get editBillingNote =>
-      'その月の日数を超える場合は月末になります（例：31日に設定すると、2月は28日または29日にリセットされます）。';
+  String get editBillingNote => '日数が足りない月は月末になります。';
 
   @override
   String get editRecentPrefix => '直近';
 
   @override
-  String get editRecentSuffix => '日間（現在から遡る）';
+  String get editRecentSuffix => '日間';
 
   @override
   String editWillQuery(String range) {
-    return '現在の照会範囲：$range';
+    return '照会範囲：$range';
   }
 
   @override
@@ -450,18 +407,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get simUnknownReason => '原因不明';
 
   @override
-  String get simOnlyThisCard => 'この SIM の通信量のみ集計します';
-
-  @override
   String get simLoading => '読み込み中…';
 
   @override
   String get simNotDetected => 'この SIM は現在検出されていません';
-
-  @override
-  String simSavedSubtitle(String label) {
-    return '$label · Shizuku 不要';
-  }
 
   @override
   String get simEditTooltip => 'この SIM を編集または削除';
@@ -472,13 +421,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get simDeletedSubtitle => 'この SIM は一覧から削除されました。別の SIM を選択してください。';
+  String get simDeletedSubtitle => '別の SIM を選択してください';
 
   @override
   String get simAddTitle => 'SIM を追加（IMSI を手動入力）';
-
-  @override
-  String get simAddSubtitle => '一度入力すれば、すべての観察設定で選べます';
 
   @override
   String get simLoadFailed => 'SIM の一覧を読み込めませんでした。';
@@ -488,17 +434,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String simShizukuNote(String hint) {
-    return '特定の SIM を指定するには Shizuku が必要です。Android は一般のアプリに SIM の識別情報を読み取らせないため、Shizuku 経由で取得します。$hint代わりに「SIM を追加（IMSI を手動入力）」を使うこともできます（入力は一度だけです）。';
+    return '特定の SIM の指定には、Shizuku か IMSI の手動入力が必要です。$hint';
   }
 
   @override
-  String get simShizukuHintNotInstalled => '現在この端末にはインストールされていません。';
+  String get simShizukuHintNotInstalled => 'Shizuku は未インストールです。';
 
   @override
-  String get simShizukuHintNotRunning => 'インストールされていますが、現在起動していません。';
+  String get simShizukuHintNotRunning => 'Shizuku は停止中です。';
 
   @override
-  String get simShizukuHintNoPermission => 'このアプリはまだ許可されていません。';
+  String get simShizukuHintNoPermission => 'Shizuku で Lowbeam が未許可です。';
 
   @override
   String get simViewShizuku => 'Shizuku の状態を確認';
@@ -520,12 +466,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get pickerTetheringSubtitle => '他の端末に共有した通信（テザリング）';
-
-  @override
-  String get pickerRemovedSubtitle => 'アンインストール済みのアプリが残した通信';
-
-  @override
   String get pickerNoMatch => '一致するアプリがありません';
 
   @override
@@ -538,7 +478,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String pickerUsageHint(String range) {
-    return '$range の使用量です（通信元の絞り込みは適用されません）。使用量の多い順に並べています。';
+    return '$range の使用量順';
   }
 
   @override
@@ -548,8 +488,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get simDialogTitleEdit => 'SIM を編集';
 
   @override
-  String get simDialogIntro =>
-      'SIM の IMSI（加入者識別番号）を入力してください。システムの通信量統計は IMSI でどの SIM かを区別しています。一度入力して保存すれば、以降はすべての観察設定から選べ、Shizuku も不要です。この端末の中にだけ保存されます。';
+  String get simDialogIntro => 'IMSI はこの端末にのみ保存されます。';
 
   @override
   String get simDialogNameLabel => '名前（任意）';
@@ -568,7 +507,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get simDialogHowBody =>
-      'すべての端末で共通の場所はありません。よくある方法を挙げますが、機種によっては使えないことがあります。\n1. ダイヤル画面で *#*#4636#*#* を入力します（入力しただけで開く機種と、発信ボタンを押す必要がある機種があります）。「端末情報」で IMSI または「加入者 ID」を探します。\n2. 設定 → デバイス情報 →「SIM のステータス」（または「SIM 情報」）。メーカーによっては IMSI が表示されます。\n3. 通信事業者のアプリまたはサポート窓口。\n\nどれでも見つからない場合は、Shizuku を使ってアプリに読み取らせる方法しかありません。\n\nIMSI は 3桁の国コード（台湾 466、日本 440 / 441）+ 2〜3桁の事業者コードで始まり、全部で15桁です。';
+      '機種によって異なります。次の方法を試してください。\n1. ダイヤル画面で *#*#4636#*#* を入力し（発信ボタンが必要な場合あり）、「端末情報」で IMSI か「加入者 ID」を探します。\n2. 設定 → デバイス情報 →「SIM のステータス」。\n3. 通信事業者のアプリまたはサポート窓口。\n\n見つからない場合は Shizuku を使ってください。\n\nIMSI は国コード（台湾 466、日本 440 / 441）で始まります。';
 
   @override
   String get simDialogVerify => '確認（直近90日を照会）';
@@ -580,7 +519,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get simVerifyZero =>
-      '0 B でした。IMSI の入力ミスか、この SIM が直近90日間モバイルデータ通信を使っていない可能性があります。';
+      '0 B でした。IMSI が誤っているか、この SIM は直近90日間データ通信をしていません。';
 
   @override
   String get simVerifyMismatch =>
@@ -597,11 +536,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get simDialogDeleteUnused => '保存済みの SIM から削除します。この操作は元に戻せません。';
+  String get simDialogDeleteUnused => 'この操作は元に戻せません。';
 
   @override
   String simDialogDeleteUsed(int count) {
-    return '$count 件の観察設定がこの SIM を使用しています。削除すると「この SIM は削除されました」と表示されるため、選び直す必要があります。';
+    return '$count 件の観察設定がこの SIM を使用中です。削除後は選び直してください。';
   }
 
   @override
@@ -609,24 +548,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get statsInfoGranularity =>
-      'システムは通信量を時間ブロック（約2時間）ごとに記録します。期間の開始や終了がブロックの途中にある場合、そのブロックは時間の割合に応じた分だけ集計されます。そのため端の数値は推定値です。';
+      'システムは約2時間単位で通信量を記録します。期間の最初と最後の端数は時間の割合で推定します。';
 
   @override
   String statsInfoRetention(int days) {
-    return 'システムが保持する統計は約 $days 日分のみで、それより古い通信は照会できません。開始日時がそれより前の観察設定には「データが不完全な可能性があります」と表示されます。';
+    return 'システムの統計の保持期間は約 $days 日です。';
   }
 
   @override
-  String get statsInfoRoaming =>
-      'ローミングかどうかは、通信が発生した時点のシステムの判定に従います。テザリングと削除済みのアプリは、それぞれ別に集計されます。';
+  String get statsInfoRoaming => 'ローミングはシステムの判定に従います。';
 
   @override
-  String get statsInfoUnits =>
-      'GB の換算方法は通信事業者によって異なります。1 GB = 1024 MB の事業者もあれば、Android のシステム設定は 1 GB = 1000 MB です。メニューの「通信量の単位」で切り替えられます（既定は 1024）。';
-
-  @override
-  String get statsInfoBilling =>
-      'パケットヘッダーを含むか、端数の扱い、締め日の区切り方は端末の記録と異なるため、単位を正しく選んでも請求額の数値とは完全には一致しません。';
+  String get statsInfoUnits => '事業者の計算方法は異なるため、請求の数値と一致しないことがあります。';
 
   @override
   String get statsInfoGotIt => 'OK';
@@ -643,7 +576,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get cardCarrierMismatch =>
-      '現在挿入されている SIM はこの IMSI と通信事業者が異なります。SIM が入れ替わった可能性があります。';
+      '挿入中の SIM と IMSI の事業者が異なります。SIM が入れ替わった可能性があります。';
 
   @override
   String cardIncomplete(int days) {
@@ -654,22 +587,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get failUsageAccessTitle => '使用状況へのアクセスが未許可です';
 
   @override
-  String get failUsageAccessBody =>
-      '通信量を読み取るには、先にシステム設定でこのアプリに使用状況へのアクセスを許可してください。';
+  String get failUsageAccessBody => 'システム設定でオンにしてください。';
 
   @override
   String get failPhoneTitle => '電話の権限が未許可です';
 
   @override
-  String get failPhoneBody => '挿入中の SIM を識別するために「電話」権限が必要です。';
+  String get failPhoneBody => 'SIM の識別に必要です。';
 
   @override
   String get failShizukuTitle => 'Shizuku が必要です';
-
-  @override
-  String failShizukuBody(String detail) {
-    return '特定の SIM の通信量だけを集計するには Shizuku が必要です。$detail';
-  }
 
   @override
   String get failShizukuNotInstalled => 'この端末には Shizuku がインストールされていません。';
@@ -687,15 +614,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get failSimDeletedTitle => 'この SIM は削除されました';
 
   @override
-  String get failSimDeletedBody =>
-      'この観察設定で使っている SIM は「保存済みの SIM」から削除されました。観察設定を編集して、別の SIM を選び直してください。';
+  String get failSimDeletedBody => '観察設定を編集して SIM を選び直してください。';
 
   @override
   String get failSimMissingTitle => 'この SIM が見つかりません';
 
   @override
   String failSimMissingBody(String label) {
-    return '「$label」は現在挿入されていません。取り外された、または交換された可能性があります。観察設定を編集して別の SIM を選択できます。';
+    return '「$label」は挿入されていません。';
   }
 
   @override
@@ -703,7 +629,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String failSimIdBody(String reason) {
-    return 'Shizuku が正常に動作していることを確認してから、再読み込みしてください。$reason';
+    return 'Shizuku の動作を確認して再読み込みしてください。$reason';
   }
 
   @override

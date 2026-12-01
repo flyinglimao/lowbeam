@@ -180,7 +180,7 @@ void main() {
     expect(find.text('流量來源'), findsOneWidget);
     expect(find.text('SIM 1 · Docomo'), findsOneWidget);
     expect(find.text('需要 Shizuku'), findsOneWidget);
-    expect(find.textContaining('指定單一張 SIM 需要 Shizuku'), findsOneWidget);
+    expect(find.textContaining('指定單一 SIM 需要 Shizuku'), findsOneWidget);
 
     final tile = tester.widget<RadioListTile<String>>(
       find.widgetWithText(RadioListTile<String>, 'SIM 1 · Docomo'),
@@ -362,7 +362,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(TextButton, '刪除'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('有 1 組觀察設定正在使用'), findsOneWidget);
+    expect(find.textContaining('有 1 組設定正在使用'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, '刪除'));
     await tester.pumpAndSettle();
     expect(controller.savedSims, isEmpty);
@@ -379,7 +379,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('驗證（查近 90 天）'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('可能是 IMSI 輸入錯誤'), findsOneWidget);
+    expect(find.textContaining('IMSI 可能有誤'), findsOneWidget);
   });
 
   testWidgets('手動 IMSI 與目前插著的卡電信商不同時，卡片顯示提醒', (tester) async {
@@ -391,7 +391,7 @@ void main() {
       api: api,
       configs: [monthly.copyWith(sim: SimSelection.manual('440101234567890'))],
     );
-    expect(find.textContaining('可能已經換卡'), findsOneWidget);
+    expect(find.textContaining('可能已換卡'), findsOneWidget);
     expect(find.text('IMSI …7890'), findsOneWidget);
   });
 

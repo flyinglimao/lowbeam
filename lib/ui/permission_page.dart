@@ -250,23 +250,14 @@ class _ShizukuCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final l10n = context.l10n;
-    final (String badge, String detail) = switch (status) {
-      ShizukuStatus.ready => (
-        l10n.permShizukuReadyBadge,
-        l10n.permShizukuReadyDetail,
-      ),
-      ShizukuStatus.noPermission => (
-        l10n.permShizukuNoPermBadge,
-        l10n.permShizukuNoPermDetail,
-      ),
+    final (String badge, String? detail) = switch (status) {
+      ShizukuStatus.ready => (l10n.permShizukuReadyBadge, null),
+      ShizukuStatus.noPermission => (l10n.permShizukuNoPermBadge, null),
       ShizukuStatus.notRunning => (
         l10n.permShizukuNotRunningBadge,
         l10n.permShizukuNotRunningDetail,
       ),
-      ShizukuStatus.notInstalled => (
-        l10n.permShizukuNotInstalledBadge,
-        l10n.permShizukuNotInstalledDetail,
-      ),
+      ShizukuStatus.notInstalled => (l10n.permShizukuNotInstalledBadge, null),
     };
     return SurfaceCard(
       child: Padding(
@@ -289,13 +280,15 @@ class _ShizukuCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(l10n.permShizukuIntro, style: theme.textTheme.bodyMedium),
-            const SizedBox(height: 4),
-            Text(
-              detail,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: scheme.onSurfaceVariant,
+            if (detail != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                detail,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
               ),
-            ),
+            ],
             const SizedBox(height: 8),
             Wrap(
               alignment: WrapAlignment.end,

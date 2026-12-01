@@ -54,15 +54,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unit1024Title => '1 GB = 1024 MB (default)';
 
   @override
-  String get unit1024Subtitle =>
-      'Used by some carriers (e.g. Verizon, mineo); closer to the usage their apps show';
+  String get unit1024Subtitle => 'Used by some carriers (e.g. Verizon, mineo)';
 
   @override
   String get unit1000Title => '1 GB = 1000 MB';
 
   @override
-  String get unit1000Subtitle =>
-      'Matches the figures in Android’s system settings';
+  String get unit1000Subtitle => 'Matches Android’s system settings';
 
   @override
   String get homeMenuPermissions => 'Permissions & Shizuku';
@@ -72,9 +70,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeAddConfig => 'New watch';
-
-  @override
-  String get homeActionsPrompt => 'What would you like to do with this watch?';
 
   @override
   String get homeDuplicate => 'Duplicate';
@@ -100,11 +95,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeEmptyBody =>
-      'A watch is a period plus some conditions, for example “all traffic since the 1st of each month”.';
-
-  @override
-  String get homeFootnote =>
-      'Each watch counts either mobile data or Wi-Fi. Android records usage in time blocks, so figures at the edges of a period are pro-rated estimates.';
+      'For example: mobile data that resets on the 1st of each month';
 
   @override
   String get permTitleGate => 'Before you start';
@@ -113,22 +104,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permTitle => 'Permissions & Shizuku';
 
   @override
-  String get permIntro =>
-      'Lowbeam only reads the data usage that your phone’s system already records. It never connects to the internet and never sends your data anywhere. The two items below are required.';
+  String get permIntro => 'Lowbeam never connects to the internet.';
 
   @override
   String get permUsageTitle => 'Usage access';
 
   @override
   String get permUsageDesc =>
-      'Lets Lowbeam read the per-app traffic your phone records. Find Lowbeam in the system settings list and turn it on.';
+      'Used to read each app’s data usage. Find Lowbeam in the list and turn it on.';
 
   @override
   String get permPhoneTitle => 'Phone';
 
   @override
   String get permPhoneDesc =>
-      'Used to tell which SIM cards are currently inserted. It never makes calls or reads call history.';
+      'Used to identify inserted SIMs. It never makes calls or reads call history.';
 
   @override
   String get permBadgeGranted => 'Allowed';
@@ -144,35 +134,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permShizukuIntro =>
-      'Only needed if you want to count a single SIM separately. If you only look at all SIMs combined, you can ignore it. If you want per-SIM numbers without Shizuku, you can enter the IMSI manually in a watch’s settings.';
+      'Only needed to count a single SIM. You can enter its IMSI manually instead.';
 
   @override
   String get permShizukuReadyBadge => 'Ready';
 
   @override
-  String get permShizukuReadyDetail =>
-      'Shizuku is running and Lowbeam is allowed.';
-
-  @override
   String get permShizukuNoPermBadge => 'Not allowed yet';
-
-  @override
-  String get permShizukuNoPermDetail =>
-      'Shizuku is running, but Lowbeam isn’t allowed yet.';
 
   @override
   String get permShizukuNotRunningBadge => 'Not running';
 
   @override
   String get permShizukuNotRunningDetail =>
-      'Shizuku is installed but not running. Open it and follow its instructions to start it.';
+      'Open Shizuku and follow its instructions to start it.';
 
   @override
   String get permShizukuNotInstalledBadge => 'Not installed';
-
-  @override
-  String get permShizukuNotInstalledDetail =>
-      'Shizuku isn’t installed on this phone.';
 
   @override
   String get permShizukuLearnMore => 'About Shizuku';
@@ -182,11 +160,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permNoticePhoneDenied =>
-      'Android won’t ask again. Open the app’s settings page, go to “Permissions” and allow “Phone” manually.';
+      'Allow “Phone” under “Permissions” in the app’s settings.';
 
   @override
   String get permNoticeShizukuDenied =>
-      'You previously chose “Deny and don’t ask again”. Open Shizuku and allow this app in its authorization management.';
+      'Allow Lowbeam in Shizuku’s authorization management.';
 
   @override
   String get permNoticeShizukuOpenFailed =>
@@ -196,8 +174,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permStart => 'Get started';
 
   @override
-  String get permFinishRequired =>
-      'Complete the two required items above first';
+  String get permFinishRequired => 'Allow the required permissions first';
 
   @override
   String get aboutTitle => 'About Lowbeam';
@@ -208,12 +185,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get aboutTagline =>
-      'A personal data usage watcher. Free and open source.';
-
-  @override
   String get aboutPrivacy =>
-      'This app doesn’t request the INTERNET permission. It only reads the usage statistics your system records and never sends any data out.';
+      'No internet permission. Your data stays on your phone.';
 
   @override
   String get aboutSectionLinks => 'Links';
@@ -228,25 +201,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutSponsor => 'Sponsor the author';
 
   @override
-  String get aboutSponsorSubtitle =>
-      'Through GitHub Sponsors — entirely optional';
-
-  @override
   String get aboutSectionLicense => 'License';
 
   @override
   String get aboutLicenseName => 'GNU GPL v3 only';
 
   @override
-  String get aboutLicenseSummary =>
-      'You are free to use, study, modify and share this app. If you distribute a modified version, you must release its source code under the same license.';
-
-  @override
   String get aboutOssLicenses => 'Open-source licenses';
-
-  @override
-  String get aboutOssLicensesSubtitle =>
-      'Flutter, Shizuku and other components used';
 
   @override
   String aboutOpenFailed(String url) {
@@ -281,9 +242,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get networkWifi => 'Wi-Fi (all)';
 
   @override
-  String get networkWifiNote => 'Counts all Wi-Fi networks combined.';
-
-  @override
   String get editSectionRoaming => 'Roaming';
 
   @override
@@ -296,8 +254,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editSave => 'Save';
 
   @override
-  String get editPeriodInvalid =>
-      'The period settings are invalid. Please check them.';
+  String get editPeriodInvalid => 'Invalid period';
 
   @override
   String get editPickAtLeastOne => 'Select at least one app or special item';
@@ -387,8 +344,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get zoneHelp =>
-      'Billing-cycle reset times and fixed-range times are calculated in this time zone. Daylight saving time isn’t handled; in regions that use it, choose the offset currently in effect.';
+  String get zoneHelp => 'No daylight saving time. Choose the current offset.';
 
   @override
   String zoneChoice(String example, String offset) {
@@ -426,18 +382,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editBillingTime => 'Reset time';
 
   @override
-  String get editBillingNote =>
-      'If the day is past the end of the month, the last day is used (for example, day 31 resets on the 28th or 29th in February).';
+  String get editBillingNote => 'Shorter months use their last day.';
 
   @override
   String get editRecentPrefix => 'Last';
 
   @override
-  String get editRecentSuffix => 'days (counting back from now)';
+  String get editRecentSuffix => 'days';
 
   @override
   String editWillQuery(String range) {
-    return 'Will query: $range';
+    return 'Range: $range';
   }
 
   @override
@@ -479,18 +434,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get simUnknownReason => 'unknown reason';
 
   @override
-  String get simOnlyThisCard => 'Counts traffic from this SIM only';
-
-  @override
   String get simLoading => 'Loading…';
 
   @override
   String get simNotDetected => 'This SIM isn’t currently detected';
-
-  @override
-  String simSavedSubtitle(String label) {
-    return '$label · No Shizuku needed';
-  }
 
   @override
   String get simEditTooltip => 'Edit or delete this SIM';
@@ -501,14 +448,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get simDeletedSubtitle =>
-      'This SIM was removed from the list. Please pick another one.';
+  String get simDeletedSubtitle => 'Pick another SIM';
 
   @override
   String get simAddTitle => 'Add a SIM (enter IMSI manually)';
-
-  @override
-  String get simAddSubtitle => 'Enter it once, then pick it in any watch';
 
   @override
   String get simLoadFailed => 'Couldn’t load the SIM list.';
@@ -519,19 +462,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String simShizukuNote(String hint) {
-    return 'Picking a single SIM needs Shizuku: Android doesn’t let regular apps read a SIM’s identifiers, so they have to be read through Shizuku. ${hint}You can also use “Add a SIM (enter IMSI manually)” instead — you only enter it once.';
+    return 'Picking a single SIM needs Shizuku or a manually entered IMSI. $hint';
   }
 
   @override
-  String get simShizukuHintNotInstalled =>
-      'It isn’t installed on this phone right now. ';
+  String get simShizukuHintNotInstalled => 'Shizuku isn’t installed.';
 
   @override
-  String get simShizukuHintNotRunning =>
-      'It’s installed but not running right now. ';
+  String get simShizukuHintNotRunning => 'Shizuku isn’t running.';
 
   @override
-  String get simShizukuHintNoPermission => 'It hasn’t allowed this app yet. ';
+  String get simShizukuHintNoPermission =>
+      'Shizuku hasn’t allowed Lowbeam yet.';
 
   @override
   String get simViewShizuku => 'View Shizuku status';
@@ -553,14 +495,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get pickerTetheringSubtitle =>
-      'Traffic shared with other devices (tethering)';
-
-  @override
-  String get pickerRemovedSubtitle =>
-      'Traffic left behind by apps that have since been uninstalled';
-
-  @override
   String get pickerNoMatch => 'No matching apps';
 
   @override
@@ -573,7 +507,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String pickerUsageHint(String range) {
-    return 'Usage for $range (source filter not applied), sorted by usage.';
+    return 'Sorted by usage for $range';
   }
 
   @override
@@ -583,8 +517,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get simDialogTitleEdit => 'Edit SIM';
 
   @override
-  String get simDialogIntro =>
-      'Enter the SIM’s IMSI (subscriber identity). Android’s traffic statistics use it to tell cards apart. Enter it once, and every watch can pick it afterwards — no Shizuku needed. It is stored only on this phone.';
+  String get simDialogIntro => 'The IMSI is stored only on this phone.';
 
   @override
   String get simDialogNameLabel => 'Name (optional)';
@@ -603,7 +536,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get simDialogHowBody =>
-      'There is no location that works on every phone. These are common ones, and not every model has them:\n1. Open the dialer and enter *#*#4636#*#* (some phones open it right away, others need you to press the call button), then go to “Phone information” and look for IMSI or “Subscriber ID”.\n2. Settings → About phone → “SIM status” (or “SIM card info”). Some brands list the IMSI there.\n3. Your carrier’s app or customer support.\n\nIf you can’t find it in any of these, use Shizuku so the app can read it itself.\n\nAn IMSI starts with a 3-digit country code (Taiwan 466, Japan 440 / 441) followed by a 2–3 digit carrier code, 15 digits in total.';
+      'It depends on the phone. Try:\n1. Dial *#*#4636#*#* (you may need to press call) and look for IMSI or “Subscriber ID” under “Phone information”.\n2. Settings → About phone → “SIM status”.\n3. Your carrier’s app or support.\n\nIf you can’t find it, use Shizuku.\n\nAn IMSI starts with the country code (Taiwan 466, Japan 440 / 441).';
 
   @override
   String get simDialogVerify => 'Verify (check last 90 days)';
@@ -615,7 +548,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get simVerifyZero =>
-      'Found 0 B. The IMSI may be wrong, or this SIM may not have used mobile data in the last 90 days.';
+      'Found 0 B. The IMSI may be wrong, or this SIM hasn’t used mobile data in 90 days.';
 
   @override
   String get simVerifyMismatch =>
@@ -632,18 +565,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get simDialogDeleteUnused =>
-      'It will be removed from your saved SIMs. This can’t be undone.';
+  String get simDialogDeleteUnused => 'This can’t be undone.';
 
   @override
   String simDialogDeleteUsed(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count watches are',
-      one: '1 watch is',
+      other: '$count watches use',
+      one: '1 watch uses',
     );
-    return '$_temp0 using this SIM. After deleting it, they will show “This SIM was deleted” and you’ll need to pick another one.';
+    return '$_temp0 this SIM. You’ll need to pick another one.';
   }
 
   @override
@@ -651,24 +583,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statsInfoGranularity =>
-      'Android records traffic in time blocks (about 2 hours each). When a period starts or ends partway through a block, only a share of that block proportional to the time is counted, so figures at the edges are estimates.';
+      'Android records traffic in blocks of about 2 hours. Partial blocks at the start and end of a period are estimated in proportion to time.';
 
   @override
   String statsInfoRetention(int days) {
-    return 'Android keeps statistics for only about $days days, so older traffic can’t be queried. Watches that start earlier than that are marked “Data may be incomplete”.';
+    return 'Android keeps only about $days days of statistics.';
   }
 
   @override
-  String get statsInfoRoaming =>
-      'Whether traffic counts as roaming is decided by Android at the time it happened. Tethering and uninstalled apps are counted separately.';
+  String get statsInfoRoaming => 'Roaming is determined by Android.';
 
   @override
   String get statsInfoUnits =>
-      'Carriers don’t all convert to GB the same way: some use 1 GB = 1024 MB, while Android’s system settings use 1 GB = 1000 MB. You can switch under “Data units” in the menu; the default is 1024.';
-
-  @override
-  String get statsInfoBilling =>
-      'Carriers may differ from your phone in whether they count packet headers, how they round and when the billing day starts, so even with the right unit the numbers won’t exactly match your bill.';
+      'Carriers count differently, so numbers may not match your bill.';
 
   @override
   String get statsInfoGotIt => 'Got it';
@@ -685,7 +612,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cardCarrierMismatch =>
-      'The inserted SIM belongs to a different carrier than this IMSI — the card may have been swapped.';
+      'The inserted SIM’s carrier doesn’t match this IMSI. The card may have been swapped.';
 
   @override
   String cardIncomplete(int days) {
@@ -696,23 +623,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get failUsageAccessTitle => 'Usage access isn’t allowed yet';
 
   @override
-  String get failUsageAccessBody =>
-      'Allow this app to access usage data in the system settings first, otherwise traffic can’t be read.';
+  String get failUsageAccessBody => 'Turn it on in system settings.';
 
   @override
   String get failPhoneTitle => 'Phone permission isn’t allowed yet';
 
   @override
-  String get failPhoneBody =>
-      'The “Phone” permission is needed to identify the SIMs that are inserted.';
+  String get failPhoneBody => 'It’s needed to identify SIMs.';
 
   @override
   String get failShizukuTitle => 'Shizuku required';
-
-  @override
-  String failShizukuBody(String detail) {
-    return 'Counting a single SIM’s traffic separately requires Shizuku. $detail';
-  }
 
   @override
   String get failShizukuNotInstalled =>
@@ -733,15 +653,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get failSimDeletedTitle => 'This SIM was deleted';
 
   @override
-  String get failSimDeletedBody =>
-      'The SIM used by this watch was deleted from your saved SIMs. Edit the watch and pick another one.';
+  String get failSimDeletedBody => 'Edit the watch and pick another SIM.';
 
   @override
   String get failSimMissingTitle => 'Can’t find this SIM';
 
   @override
   String failSimMissingBody(String label) {
-    return '“$label” isn’t inserted right now. It may have been removed or swapped. You can edit this watch to pick a different SIM.';
+    return '“$label” isn’t inserted.';
   }
 
   @override

@@ -24,8 +24,6 @@ Future<void> showStatsInfoDialog(BuildContext context) {
               Text(l10n.statsInfoRoaming),
               const SizedBox(height: 12),
               Text(l10n.statsInfoUnits),
-              const SizedBox(height: 12),
-              Text(l10n.statsInfoBilling),
             ],
           ),
         ),

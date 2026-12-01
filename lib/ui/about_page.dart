@@ -93,8 +93,6 @@ class _AboutPageState extends State<AboutPage> {
                   ),
                 ],
                 const SizedBox(height: 12),
-                Text(l10n.aboutTagline, style: theme.textTheme.bodyMedium),
-                const SizedBox(height: 8),
                 Text(
                   l10n.aboutPrivacy,
                   style: theme.textTheme.bodySmall?.copyWith(
@@ -129,7 +127,7 @@ class _AboutPageState extends State<AboutPage> {
                     color: LowbeamColors.of(context).roamingFg,
                   ),
                   title: Text(l10n.aboutSponsor),
-                  subtitle: Text(l10n.aboutSponsorSubtitle),
+                  subtitle: const Text(kSponsorUrl),
                   trailing: const Icon(Icons.open_in_new_rounded, size: 18),
                   onTap: () => _open(kSponsorUrl),
                 ),
@@ -144,13 +142,10 @@ class _AboutPageState extends State<AboutPage> {
                 ListTile(
                   leading: const Icon(Icons.balance_rounded),
                   title: Text(l10n.aboutLicenseName),
-                  subtitle: Text(l10n.aboutLicenseSummary),
-                  isThreeLine: true,
                 ),
                 ListTile(
                   leading: const Icon(Icons.description_outlined),
                   title: Text(l10n.aboutOssLicenses),
-                  subtitle: Text(l10n.aboutOssLicensesSubtitle),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: _showLicenses,
                 ),
