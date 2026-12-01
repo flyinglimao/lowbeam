@@ -165,6 +165,8 @@ GitHub 上的 `play` environment 只允許從 `main` 執行，Google 端也只�
 
 AAB 是 Actions artifact，過期後要重跑 release run。
 
+App 在 Play 上還沒發布過任何版本時（草稿 App），`status` 只能選 `draft`，選 `completed` 會失敗（`Only releases with status draft may be created on draft app.`）。上傳後到 Console 送出該版本。
+
 ## 方案分享連結
 
 格式：`https://lowbeam.limaois.me/add#v=1&…`（`lowbeam://add#…` 也接受）。解析與產生都在 `lib/logic/plan_link.dart`。
