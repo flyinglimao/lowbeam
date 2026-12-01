@@ -1,7 +1,9 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/l10n.dart';
 import '../logic/format.dart';
+import '../logic/plan_link.dart';
 import '../models/watch_config.dart';
 import '../state/app_controller.dart';
 import 'about_page.dart';
@@ -42,6 +44,7 @@ class HomePage extends StatelessWidget {
   Future<void> _showActions(BuildContext context, WatchConfig config) async {
     final l10n = context.l10n;
     final displayName = config.name.isEmpty ? l10n.commonUnnamed : config.name;
+    final link = buildPlanLink(config, controller.now());
     final action = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
@@ -55,6 +58,12 @@ class HomePage extends StatelessWidget {
               title: Text(l10n.homeDuplicate),
               onTap: () => Navigator.pop(context, 'copy'),
             ),
+            if (link != null)
+              ListTile(
+                leading: const Icon(Icons.link_rounded),
+                title: Text(l10n.homeShare),
+                onTap: () => Navigator.pop(context, 'share'),
+              ),
             ListTile(
               leading: Icon(
                 Icons.delete_outline_rounded,
@@ -72,6 +81,19 @@ class HomePage extends StatelessWidget {
     );
     if (!context.mounted) return;
     switch (action) {
+      case 'share':
+        await Clipboard.setData(ClipboardData(text: link!));
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                planLinkDropsConditions(config)
+                    ? l10n.shareCopiedPartial
+                    : l10n.shareCopied,
+              ),
+            ),
+          );
+        }
       case 'copy':
         await controller.duplicate(
           config.id,

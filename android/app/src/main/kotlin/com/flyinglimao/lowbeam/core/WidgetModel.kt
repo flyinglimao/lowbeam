@@ -26,6 +26,9 @@ data class WidgetState(
     val message: String?,
     /** message 是失敗原因（true）還是附註提醒（false）。 */
     val isFailure: Boolean,
+    /** 有設定額度時的「剩多少／超出多少」。 */
+    val quotaText: String? = null,
+    val overQuota: Boolean = false,
 )
 
 object WidgetModel {
@@ -115,10 +118,20 @@ object WidgetModel {
                     PeriodCalc.isPossiblyIncomplete(period.start, now) -> strings.get(R.string.widget_note_incomplete)
                     else -> null
                 }
+                val used = outcome.rxBytes + outcome.txBytes
+                val quota = Quota.bytes(config.quota, unitBase)
+                val quotaText = quota?.let {
+                    strings.get(
+                        if (used > it) R.string.widget_quota_over else R.string.widget_quota_left,
+                        Formatting.formatBytes(Math.abs(it - used), unitBase),
+                        Formatting.formatBytes(it, unitBase),
+                    )
+                }
                 WidgetState(
                     name, periodText,
-                    Formatting.formatBytes(outcome.rxBytes + outcome.txBytes, unitBase),
+                    Formatting.formatBytes(used, unitBase),
                     chips, note, false,
+                    quotaText, quota != null && used > quota,
                 )
             }
         }

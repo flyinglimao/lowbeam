@@ -12,6 +12,7 @@ sealed interface PeriodSpec {
     data class Fixed(val startMs: Long, val endMs: Long) : PeriodSpec
     data class Billing(val day: Int, val hour: Int, val minute: Int) : PeriodSpec
     data class Recent(val days: Int) : PeriodSpec
+    data class Cycle(val days: Int, val startMs: Long) : PeriodSpec
 }
 
 data class SourceConfig(
@@ -41,7 +42,22 @@ data class WatchConfigModel(
     /** 固定 UTC 偏移（分鐘）；null = 裝置時區。 */
     val utcOffsetMinutes: Int?,
     val network: String = "mobile",
+    /** 流量額度，例如 `1GB`；null = 沒有設定。 */
+    val quota: String? = null,
 )
+
+/** 與 lib/models/watch_config.dart 的 parseQuota / quotaBytes 一致。 */
+object Quota {
+    private val pattern = Regex("""(\d{1,6}(?:\.\d{1,2})?)(MB|GB)""")
+
+    fun bytes(quota: String?, base: Int): Long? {
+        val m = pattern.matchEntire(quota ?: return null) ?: return null
+        val amount = m.groupValues[1].toDouble()
+        if (amount <= 0) return null
+        val unit = base.toLong() * base * if (m.groupValues[2] == "GB") base else 1
+        return Math.round(amount * unit)
+    }
+}
 
 object ConfigJson {
 
@@ -87,6 +103,7 @@ object ConfigJson {
             utcOffsetMinutes = if (o.has("utcOffsetMinutes") && !o.isNull("utcOffsetMinutes"))
                 o.optInt("utcOffsetMinutes").coerceIn(-720, 840) else null,
             network = if (wifi) "wifi" else "mobile",
+            quota = o.optString("quota").takeIf { Quota.bytes(it, 1024) != null },
         )
     }
 
@@ -95,6 +112,9 @@ object ConfigJson {
         return when (o.optString("type")) {
             "fixed" ->
                 if (o.has("start") && o.has("end")) PeriodSpec.Fixed(o.getLong("start"), o.getLong("end"))
+                else PeriodSpec.Billing(1, 0, 0)
+            "cycle" ->
+                if (o.has("start")) PeriodSpec.Cycle(o.optInt("days", 1).coerceIn(1, 3650), o.getLong("start"))
                 else PeriodSpec.Billing(1, 0, 0)
             "recent" -> PeriodSpec.Recent(o.optInt("days", 30).coerceIn(1, 3650))
             else -> PeriodSpec.Billing(

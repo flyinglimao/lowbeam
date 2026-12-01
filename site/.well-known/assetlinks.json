@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.flyinglimao.lowbeam",
+      "sha256_cert_fingerprints": ["3C:9A:00:51:17:0F:0A:24:3B:1B:DC:5C:64:C4:EF:60:F2:FD:7E:AF:64:A7:45:F5:44:67:FD:DF:71:F1:4E:4C"]
+    }
+  }
+]

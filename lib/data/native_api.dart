@@ -307,6 +307,9 @@ abstract class NativeApi {
   /// 這個 App 的版本名稱（versionName）；查不到時回傳 null。
   Future<String?> getAppVersion();
 
+  /// 取走開啟 App 的方案連結（取過就清掉）；沒有的話是 null。
+  Future<String?> takeLink();
+
   /// 使用者選的語言（BCP 47 tag）；空字串代表跟隨系統。
   Future<String> getAppLanguage();
   Future<void> setAppLanguage(String tag);
@@ -387,6 +390,9 @@ class MethodChannelNativeApi implements NativeApi {
   @override
   Future<String?> getAppVersion() =>
       _channel.invokeMethod<String>('getAppVersion');
+
+  @override
+  Future<String?> takeLink() => _channel.invokeMethod<String>('takeLink');
 
   @override
   Future<String> getAppLanguage() async =>

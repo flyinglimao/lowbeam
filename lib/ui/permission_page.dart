@@ -74,7 +74,8 @@ class _PermissionPageState extends State<PermissionPage>
   /// 完成權限引導。第一次使用且還沒有任何設定時，接著建立第一組觀察；
   /// 按返回就是略過，之後不會再自動打開。
   void _start() {
-    final createFirst = !c.onboarded && c.configs.isEmpty;
+    final createFirst =
+        !c.onboarded && c.configs.isEmpty && c.pendingLink == null;
     final navigator = Navigator.of(context);
     c.completeOnboarding();
     if (createFirst) {

@@ -120,6 +120,25 @@ class UsageCard extends StatelessWidget {
                 ],
               ),
             ),
+            if (quotaBytes(config.quota, unitBase) case final quota?)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  result.total > quota
+                      ? l10n.cardQuotaOver(
+                          formatBytes(result.total - quota, base: unitBase),
+                          formatBytes(quota, base: unitBase),
+                        )
+                      : l10n.cardQuotaLeft(
+                          formatBytes(quota - result.total, base: unitBase),
+                          formatBytes(quota, base: unitBase),
+                        ),
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: result.total > quota ? scheme.error : scheme.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
             if (result.carrierMismatch)
               _Note(
                 icon: Icons.sim_card_alert_outlined,

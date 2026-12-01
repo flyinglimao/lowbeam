@@ -15,7 +15,8 @@
 ```
 依你的期間和條件查看流量。
 
-• 帳單週期、最近幾天或固定區間
+• 帳單週期、每 N 天、最近幾天或固定區間
+• 流量額度與剩餘量
 • 行動網路或全部 Wi-Fi
 • 可只算漫遊、熱點分享或指定的應用
 • 指定單一 SIM（需要 Shizuku 或手動輸入 IMSI）
@@ -31,7 +32,8 @@
 ```
 See your data usage by the period and filters you choose.
 
-• Billing cycle, last N days or a fixed range
+• Billing cycle, every N days, last N days or a fixed range
+• Data allowance and what’s left
 • Mobile data or all Wi-Fi
 • Count only roaming, tethering or selected apps
 • A single SIM (needs Shizuku or a manually entered IMSI)
@@ -47,7 +49,8 @@ Numbers come from Android and may differ from your carrier’s bill.
 ```
 期間と条件を指定して通信量を確認できます。
 
-• 請求サイクル、直近の日数、固定期間
+• 請求サイクル、N 日ごと、直近の日数、固定期間
+• データ容量と残量
 • モバイルデータまたはすべての Wi-Fi
 • ローミング、テザリング、指定アプリのみの集計
 • 特定の SIM（Shizuku または IMSI の手動入力が必要）
@@ -66,7 +69,7 @@ Numbers come from Android and may differ from your carrier’s bill.
 | 主題圖片 | `feature-1024x500.png` |
 | 手機螢幕截圖（各語言 2 張） | `screenshots/zh-TW-*.png`、`en-US-*.png`、`ja-JP-*.png` |
 
-截圖用 v0.3.1 正式版在 1080×1920 模擬器拍攝，用量是測試資料。
+截圖用 0.4.0 開發版在 1080×1920 模擬器拍攝，用量是測試資料。
 
 ## 隱私權政策網址
 

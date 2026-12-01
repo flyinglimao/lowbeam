@@ -1081,7 +1081,7 @@ abstract class AppLocalizations {
   /// No description provided for @statsInfoGranularity.
   ///
   /// In zh, this message translates to:
-  /// **'系統以約 2 小時為一格記錄流量。期間頭尾不滿一格的部分按時間比例估算。'**
+  /// **'系統約每 2 小時記一格。期間的起點或過去的終點落在一格中間時，那一格按時間比例估算。'**
   String get statsInfoGranularity;
 
   /// No description provided for @statsInfoRetention.
@@ -1245,6 +1245,114 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'{title}：{body}'**
   String failTitleBody(String body, String title);
+
+  /// No description provided for @periodMonthly.
+  ///
+  /// In zh, this message translates to:
+  /// **'每月'**
+  String get periodMonthly;
+
+  /// No description provided for @periodEveryDays.
+  ///
+  /// In zh, this message translates to:
+  /// **'每 N 天'**
+  String get periodEveryDays;
+
+  /// No description provided for @editCyclePrefix.
+  ///
+  /// In zh, this message translates to:
+  /// **'每'**
+  String get editCyclePrefix;
+
+  /// No description provided for @editCycleSuffix.
+  ///
+  /// In zh, this message translates to:
+  /// **'天重置'**
+  String get editCycleSuffix;
+
+  /// No description provided for @editCycleStart.
+  ///
+  /// In zh, this message translates to:
+  /// **'起算時間'**
+  String get editCycleStart;
+
+  /// No description provided for @periodCycleDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'{days, plural, =1{每天 {time} 重置 · {start} – {end}} other{每 {days} 天 {time} 重置 · {start} – {end}}}'**
+  String periodCycleDesc(int days, String end, String start, String time);
+
+  /// No description provided for @editQuota.
+  ///
+  /// In zh, this message translates to:
+  /// **'流量額度（選填）'**
+  String get editQuota;
+
+  /// No description provided for @editQuotaInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'請輸入大於 0 的數字'**
+  String get editQuotaInvalid;
+
+  /// No description provided for @cardQuotaLeft.
+  ///
+  /// In zh, this message translates to:
+  /// **'剩 {left}／{quota}'**
+  String cardQuotaLeft(String left, String quota);
+
+  /// No description provided for @cardQuotaOver.
+  ///
+  /// In zh, this message translates to:
+  /// **'超出 {over}／{quota}'**
+  String cardQuotaOver(String over, String quota);
+
+  /// No description provided for @templateDaily.
+  ///
+  /// In zh, this message translates to:
+  /// **'每天 1 GB'**
+  String get templateDaily;
+
+  /// No description provided for @templateWeekly.
+  ///
+  /// In zh, this message translates to:
+  /// **'每 7 天'**
+  String get templateWeekly;
+
+  /// No description provided for @templateMonthly.
+  ///
+  /// In zh, this message translates to:
+  /// **'每月'**
+  String get templateMonthly;
+
+  /// No description provided for @editFromLink.
+  ///
+  /// In zh, this message translates to:
+  /// **'來自分享連結，確認內容後再儲存。'**
+  String get editFromLink;
+
+  /// No description provided for @linkInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'連結無法使用。請確認連結完整，並更新 Lowbeam。'**
+  String get linkInvalid;
+
+  /// No description provided for @homeShare.
+  ///
+  /// In zh, this message translates to:
+  /// **'複製分享連結'**
+  String get homeShare;
+
+  /// No description provided for @shareCopied.
+  ///
+  /// In zh, this message translates to:
+  /// **'已複製連結'**
+  String get shareCopied;
+
+  /// No description provided for @shareCopiedPartial.
+  ///
+  /// In zh, this message translates to:
+  /// **'已複製連結，不含 SIM 和指定應用'**
+  String get shareCopiedPartial;
 }
 
 class _AppLocalizationsDelegate

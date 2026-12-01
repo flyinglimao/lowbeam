@@ -24,6 +24,16 @@ object WidgetRenderer {
         views.setTextViewText(R.id.w_total, state.total.orEmpty())
         views.setViewVisibility(R.id.w_total, if (state.total == null) View.GONE else View.VISIBLE)
 
+        if (state.quotaText == null) {
+            views.setViewVisibility(R.id.w_quota, View.GONE)
+        } else {
+            // 超出時換成警示色；每次都要設，RemoteViews 會重用既有的 view。
+            val color = if (state.overQuota) R.color.widget_warning else R.color.widget_text
+            views.setTextViewText(R.id.w_quota, state.quotaText)
+            views.setTextColor(R.id.w_quota, ctx.getColor(color))
+            views.setViewVisibility(R.id.w_quota, View.VISIBLE)
+        }
+
         if (state.message == null) {
             views.setViewVisibility(R.id.w_message, View.GONE)
         } else {

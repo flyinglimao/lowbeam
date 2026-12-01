@@ -35,4 +35,8 @@
     <string name="widget_period_recent_one">直近 %1$d 日間 · %2$s – %3$s</string>
     <string name="widget_period_recent_other">直近 %1$d 日間 · %2$s – %3$s</string>
     <string name="widget_zone_suffix">（%1$s）</string>
+    <string name="widget_period_cycle_one">毎日 %2$s にリセット · %3$s – %4$s</string>
+    <string name="widget_period_cycle_other">%1$d 日ごとの %2$s にリセット · %3$s – %4$s</string>
+    <string name="widget_quota_left">残り %1$s／%2$s</string>
+    <string name="widget_quota_over">%1$s 超過／%2$s</string>
 </resources>

@@ -146,6 +146,46 @@ Dart 端的期間計算（帳單週期、最近 N 天）在 `lib/logic/period_ca
 - 設定被刪掉的 widget 會顯示「這組設定已被刪除」，不會顯示別組的數字。
 - 沒有網路權限、不傳出任何資料；深色模式有對應配色。
 
+## 發布到 Google Play
+
+`.github/workflows/play.yml`，只能手動觸發。它把某個 tag 的 release run 建好的 AAB 上傳到測試軌道；**不能發正式版**。
+
+一次性設定：
+
+1. `gcloud auth login`
+2. `bash scripts/setup-play-wif.sh <GCP 專案 ID>`：啟用 API、建立服務帳號與 Workload Identity Federation，並寫入 repository variable `GCP_WIF_PROVIDER`、`PLAY_SERVICE_ACCOUNT`。不會產生 JSON 金鑰。
+3. Play Console →「使用者和權限」邀請該服務帳號，只加 Lowbeam，只給查看應用程式資訊和發布到測試軌道的權限。
+
+GitHub 上的 `play` environment 只允許從 `main` 執行，Google 端也只接受這個 repo 的 `play` environment。
+
+每次發版：
+
+1. 打 tag 前更新 `distribution/whatsnew/whatsnew-<語言>`（每個最多 500 字）。上傳用的是該 tag 裡的內容。
+2. release run 成功後，到 Actions → play → Run workflow，填 tag 與軌道。第一次先勾 `check_only`，記錄實際的軌道名稱。
+
+AAB 是 Actions artifact，過期後要重跑 release run。
+
+## 方案分享連結
+
+格式：`https://lowbeam.limaois.me/add#v=1&…`（`lowbeam://add#…` 也接受）。解析與產生都在 `lib/logic/plan_link.dart`。
+
+| 參數 | 內容 |
+| --- | --- |
+| `v` | 固定 `1` |
+| `every` / `monthly` / `recent` | 三選一：每 N 天（1–3650）、每月第 N 日（1–31）、最近 N 天 |
+| `time` | 重置時刻 `HH:mm`，預設 `00:00` |
+| `quota` | 例如 `1GB`、`500MB` |
+| `tz` | 例如 `%2B09:00`，必須是時區選單裡有的值 |
+| `name` | 最多 40 字 |
+| `network` / `roaming` / `source` | 和設定檔相同的值；`source` 不接受 `apps` |
+
+例：`https://lowbeam.limaois.me/add#v=1&name=Japan&every=1&quota=1GB&tz=%2B09:00`
+
+- 連結是外部輸入：任何欄位不合法就整個拒絕；只預先填好編輯畫面，按儲存才新增。
+- 不帶 SIM 和指定應用，也沒有「每 N 天」的起算日（預設是最近一次的重置時刻）。固定區間不能分享。
+- 網站在 `site/`：首頁（`index.html`、`en/`、`ja/` 三份靜態頁面，共用 `style.css`，改文案要三份一起改）和分享連結頁 `add/`。沒有建置步驟，本機預覽用 `python3 -m http.server -d site`。推到 `main` 時由 `.github/workflows/pages.yml` 部署。需要：repo 的 Pages 來源設為 GitHub Actions、自訂網域 `lowbeam.limaois.me`、DNS CNAME 指向 `<帳號>.github.io`。
+- Android 只有在 `site/.well-known/assetlinks.json` 的指紋和已安裝 App 的簽章相同時，才會直接用 App 開啟 https 連結。換簽署金鑰（含 Play App Signing）要一起更新。
+
 ## 時區
 
 每組設定可以指定時區（編輯畫面的「期間」區塊），預設是「裝置時區」。
@@ -157,10 +197,12 @@ Dart 端的期間計算（帳單週期、最近 N 天）在 `lib/logic/period_ca
 - 查詢本身用的是絕對時間，時區只影響「週期從哪一刻開始」與畫面顯示。
 
 ## 已知限制
+- **短週期的誤差比較明顯**：Android 17 模擬器上 2 小時的格子對齊 UTC 偶數整點（實機未驗證）。重置時刻落在格子中間時（例如 UTC+9 的 00:00），那一格會按比例分給前後兩天。
 - **數字不會和電信業者的帳單完全一致**：業者是否算入封包標頭、每段連線怎麼進位、怎麼切計費日，都和手機端記錄不同；即使進位方式選對了也會有出入。
 
 - **2 小時粒度**：系統按時段分格記錄流量（一格大約 2 小時）。`querySummary` 對只重疊一部分的格子**按時間比例分攤**
-  （整格計入的是 `queryDetails*`，本 App 沒有用），所以區間開頭與結尾的數字是估算值（App 內有說明）。
+  （整格計入的是 `queryDetails*`，本 App 沒有用）。進行中的那一格以「現在」為格尾（`if (curEnd > now) curEnd = now`），
+  所以查到現在時最新用量不會被打折；只有起點或過去的終點落在格子中間時才是估算值。起點落在格子交界時不需要估算。
   依據是 AOSP 的 [`NetworkStatsHistory.getValues`](https://android.googlesource.com/platform/packages/modules/Connectivity/+/refs/heads/main/framework-t/src/android/net/NetworkStatsHistory.java)；舊版系統與廠商版本沒有另外確認。
   在 Android 17 模擬器上，分 App（UID）統計的 `bucketDuration` 是 7200 秒；新流量不用等滿一格，下一次查詢就看得到。
 - **資料保留期間**：系統只保留約 90 天。開始時間早於 90 天前的設定會標示「資料可能不完整」。

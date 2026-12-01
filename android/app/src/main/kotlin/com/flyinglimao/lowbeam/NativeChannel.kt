@@ -103,6 +103,8 @@ class NativeChannel(
                 result.success(null)
             }
 
+            "takeLink" -> result.success((activity as MainActivity).takeLink())
+
             "getAppLanguage" -> result.success(AppLanguage.get(activity))
 
             "setAppLanguage" -> {

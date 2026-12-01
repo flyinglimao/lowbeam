@@ -10,6 +10,8 @@
 Lowbeam 是 Android 的流量查看工具。設好你在意的期間和條件，打開 App 或看一眼桌面小工具，就知道用了多少。
 它沒有網路權限，也沒有廣告和分析工具；查看流量不會再花你的流量。
 
+**網站：** [lowbeam.limaois.me](https://lowbeam.limaois.me/)
+
 <p align="center">
   <img src="docs/play-assets/screenshots/zh-TW-1.png" width="270" alt="主畫面">
   <img src="docs/play-assets/screenshots/zh-TW-2.png" width="270" alt="編輯畫面">
@@ -18,6 +20,9 @@ Lowbeam 是 Android 的流量查看工具。設好你在意的期間和條件，
 ## 你可以用它來
 
 - **跟著帳單週期算**：設定每月幾號幾點重置。也可以看最近幾天，或指定一段時間。
+- **旅遊方案也能算**：每 N 天重置，例如一天 1 GB。
+- **知道還剩多少**：填入流量額度，就會顯示剩餘或超出的量。
+- **套用和分享方案**：用內建範本快速建立，或把設定分享成連結。
 - **看行動網路或 Wi-Fi**：Wi-Fi 是所有網路的合計。
 - **只看想看的部分**：漫遊、熱點分享，或指定的幾個 App。
 - **分開看 SIM**：只計算其中一張。需要搭配 [Shizuku](https://shizuku.rikka.app/)，或手動輸入一次 SIM 的 IMSI。
@@ -44,7 +49,7 @@ Google Play 版開放報名測試。你需要一支 Android 手機和 Google 帳
 ## 數字準不準？
 
 數字來自 Android 自己的統計，和電信帳單可能不同，扣量請以電信業者為準。
-Android 大約每 2 小時記一筆，所以期間開頭和結尾的數字是估算值。
+Android 約每 2 小時記一格；期間的起點或過去的終點落在一格中間時，那一格是估算值。
 如果和系統設定裡的數字差了一些，可以到選單的「流量單位」切換 1 GB = 1024 MB 或 1000 MB。
 
 ## 隱私

@@ -592,7 +592,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statsInfoGranularity =>
-      'Android records traffic in blocks of about 2 hours. Partial blocks at the start and end of a period are estimated in proportion to time.';
+      'Android records usage in blocks of about 2 hours. If a period starts, or ended in the past, partway through a block, that block is split in proportion to time.';
 
   @override
   String statsInfoRetention(int days) {
@@ -695,4 +695,72 @@ class AppLocalizationsEn extends AppLocalizations {
   String failTitleBody(String body, String title) {
     return '$title: $body';
   }
+
+  @override
+  String get periodMonthly => 'Monthly';
+
+  @override
+  String get periodEveryDays => 'Every N days';
+
+  @override
+  String get editCyclePrefix => 'Resets every';
+
+  @override
+  String get editCycleSuffix => 'days';
+
+  @override
+  String get editCycleStart => 'Starts at';
+
+  @override
+  String periodCycleDesc(int days, String end, String start, String time) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Resets every $days days at $time · $start – $end',
+      one: 'Resets daily at $time · $start – $end',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editQuota => 'Data allowance (optional)';
+
+  @override
+  String get editQuotaInvalid => 'Enter a number above 0';
+
+  @override
+  String cardQuotaLeft(String left, String quota) {
+    return '$left left of $quota';
+  }
+
+  @override
+  String cardQuotaOver(String over, String quota) {
+    return '$over over $quota';
+  }
+
+  @override
+  String get templateDaily => '1 GB a day';
+
+  @override
+  String get templateWeekly => 'Every 7 days';
+
+  @override
+  String get templateMonthly => 'Monthly';
+
+  @override
+  String get editFromLink => 'From a shared link. Check it before saving.';
+
+  @override
+  String get linkInvalid =>
+      'This link can’t be used. Check that it’s complete and update Lowbeam.';
+
+  @override
+  String get homeShare => 'Copy share link';
+
+  @override
+  String get shareCopied => 'Link copied';
+
+  @override
+  String get shareCopiedPartial =>
+      'Link copied without the SIM and selected apps';
 }

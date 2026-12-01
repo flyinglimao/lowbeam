@@ -31,6 +31,8 @@ IMSI 有兩種取得方式：
 
 不分享、不販售、不傳送任何資料。桌面 widget 會在你的桌面顯示設定名稱與用量。App 內的連結由瀏覽器開啟，適用該網站的政策。
 
+分享連結只在你按「複製分享連結」時產生，內容是觀察名稱、期間、額度、時區和篩選條件，不含 SIM、IMSI 或指定的應用。網站（`lowbeam.limaois.me`，包含首頁和分享連結的網頁）沒有分析工具，架在 GitHub Pages；GitHub 可能記錄訪客的 IP 位址等連線資料。`#` 後面的方案內容不會由瀏覽器送給網站伺服器；你把連結傳給別人時，收到的人和傳送用的服務看得到它。
+
 ### 保留與刪除
 
 資料保留到你刪除為止。你可以在 App 內刪除個別設定或已儲存的 SIM；清除 App 資料或解除安裝會刪除 Lowbeam 儲存的全部資料。流量統計由 Android 保存，不受上述操作影響。權限可隨時在系統設定中撤銷。
@@ -65,6 +67,8 @@ The following stays on your device: watches (name, period, time zone, filters, s
 
 No data is shared, sold or transmitted. Home-screen widgets show watch names and usage on your home screen. Links in the app open in your browser and are covered by those sites’ policies.
 
+A share link is created only when you tap “Copy share link”. It contains the watch’s name, period, allowance, time zone and filters, but no SIM, IMSI or selected apps. The website (`lowbeam.limaois.me`, including the home page and the share-link page) has no analytics and is hosted on GitHub Pages; GitHub may log visitors’ IP addresses and similar connection data. Your browser doesn’t send the plan after `#` to the web server; people and services you send the link through can see it.
+
 ### Retention and deletion
 
 Data is kept until you delete it. You can delete individual watches and saved SIMs in the app. Clearing the app’s data or uninstalling it removes everything Lowbeam has stored. Usage statistics are kept by Android and are not affected. You can revoke permissions in system settings at any time.
@@ -98,6 +102,8 @@ IMSI の取得方法は2つあります。
 ### 共有
 
 データの共有、販売、送信は行いません。ホーム画面のウィジェットには設定名と通信量が表示されます。アプリ内のリンクはブラウザで開き、各サイトのポリシーが適用されます。
+
+共有リンクは「共有リンクをコピー」を押したときだけ作成されます。観察設定の名前、期間、容量、タイムゾーン、条件が含まれ、SIM、IMSI、指定したアプリは含まれません。ウェブサイト（`lowbeam.limaois.me`、トップページと共有リンクのページ）に分析ツールはなく、GitHub Pages で公開しています。GitHub が訪問者の IP アドレスなどの接続情報を記録する場合があります。`#` より後のプラン内容は、ブラウザからウェブサーバーに送信されません。リンクを送った相手や送信に使うサービスは内容を確認できます。
 
 ### 保持と削除
 

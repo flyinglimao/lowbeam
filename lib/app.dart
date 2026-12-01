@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import 'l10n/l10n.dart';
+import 'logic/plan_link.dart';
 import 'state/app_controller.dart';
+import 'ui/config_edit_page.dart';
 import 'ui/home_page.dart';
 import 'ui/permission_page.dart';
 import 'ui/theme.dart';
@@ -29,6 +31,35 @@ class _LowbeamAppState extends State<LowbeamApp> with WidgetsBindingObserver {
 
   Timer? _ticker;
 
+  final _navigator = GlobalKey<NavigatorState>();
+  final _messenger = GlobalKey<ScaffoldMessengerState>();
+
+  /// App 準備好（權限引導也過了）才打開連結帶來的設定。
+  void _maybeOpenLink() {
+    if (!c.initialized || c.needsPermissionGate || c.pendingLink == null) {
+      return;
+    }
+    final link = c.consumeLink()!;
+    // 等這一輪畫面換好（例如剛離開權限引導）再推新頁面。
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final navigator = _navigator.currentState;
+      if (navigator == null) return;
+      final config = parsePlanLink(link, c.now());
+      if (config == null) {
+        _messenger.currentState?.showSnackBar(
+          SnackBar(content: Text(navigator.context.l10n.linkInvalid)),
+        );
+        return;
+      }
+      navigator.push(
+        MaterialPageRoute<void>(
+          builder: (_) => ConfigEditPage(controller: c, fromLink: config),
+        ),
+      );
+    });
+    WidgetsBinding.instance.scheduleFrame();
+  }
+
   void _startTicker() {
     _ticker?.cancel();
     _ticker = Timer.periodic(kForegroundRefreshInterval, (_) {
@@ -42,6 +73,7 @@ class _LowbeamAppState extends State<LowbeamApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    c.addListener(_maybeOpenLink);
     c.init();
     _startTicker();
   }
@@ -50,6 +82,7 @@ class _LowbeamAppState extends State<LowbeamApp> with WidgetsBindingObserver {
   void dispose() {
     _ticker?.cancel();
     WidgetsBinding.instance.removeObserver(this);
+    c.removeListener(_maybeOpenLink);
     super.dispose();
   }
 
@@ -59,6 +92,7 @@ class _LowbeamAppState extends State<LowbeamApp> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       if (c.initialized) {
         c.loadLanguage();
+        c.loadLink();
         c.refresh();
       }
       _startTicker();
@@ -74,6 +108,8 @@ class _LowbeamAppState extends State<LowbeamApp> with WidgetsBindingObserver {
     return ListenableBuilder(
       listenable: c,
       builder: (context, _) => MaterialApp(
+        navigatorKey: _navigator,
+        scaffoldMessengerKey: _messenger,
         title: 'Lowbeam',
         debugShowCheckedModeBanner: false,
         locale:

@@ -71,6 +71,16 @@ object Formatting {
                 monthDay(resolved.start, nowYear, zone),
                 monthDay(end, nowYear, zone),
             )
+            is PeriodSpec.Cycle -> {
+                val anchor = Instant.ofEpochMilli(spec.startMs).atZone(zone)
+                strings.get(
+                    if (spec.days == 1) R.string.widget_period_cycle_one else R.string.widget_period_cycle_other,
+                    spec.days,
+                    "${two(anchor.hour)}:${two(anchor.minute)}",
+                    monthDay(resolved.start, nowYear, zone),
+                    monthDay(end, nowYear, zone),
+                )
+            }
             is PeriodSpec.Recent -> strings.get(
                 if (spec.days == 1) R.string.widget_period_recent_one else R.string.widget_period_recent_other,
                 spec.days,

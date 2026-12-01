@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Lowbeam</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  body { max-width: 28rem; margin: 0 auto; padding: 3rem 1.5rem; text-align: center; line-height: 1.6; }
+  .button { display: block; margin: 1.5rem 0; padding: .9rem; border-radius: 2rem; background: #174a94; color: #fff; text-decoration: none; font-weight: 600; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<h1>Lowbeam</h1>
+<p id="intro">Add this data usage plan to Lowbeam.</p>
+<a id="open" class="button" href="lowbeam://add">Open in Lowbeam</a>
+<p id="broken" hidden>This link is incomplete.</p>
+<p id="install">Don’t have the app? Install it, then open the original link again.</p>
+<p><a id="download" href="https://github.com/flyinglimao/lowbeam/releases/latest">Download Lowbeam</a></p>
+<script src="add.js"></script>
+</body>
+</html>

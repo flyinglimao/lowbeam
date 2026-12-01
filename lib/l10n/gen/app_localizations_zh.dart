@@ -554,7 +554,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get statsInfoTitle => '關於這些數字';
 
   @override
-  String get statsInfoGranularity => '系統以約 2 小時為一格記錄流量。期間頭尾不滿一格的部分按時間比例估算。';
+  String get statsInfoGranularity =>
+      '系統約每 2 小時記一格。期間的起點或過去的終點落在一格中間時，那一格按時間比例估算。';
 
   @override
   String statsInfoRetention(int days) {
@@ -652,4 +653,70 @@ class AppLocalizationsZh extends AppLocalizations {
   String failTitleBody(String body, String title) {
     return '$title：$body';
   }
+
+  @override
+  String get periodMonthly => '每月';
+
+  @override
+  String get periodEveryDays => '每 N 天';
+
+  @override
+  String get editCyclePrefix => '每';
+
+  @override
+  String get editCycleSuffix => '天重置';
+
+  @override
+  String get editCycleStart => '起算時間';
+
+  @override
+  String periodCycleDesc(int days, String end, String start, String time) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '每 $days 天 $time 重置 · $start – $end',
+      one: '每天 $time 重置 · $start – $end',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editQuota => '流量額度（選填）';
+
+  @override
+  String get editQuotaInvalid => '請輸入大於 0 的數字';
+
+  @override
+  String cardQuotaLeft(String left, String quota) {
+    return '剩 $left／$quota';
+  }
+
+  @override
+  String cardQuotaOver(String over, String quota) {
+    return '超出 $over／$quota';
+  }
+
+  @override
+  String get templateDaily => '每天 1 GB';
+
+  @override
+  String get templateWeekly => '每 7 天';
+
+  @override
+  String get templateMonthly => '每月';
+
+  @override
+  String get editFromLink => '來自分享連結，確認內容後再儲存。';
+
+  @override
+  String get linkInvalid => '連結無法使用。請確認連結完整，並更新 Lowbeam。';
+
+  @override
+  String get homeShare => '複製分享連結';
+
+  @override
+  String get shareCopied => '已複製連結';
+
+  @override
+  String get shareCopiedPartial => '已複製連結，不含 SIM 和指定應用';
 }

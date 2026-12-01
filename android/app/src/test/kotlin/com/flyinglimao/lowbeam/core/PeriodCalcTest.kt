@@ -108,4 +108,38 @@ class PeriodCalcTest {
         assertTrue(PeriodCalc.isPossiblyIncomplete(now.minusSeconds(91L * 86400), now))
         assertFalse(PeriodCalc.isPossiblyIncomplete(now.minusSeconds(90L * 86400), now))
     }
+
+    // 和 test/plan_test.dart 的「每 N 天」是同一組案例。
+    private fun cycle(now: Instant, days: Int) =
+        PeriodCalc.resolve(PeriodSpec.Cycle(days, utc(2026, 11, 30, 15).toEpochMilli()), now, jst)
+
+    @Test
+    fun cycle_daily_splitsAtResetTime() {
+        val before = cycle(utc(2026, 12, 3, 14, 59), 1)
+        assertEquals(utc(2026, 12, 2, 15), before.start)
+        assertEquals(utc(2026, 12, 3, 15), before.end)
+        assertEquals(utc(2026, 12, 3, 15), cycle(utc(2026, 12, 3, 15), 1).start)
+    }
+
+    @Test
+    fun cycle_weekly_acrossYears() {
+        val r = cycle(utc(2027, 1, 1, 3), 7)
+        assertEquals(utc(2026, 12, 28, 15), r.start)
+        assertEquals(utc(2027, 1, 4, 15), r.end)
+    }
+
+    @Test
+    fun cycle_anchorNotAtMidnight() {
+        val spec = PeriodSpec.Cycle(1, utc(2026, 12, 1, 5, 30).toEpochMilli())
+        val r = PeriodCalc.resolve(spec, utc(2026, 12, 3, 5, 29), ZoneOffset.UTC)
+        assertEquals(utc(2026, 12, 2, 5, 30), r.start)
+    }
+
+    @Test
+    fun cycle_beforeAnchor_isEmpty() {
+        val now = utc(2026, 11, 20)
+        val r = cycle(now, 3)
+        assertEquals(utc(2026, 11, 30, 15), r.start)
+        assertTrue(r.isEmptyAt(now))
+    }
 }

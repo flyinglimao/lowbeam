@@ -557,7 +557,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get statsInfoGranularity =>
-      'システムは約2時間単位で通信量を記録します。期間の最初と最後の端数は時間の割合で推定します。';
+      'システムは約2時間単位で記録します。期間の開始や過去の終了が区切りの途中の場合、その区切りは時間の割合で按分します。';
 
   @override
   String statsInfoRetention(int days) {
@@ -656,4 +656,70 @@ class AppLocalizationsJa extends AppLocalizations {
   String failTitleBody(String body, String title) {
     return '$title：$body';
   }
+
+  @override
+  String get periodMonthly => '毎月';
+
+  @override
+  String get periodEveryDays => 'N 日ごと';
+
+  @override
+  String get editCyclePrefix => 'リセット間隔';
+
+  @override
+  String get editCycleSuffix => '日';
+
+  @override
+  String get editCycleStart => '開始日時';
+
+  @override
+  String periodCycleDesc(int days, String end, String start, String time) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 日ごとの $time にリセット · $start – $end',
+      one: '毎日 $time にリセット · $start – $end',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editQuota => 'データ容量（任意）';
+
+  @override
+  String get editQuotaInvalid => '0 より大きい数値を入力してください';
+
+  @override
+  String cardQuotaLeft(String left, String quota) {
+    return '残り $left／$quota';
+  }
+
+  @override
+  String cardQuotaOver(String over, String quota) {
+    return '$over 超過／$quota';
+  }
+
+  @override
+  String get templateDaily => '1日 1 GB';
+
+  @override
+  String get templateWeekly => '7日ごと';
+
+  @override
+  String get templateMonthly => '毎月';
+
+  @override
+  String get editFromLink => '共有リンクの内容です。確認してから保存してください。';
+
+  @override
+  String get linkInvalid => 'このリンクは使えません。リンクが完全か確認し、Lowbeam を更新してください。';
+
+  @override
+  String get homeShare => '共有リンクをコピー';
+
+  @override
+  String get shareCopied => 'リンクをコピーしました';
+
+  @override
+  String get shareCopiedPartial => 'SIM と指定アプリを除いたリンクをコピーしました';
 }

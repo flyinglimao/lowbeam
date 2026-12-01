@@ -7,6 +7,7 @@ import java.time.YearMonth
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
+import java.time.temporal.ChronoUnit
 
 /** 換算後的實際時間區間 [start, end)。與 lib/logic/period_calculator.dart 的規則一致。 */
 data class ResolvedPeriod(val start: Instant, val end: Instant) {
@@ -27,6 +28,18 @@ object PeriodCalc {
         is PeriodSpec.Fixed -> ResolvedPeriod(Instant.ofEpochMilli(spec.startMs), Instant.ofEpochMilli(spec.endMs))
         is PeriodSpec.Recent -> ResolvedPeriod(now.minus(Duration.ofDays(spec.days.toLong())), now)
         is PeriodSpec.Billing -> resolveBilling(spec, now, zone)
+        is PeriodSpec.Cycle -> resolveCycle(spec, now, zone)
+    }
+
+    /** 每 N 天重置：以起算時間的牆上時刻為準，一期是 N 個日曆日。還沒起算時回傳第一期。 */
+    private fun resolveCycle(spec: PeriodSpec.Cycle, now: Instant, zone: ZoneId): ResolvedPeriod {
+        val anchor = Instant.ofEpochMilli(spec.startMs).atZone(zone).toLocalDateTime()
+        fun resetAt(index: Long): Instant = anchor.plusDays(index * spec.days).atZone(zone).toInstant()
+
+        val elapsedDays = ChronoUnit.DAYS.between(anchor.toLocalDate(), now.atZone(zone).toLocalDate())
+        var index = if (elapsedDays <= 0) 0 else elapsedDays / spec.days
+        if (index > 0 && resetAt(index).isAfter(now)) index--
+        return ResolvedPeriod(resetAt(index), resetAt(index + 1))
     }
 
     private fun resolveBilling(spec: PeriodSpec.Billing, now: Instant, zone: ZoneId): ResolvedPeriod {

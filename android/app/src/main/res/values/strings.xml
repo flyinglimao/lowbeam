@@ -35,4 +35,8 @@
     <string name="widget_period_recent_one">Last %1$d day · %2$s – %3$s</string>
     <string name="widget_period_recent_other">Last %1$d days · %2$s – %3$s</string>
     <string name="widget_zone_suffix">" (%1$s)"</string>
+    <string name="widget_period_cycle_one">Resets daily at %2$s · %3$s – %4$s</string>
+    <string name="widget_period_cycle_other">Resets every %1$d days at %2$s · %3$s – %4$s</string>
+    <string name="widget_quota_left">%1$s left of %2$s</string>
+    <string name="widget_quota_over">%1$s over %2$s</string>
 </resources>

@@ -1,0 +1,115 @@
+# 把某個版本的 AAB 上傳到 Google Play 的測試軌道。只能手動觸發，不能發正式版。
+# 上傳的是該 tag 的 release run 建好、驗過的那一份 AAB，不重新建置。
+# 一次性設定見 docs/development.md〈發布到 Google Play〉。
+name: play
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "版本 tag，例如 v0.4.0"
+        required: true
+        type: string
+      track:
+        description: "Play 軌道名稱（執行時會列出實際可用的名稱）"
+        required: true
+        default: alpha
+        type: string
+      status:
+        description: "completed = 發布給該軌道；draft = 只建立草稿"
+        required: true
+        default: completed
+        type: choice
+        options: [completed, draft]
+      check_only:
+        description: "只檢查登入並列出軌道，不上傳"
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  actions: read # 下載 release run 的 artifact
+  id-token: write # Workload Identity Federation，不用長期金鑰
+
+concurrency:
+  group: play
+  cancel-in-progress: false
+
+env:
+  PACKAGE_NAME: com.flyinglimao.lowbeam
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    environment: play # 這個 environment 只允許從 main 執行
+    steps:
+      # 輸入值一律經由環境變數進 shell，不直接展開在指令裡。
+      - name: Check inputs
+        env:
+          TAG: ${{ inputs.tag }}
+          TRACK: ${{ inputs.track }}
+          PROVIDER: ${{ vars.GCP_WIF_PROVIDER }}
+          ACCOUNT: ${{ vars.PLAY_SERVICE_ACCOUNT }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::tag 要像 v1.2.3"; exit 1; }
+          [[ "$TRACK" =~ ^[A-Za-z0-9_\ .:-]+$ ]] || { echo "::error::軌道名稱有不允許的字元"; exit 1; }
+          case "$TRACK" in
+            production|*:production) echo "::error::正式版請在 Play Console 手動推送"; exit 1 ;;
+          esac
+          [ -n "$PROVIDER" ] && [ -n "$ACCOUNT" ] \
+            || { echo "::error::缺少 repository variable：GCP_WIF_PROVIDER、PLAY_SERVICE_ACCOUNT"; exit 1; }
+
+      - name: Checkout release notes
+        uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+
+      - id: auth
+        name: Sign in to Google Cloud
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.PLAY_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+
+      - name: List tracks
+        env:
+          TOKEN: ${{ steps.auth.outputs.access_token }}
+          TRACK: ${{ inputs.track }}
+        run: |
+          set -euo pipefail
+          api="https://androidpublisher.googleapis.com/androidpublisher/v3/applications/$PACKAGE_NAME/edits"
+          call() { curl -sS --fail-with-body -H "Authorization: Bearer $TOKEN" "$@"; }
+          edit="$(call -X POST -H 'Content-Type: application/json' -d '{}' "$api" | jq -er .id)"
+          tracks="$(call "$api/$edit/tracks" | jq -r '.tracks[].track')"
+          call -X DELETE "$api/$edit" >/dev/null
+          echo "可用的軌道："; echo "$tracks"
+          grep -Fxq -- "$TRACK" <<<"$tracks" \
+            || { echo "::error::沒有名為「$TRACK」的軌道"; exit 1; }
+
+      - name: Download the AAB built by the release run
+        if: ${{ !inputs.check_only }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          run_id="$(gh run list -R "$GITHUB_REPOSITORY" --workflow release.yml --branch "$TAG" \
+            --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')"
+          [ -n "$run_id" ] || { echo "::error::找不到 $TAG 成功的 release run"; exit 1; }
+          gh run download "$run_id" -R "$GITHUB_REPOSITORY" --name "lowbeam-$TAG-play.aab" --dir aab
+
+      - name: Upload to Google Play
+        if: ${{ !inputs.check_only }}
+        # 這一步拿得到發布權限，所以固定在特定 commit。
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJson: ${{ steps.auth.outputs.credentials_file_path }}
+          packageName: ${{ env.PACKAGE_NAME }}
+          releaseFiles: aab/lowbeam-${{ inputs.tag }}-play.aab
+          tracks: ${{ inputs.track }}
+          status: ${{ inputs.status }}
+          whatsNewDirectory: distribution/whatsnew

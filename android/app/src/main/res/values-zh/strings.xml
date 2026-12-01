@@ -35,4 +35,8 @@
     <string name="widget_period_recent_one">最近 %1$d 天 · %2$s – %3$s</string>
     <string name="widget_period_recent_other">最近 %1$d 天 · %2$s – %3$s</string>
     <string name="widget_zone_suffix">（%1$s）</string>
+    <string name="widget_period_cycle_one">每天 %2$s 重置 · %3$s – %4$s</string>
+    <string name="widget_period_cycle_other">每 %1$d 天 %2$s 重置 · %3$s – %4$s</string>
+    <string name="widget_quota_left">剩 %1$s／%2$s</string>
+    <string name="widget_quota_over">超出 %1$s／%2$s</string>
 </resources>

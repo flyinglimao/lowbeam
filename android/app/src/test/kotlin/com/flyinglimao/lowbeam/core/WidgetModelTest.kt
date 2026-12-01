@@ -132,4 +132,25 @@ class WidgetModelTest {
         assertEquals("未命名", WidgetModel.build(config(name = ""), emptyList(), 1024, now, utc, UsageOutcome.Ok(0, 0), zh).name)
         assertNotNull(WidgetModel.build(config(), emptyList(), 1024, now, utc, UsageOutcome.Ok(0, 0), zh))
     }
+
+    @Test
+    fun quota_showsRemainingOrOver() {
+        fun build(quota: String?, bytes: Long) = WidgetModel.build(
+            config().copy(quota = quota), emptyList(), 1024, now, utc, UsageOutcome.Ok(bytes, 0), zh,
+        )
+        val left = build("1GB", 700_000_000L)
+        assertEquals("剩 356 MB／1.00 GB", left.quotaText)
+        assertEquals(false, left.overQuota)
+        val over = build("1GB", 3_500_000_000L)
+        assertEquals("超出 2.26 GB／1.00 GB", over.quotaText)
+        assertEquals(true, over.overQuota)
+        assertNull(build(null, 1).quotaText)
+    }
+
+    @Test
+    fun dailyCycle_description() {
+        val period = PeriodSpec.Cycle(1, Instant.parse("2026-11-20T00:00:00Z").toEpochMilli())
+        val s = WidgetModel.build(config(period = period), emptyList(), 1024, now, utc, UsageOutcome.Ok(0, 0), zh)
+        assertEquals("每天 00:00 重置 · 11/26 – 11/26", s.periodText)
+    }
 }

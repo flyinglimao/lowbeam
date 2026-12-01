@@ -52,6 +52,18 @@
     </LinearLayout>
 
     <TextView
+        android:id="@+id/w_quota"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="@color/widget_text"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <TextView
         android:id="@+id/w_message"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

@@ -46,6 +46,7 @@ ResolvedPeriod resolvePeriod(
     end: now,
   ),
   BillingPeriod() => _resolveBilling(spec, now, zoneOffset),
+  CyclePeriod() => _resolveCycle(spec, now, zoneOffset),
 };
 
 ResolvedPeriod _resolveBilling(
@@ -64,6 +65,38 @@ ResolvedPeriod _resolveBilling(
   return ResolvedPeriod(
     start: fromZoneWall(start, offset),
     end: fromZoneWall(end, offset),
+  );
+}
+
+/// 每 N 天重置：以起算時間的牆上時刻為準，一期是 N 個日曆日。
+/// 還沒到起算時間時回傳第一期（此時查詢區間是空的）。
+ResolvedPeriod _resolveCycle(CyclePeriod spec, DateTime now, Duration? offset) {
+  final wallNow = toZoneWall(now, offset);
+  final anchor = toZoneWall(spec.start, offset);
+  DateTime resetAt(int index) {
+    final day = anchor.day + index * spec.days;
+    return offset == null
+        ? DateTime(anchor.year, anchor.month, day, anchor.hour, anchor.minute)
+        : DateTime.utc(
+            anchor.year,
+            anchor.month,
+            day,
+            anchor.hour,
+            anchor.minute,
+          );
+  }
+
+  // 用日期算天數（不受夏令時間影響），再修正「今天的重置時刻還沒到」。
+  final elapsedDays = DateTime.utc(
+    wallNow.year,
+    wallNow.month,
+    wallNow.day,
+  ).difference(DateTime.utc(anchor.year, anchor.month, anchor.day)).inDays;
+  var index = elapsedDays <= 0 ? 0 : elapsedDays ~/ spec.days;
+  if (index > 0 && resetAt(index).isAfter(wallNow)) index--;
+  return ResolvedPeriod(
+    start: fromZoneWall(resetAt(index), offset),
+    end: fromZoneWall(resetAt(index + 1), offset),
   );
 }
 

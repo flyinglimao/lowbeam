@@ -47,7 +47,7 @@ enum SourceMode {
   );
 }
 
-enum PeriodType { fixed, billing, recent }
+enum PeriodType { fixed, billing, cycle, recent }
 
 /// 觀察期間（尚未換算成實際時間；換算見 `resolvePeriod`）。
 sealed class PeriodSpec {
@@ -64,6 +64,14 @@ sealed class PeriodSpec {
         final end = _readDate(json['end']);
         if (start != null && end != null) {
           return FixedPeriod(start: start, end: end);
+        }
+      case 'cycle':
+        final start = _readDate(json['start']);
+        if (start != null) {
+          return CyclePeriod(
+            days: _readInt(json['days'], 1, min: 1, max: 3650),
+            start: start,
+          );
         }
       case 'recent':
         return RecentPeriod(
@@ -141,6 +149,50 @@ final class BillingPeriod extends PeriodSpec {
 
   @override
   int get hashCode => Object.hash(day, hour, minute);
+}
+
+/// 每 [days] 天重置一次，從 [start] 起算（旅遊方案常見的「一天 1 GB」是 days = 1）。
+final class CyclePeriod extends PeriodSpec {
+  const CyclePeriod({required this.days, required this.start});
+
+  final int days;
+
+  /// 第一期的開始時間；之後每期的重置時刻和它相同。
+  final DateTime start;
+
+  @override
+  PeriodType get type => PeriodType.cycle;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'type': 'cycle',
+    'days': days,
+    'start': start.millisecondsSinceEpoch,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is CyclePeriod && other.days == days && other.start == start;
+
+  @override
+  int get hashCode => Object.hash(days, start);
+}
+
+final RegExp _quotaPattern = RegExp(r'^(\d{1,6}(?:\.\d{1,2})?)(MB|GB)$');
+
+/// 拆開額度字串（例如 `1.5GB`）。格式不對或不大於 0 時回傳 null。
+({String amount, String unit})? parseQuota(Object? value) {
+  final m = value is String ? _quotaPattern.firstMatch(value) : null;
+  if (m == null || double.parse(m[1]!) <= 0) return null;
+  return (amount: m[1]!, unit: m[2]!);
+}
+
+/// 額度換成 byte；[base] 是使用者選的進位（1024 或 1000）。
+int? quotaBytes(String? quota, int base) {
+  final q = parseQuota(quota);
+  if (q == null) return null;
+  final unit = q.unit == 'GB' ? base * base * base : base * base;
+  return (double.parse(q.amount) * unit).round();
 }
 
 /// 最近 [days] 天：從現在往回推。
@@ -362,6 +414,7 @@ final class WatchConfig {
     this.source = const SourceSpec(),
     SimSelection sim = const SimSelection.all(),
     this.utcOffsetMinutes,
+    this.quota,
   }) : // 漫遊與 SIM 只對行動網路有意義；Wi-Fi 一律不帶這兩個條件。
        roaming = identical(network, NetworkKind.wifi)
            ? RoamingMode.all
@@ -381,6 +434,9 @@ final class WatchConfig {
   /// 這組設定使用的時區（固定 UTC 偏移，分鐘）；null = 裝置時區。
   /// 影響帳單週期的重置時間點，以及固定區間輸入的時間、畫面上顯示的日期。
   final int? utcOffsetMinutes;
+
+  /// 流量額度，例如 `1GB`、`500MB`；null = 沒有設定。
+  final String? quota;
 
   Duration? get zoneOffset =>
       utcOffsetMinutes == null ? null : Duration(minutes: utcOffsetMinutes!);
@@ -402,6 +458,8 @@ final class WatchConfig {
     SimSelection? sim,
     int? utcOffsetMinutes,
     bool useDeviceZone = false,
+    String? quota,
+    bool clearQuota = false,
   }) => WatchConfig(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -414,6 +472,7 @@ final class WatchConfig {
     utcOffsetMinutes: useDeviceZone
         ? null
         : (utcOffsetMinutes ?? this.utcOffsetMinutes),
+    quota: clearQuota ? null : (quota ?? this.quota),
   );
 
   Map<String, Object?> toJson() => {
@@ -425,6 +484,7 @@ final class WatchConfig {
     'source': source.toJson(),
     'sim': sim.toJson(),
     if (utcOffsetMinutes != null) 'utcOffsetMinutes': utcOffsetMinutes,
+    if (quota != null) 'quota': quota,
   };
 
   factory WatchConfig.fromJson(Map<String, Object?> json) => WatchConfig(
@@ -438,6 +498,7 @@ final class WatchConfig {
     utcOffsetMinutes: json['utcOffsetMinutes'] is num
         ? (json['utcOffsetMinutes']! as num).toInt().clamp(-720, 840)
         : null,
+    quota: parseQuota(json['quota']) == null ? null : json['quota']! as String,
   );
 
   @override
@@ -450,7 +511,8 @@ final class WatchConfig {
       other.roaming == roaming &&
       other.source == source &&
       other.sim == sim &&
-      other.utcOffsetMinutes == utcOffsetMinutes;
+      other.utcOffsetMinutes == utcOffsetMinutes &&
+      other.quota == quota;
 
   @override
   int get hashCode => Object.hash(
@@ -462,6 +524,7 @@ final class WatchConfig {
     source,
     sim,
     utcOffsetMinutes,
+    quota,
   );
 
   static final _random = Random();

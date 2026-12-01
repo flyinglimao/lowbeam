@@ -10,6 +10,8 @@
 Lowbeam is a data usage viewer for Android. Pick the period and conditions you care about, then check the app or its home-screen widget.
 It has no internet permission, ads or analytics, so checking your usage doesn’t use up more data.
 
+**Website:** [lowbeam.limaois.me](https://lowbeam.limaois.me/en/)
+
 <p align="center">
   <img src="docs/play-assets/screenshots/en-US-1.png" width="270" alt="Home screen">
   <img src="docs/play-assets/screenshots/en-US-2.png" width="270" alt="Editor">
@@ -18,6 +20,9 @@ It has no internet permission, ads or analytics, so checking your usage doesn’
 ## What you can do
 
 - **Follow your billing cycle:** choose the day and time it resets. Or view the last few days or a fixed range.
+- **Count travel plans:** reset every N days, such as 1 GB a day.
+- **See what’s left:** enter an allowance to see how much remains or how far over you are.
+- **Use and share plans:** start from a template, or share a watch as a link.
 - **Check mobile data or Wi-Fi:** Wi-Fi is the total across all networks.
 - **Narrow it down:** roaming, tethering, or just the apps you choose.
 - **Separate your SIMs:** count only one of them. This needs [Shizuku](https://shizuku.rikka.app/), or the SIM’s IMSI entered once.
@@ -44,7 +49,7 @@ Sign up to test the Google Play version. You need an Android phone and a Google 
 ## How accurate is it?
 
 The numbers come from Android’s own statistics and may differ from your carrier’s bill, which is what counts against your plan.
-Android records usage in blocks of about 2 hours, so figures at the very start and end of a period are estimates.
+Android records usage in blocks of about 2 hours. If a period starts, or ended in the past, partway through a block, that block is estimated.
 If they differ from your system settings, try “Data units” in the menu to switch between 1 GB = 1024 MB and 1000 MB.
 
 ## Privacy

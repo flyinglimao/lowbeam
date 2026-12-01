@@ -96,6 +96,28 @@ class AppController extends ChangeNotifier {
     updateWidgets();
   }
 
+  String? _pendingLink;
+
+  /// 收到但還沒處理的方案連結（權限引導完成前會先放著）。
+  String? get pendingLink => _pendingLink;
+
+  Future<void> loadLink() async {
+    try {
+      final link = await api.takeLink();
+      if (link == null) return;
+      _pendingLink = link;
+      notifyListeners();
+    } catch (_) {
+      // 讀不到就當作沒有連結。
+    }
+  }
+
+  String? consumeLink() {
+    final link = _pendingLink;
+    _pendingLink = null;
+    return link;
+  }
+
   bool _onboarded = false;
   bool get onboarded => _onboarded;
 
@@ -135,6 +157,7 @@ class AppController extends ChangeNotifier {
     _unitBase = await store.loadUnitBase();
     _onboarded = await store.loadOnboarded();
     await loadLanguage();
+    await loadLink();
     try {
       _permissions = await api.getPermissionStatus();
     } catch (_) {

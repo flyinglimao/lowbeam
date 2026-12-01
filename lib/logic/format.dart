@@ -80,6 +80,14 @@ String describePeriod(
             '${_two(hour)}:${_two(minute)}',
           ) +
           zone;
+    case CyclePeriod(:final days, start: final anchor):
+      return l10n.periodCycleDesc(
+            days,
+            formatMonthDay(end, wallNow),
+            formatMonthDay(start, wallNow),
+            formatClock(toZoneWall(anchor, zoneOffset)),
+          ) +
+          zone;
     case RecentPeriod(:final days):
       return l10n.periodRecentDesc(
             days,

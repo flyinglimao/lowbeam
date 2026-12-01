@@ -18,10 +18,18 @@ const String _addSimToken = '__add_sim__';
 
 /// 新增／編輯一組觀察設定。[initial] 為 null 時是新增。
 class ConfigEditPage extends StatefulWidget {
-  const ConfigEditPage({super.key, required this.controller, this.initial});
+  const ConfigEditPage({
+    super.key,
+    required this.controller,
+    this.initial,
+    this.fromLink,
+  });
 
   final AppController controller;
   final WatchConfig? initial;
+
+  /// 分享連結帶來的設定：只是預先填好，按下儲存才會新增。
+  final WatchConfig? fromLink;
 
   @override
   State<ConfigEditPage> createState() => _ConfigEditPageState();
@@ -31,13 +39,18 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
   AppController get c => widget.controller;
 
   final _formKey = GlobalKey<FormState>();
-  late final WatchConfig _base = widget.initial ?? WatchConfig.draft();
+  late final WatchConfig _base =
+      widget.initial ?? widget.fromLink ?? WatchConfig.draft();
 
   late final TextEditingController _name = TextEditingController(
     text: _base.name,
   );
   late final TextEditingController _billingDay;
   late final TextEditingController _recentDays;
+  late final TextEditingController _cycleDays;
+  late final TextEditingController _quota;
+  late String _quotaUnit = parseQuota(_base.quota)?.unit ?? 'GB';
+  late DateTime _cycleStart;
 
   late PeriodType _type = _base.period.type;
   late DateTime _fixedStart;
@@ -100,6 +113,12 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
     _recentDays = TextEditingController(
       text: '${spec is RecentPeriod ? spec.days : 30}',
     );
+    final cycle = spec is CyclePeriod ? spec : null;
+    _cycleDays = TextEditingController(text: '${cycle?.days ?? 1}');
+    _cycleStart = cycle != null
+        ? toZoneWall(cycle.start, _offset)
+        : DateTime(wallNow.year, wallNow.month, wallNow.day);
+    _quota = TextEditingController(text: parseQuota(_base.quota)?.amount ?? '');
     _loadSims();
   }
 
@@ -108,6 +127,8 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
     _name.dispose();
     _billingDay.dispose();
     _recentDays.dispose();
+    _cycleDays.dispose();
+    _quota.dispose();
     super.dispose();
   }
 
@@ -127,6 +148,28 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
 
   int? get _dayValue => int.tryParse(_billingDay.text.trim());
   int? get _daysValue => int.tryParse(_recentDays.text.trim());
+  int? get _cycleDaysValue => int.tryParse(_cycleDays.text.trim());
+
+  /// 有些語言的數字鍵盤用逗號當小數點。
+  String get _quotaText => _quota.text.trim().replaceAll(',', '.');
+
+  /// 目前輸入的額度；留空是 null。
+  String? get _quotaValue =>
+      _quotaText.isEmpty ? null : '$_quotaText$_quotaUnit';
+
+  /// 內建範本只填期間和額度，名稱與其他條件不動。
+  void _applyTemplate(PeriodType type, {int days = 1, String quota = ''}) {
+    final wall = toZoneWall(c.now(), _offset);
+    setState(() {
+      _type = type;
+      _cycleDays.text = '$days';
+      _cycleStart = DateTime(wall.year, wall.month, wall.day);
+      _billingDay.text = '1';
+      _billingTime = const TimeOfDay(hour: 0, minute: 0);
+      _quota.text = quota;
+      _quotaUnit = 'GB';
+    });
+  }
 
   /// 目前輸入對應的期間；輸入不合法時回傳 null。
   PeriodSpec? _period() {
@@ -150,6 +193,13 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
         final days = _daysValue;
         if (days == null || days < 1 || days > 3650) return null;
         return RecentPeriod(days: days);
+      case PeriodType.cycle:
+        final days = _cycleDaysValue;
+        if (days == null || days < 1 || days > 3650) return null;
+        return CyclePeriod(
+          days: days,
+          start: fromZoneWall(_cycleStart, _offset),
+        );
     }
   }
 
@@ -212,6 +262,8 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
       sim: _sim(),
       utcOffsetMinutes: _zoneMinutes,
       useDeviceZone: _zoneMinutes == null,
+      quota: _quotaValue,
+      clearQuota: _quotaValue == null,
     );
   }
 
@@ -258,6 +310,11 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
   Future<void> _pickEnd() async {
     final v = await _pickDateTime(_fixedEnd);
     if (v != null) setState(() => _fixedEnd = v);
+  }
+
+  Future<void> _pickCycleStart() async {
+    final v = await _pickDateTime(_cycleStart);
+    if (v != null) setState(() => _cycleStart = v);
   }
 
   Future<void> _pickBillingTime() async {
@@ -341,6 +398,35 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
                       ScrollViewKeyboardDismissBehavior.onDrag,
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                   children: [
+                    if (widget.fromLink != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Text(l10n.editFromLink),
+                      )
+                    else if (isNew)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Wrap(
+                          spacing: 8,
+                          children: [
+                            ActionChip(
+                              label: Text(l10n.templateDaily),
+                              onPressed: () =>
+                                  _applyTemplate(PeriodType.cycle, quota: '1'),
+                            ),
+                            ActionChip(
+                              label: Text(l10n.templateWeekly),
+                              onPressed: () =>
+                                  _applyTemplate(PeriodType.cycle, days: 7),
+                            ),
+                            ActionChip(
+                              label: Text(l10n.templateMonthly),
+                              onPressed: () =>
+                                  _applyTemplate(PeriodType.billing),
+                            ),
+                          ],
+                        ),
+                      ),
                     TextFormField(
                       controller: _name,
                       decoration: InputDecoration(
@@ -372,6 +458,8 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
                             setState(() => _network = s.first),
                       ),
                     ),
+                    const SizedBox(height: 16),
+                    _quotaField(context),
                     const SizedBox(height: 16),
                     ExpansionTile(
                       title: Text(l10n.editAdvanced),
@@ -432,6 +520,41 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _quotaField(BuildContext context) {
+    final l10n = context.l10n;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: TextFormField(
+            key: const ValueKey('quota'),
+            controller: _quota,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              labelText: l10n.editQuota,
+              border: const OutlineInputBorder(),
+              isDense: true,
+            ),
+            validator: (_) =>
+                _quotaValue == null || parseQuota(_quotaValue) != null
+                ? null
+                : l10n.editQuotaInvalid,
+          ),
+        ),
+        const SizedBox(width: 12),
+        SegmentedButton<String>(
+          showSelectedIcon: false,
+          segments: const [
+            ButtonSegment(value: 'MB', label: Text('MB')),
+            ButtonSegment(value: 'GB', label: Text('GB')),
+          ],
+          selected: {_quotaUnit},
+          onSelectionChanged: (s) => setState(() => _quotaUnit = s.first),
+        ),
+      ],
     );
   }
 
@@ -507,11 +630,34 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
                 label: Text(l10n.periodTypeRecent),
               ),
             ],
-            selected: {_type},
+            // 「每 N 天」是帳單週期的另一種重置頻率。
+            selected: {_type == PeriodType.cycle ? PeriodType.billing : _type},
             onSelectionChanged: (s) => setState(() => _type = s.first),
           ),
         ),
         const SizedBox(height: 12),
+        if (_type == PeriodType.billing || _type == PeriodType.cycle) ...[
+          SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<PeriodType>(
+              key: const ValueKey('billingFrequency'),
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(
+                  value: PeriodType.billing,
+                  label: Text(l10n.periodMonthly),
+                ),
+                ButtonSegment(
+                  value: PeriodType.cycle,
+                  label: Text(l10n.periodEveryDays),
+                ),
+              ],
+              selected: {_type},
+              onSelectionChanged: (s) => setState(() => _type = s.first),
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
         switch (_type) {
           PeriodType.fixed => Column(
             children: [
@@ -581,6 +727,44 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
+              ),
+            ],
+          ),
+          PeriodType.cycle => Column(
+            children: [
+              Row(
+                children: [
+                  Flexible(child: Text(l10n.editCyclePrefix)),
+                  const SizedBox(width: 12),
+                  SizedBox(
+                    width: 96,
+                    child: TextFormField(
+                      key: const ValueKey('cycleDays'),
+                      controller: _cycleDays,
+                      keyboardType: TextInputType.number,
+                      textAlign: TextAlign.center,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      decoration: const InputDecoration(
+                        border: OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                      validator: (v) {
+                        final n = int.tryParse((v ?? '').trim());
+                        return (n == null || n < 1 || n > 3650)
+                            ? '1–3650'
+                            : null;
+                      },
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Flexible(child: Text(l10n.editCycleSuffix)),
+                ],
+              ),
+              _DateTimeTile(
+                label: l10n.editCycleStart,
+                value: _cycleStart,
+                onTap: _pickCycleStart,
               ),
             ],
           ),

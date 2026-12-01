@@ -81,4 +81,17 @@ class ConfigJsonTest {
         assertEquals("mobile", old.network)
         assertEquals("only", old.roaming)
     }
+
+    @Test
+    fun parsesCycleAndQuota_andIgnoresBadQuota() {
+        fun parse(quota: String) = ConfigJson.parseConfigs(
+            """{"configs":[{"id":"a","period":{"type":"cycle","days":2,"start":1000},"quota":"$quota"}]}""",
+        ).single()
+        assertEquals(PeriodSpec.Cycle(2, 1000L), parse("500MB").period)
+        assertEquals("500MB", parse("500MB").quota)
+        assertEquals(null, parse("lots").quota)
+        assertEquals(null, parse("0GB").quota)
+        assertEquals(1_000_000_000L, Quota.bytes("1GB", 1000))
+        assertEquals(1_073_741_824L, Quota.bytes("1GB", 1024))
+    }
 }

@@ -1,8 +1,10 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lowbeam/app.dart';
 import 'package:lowbeam/app_info.dart';
 import 'package:lowbeam/data/native_api.dart';
 import 'package:lowbeam/l10n/l10n.dart';
+import 'package:lowbeam/logic/plan_link.dart';
 import 'package:lowbeam/models/watch_config.dart';
 import 'package:lowbeam/state/app_controller.dart';
 import 'package:lowbeam/ui/widgets/usage_card.dart';
@@ -744,5 +746,92 @@ void main() {
     expect(api.queries.length, queries + 2);
     await tester.pump(const Duration(seconds: 31));
     expect(api.queries.length, queries + 3);
+  });
+
+  group('方案', () {
+    testWidgets('範本「每天 1 GB」：存起來後卡片顯示剩餘量', (tester) async {
+      final api = FakeNativeApi()
+        ..onQuery = (_) => const UsageOk(rx: 600000000, tx: 100000000);
+      final c = await pump(tester, api: api);
+      await tester.tap(find.text('新增設定').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('每天 1 GB'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('儲存'));
+      await tester.pumpAndSettle();
+      final saved = c.configs.single;
+      expect(saved.period, CyclePeriod(days: 1, start: DateTime(2026, 11, 26)));
+      expect(saved.quota, '1GB');
+      expect(find.text('剩 356 MB／1.00 GB'), findsOneWidget);
+      expect(find.textContaining('每天 00:00 重置'), findsOneWidget);
+    });
+
+    testWidgets('超過額度顯示超出多少；清空額度欄位會拿掉額度', (tester) async {
+      final c = await pump(tester, configs: [monthly.copyWith(quota: '1GB')]);
+      expect(find.text('超出 2.26 GB／1.00 GB'), findsOneWidget);
+      await tester.tap(find.text('本月帳單'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('quota')), '');
+      await tester.tap(find.text('儲存'));
+      await tester.pumpAndSettle();
+      expect(c.configs.single.quota, isNull);
+      expect(find.textContaining('超出'), findsNothing);
+    });
+
+    testWidgets('分享連結只預先填好，按儲存才新增', (tester) async {
+      final api = FakeNativeApi()
+        ..link = '$kPlanLinkBase#v=1&name=Trip&every=3&quota=5GB';
+      final c = await pump(tester, api: api, configs: [monthly]);
+      expect(find.text('來自分享連結，確認內容後再儲存。'), findsOneWidget);
+      expect(find.text('Trip'), findsOneWidget);
+      expect(c.configs, [monthly]);
+      await tester.tap(find.text('儲存'));
+      await tester.pumpAndSettle();
+      expect(c.configs, hasLength(2));
+      expect(c.configs.first, monthly);
+      expect(c.configs.last.quota, '5GB');
+    });
+
+    testWidgets('壞掉的連結只提示，不開編輯畫面', (tester) async {
+      final api = FakeNativeApi()..link = '$kPlanLinkBase#v=1&every=0';
+      final c = await pump(tester, api: api);
+      expect(find.textContaining('連結無法使用'), findsOneWidget);
+      expect(find.text('儲存'), findsNothing);
+      expect(c.configs, isEmpty);
+    });
+
+    testWidgets('第一次打開就帶連結：引導完成後開連結的設定', (tester) async {
+      final api = FakeNativeApi()..link = 'lowbeam://add#v=1&name=Trip&every=1';
+      await pump(tester, api: api, onboarded: false);
+      expect(find.text('開始之前'), findsOneWidget);
+      await tester.tap(find.text('開始使用'));
+      await tester.pumpAndSettle();
+      expect(find.text('Trip'), findsOneWidget);
+      // 只開一個編輯畫面：返回一次就回到主畫面。
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.text('還沒有觀察設定'), findsOneWidget);
+    });
+
+    testWidgets('長按可以複製分享連結', (tester) async {
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied = (call.arguments as Map)['text'] as String;
+          }
+          return null;
+        },
+      );
+      await pump(tester, configs: [monthly.copyWith(quota: '3GB')]);
+      await tester.longPress(find.text('本月帳單'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('複製分享連結'));
+      await tester.pumpAndSettle();
+      expect(copied, startsWith('$kPlanLinkBase#v=1&'));
+      expect(copied, contains('quota=3GB'));
+      expect(find.text('已複製連結'), findsOneWidget);
+    });
   });
 }

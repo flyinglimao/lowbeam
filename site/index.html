@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Lowbeam - 流量觀察</title>
+<meta name="description" content="不需要網路權限的 Android 流量查看工具。">
+<meta property="og:title" content="Lowbeam - 流量觀察">
+<meta property="og:description" content="這個月用了多少流量？ 照你自己的算法來看。">
+<meta property="og:image" content="https://lowbeam.limaois.me/img/og.png">
+<meta property="og:url" content="https://lowbeam.limaois.me/">
+<meta name="theme-color" content="#123a75">
+<link rel="canonical" href="https://lowbeam.limaois.me/">
+<link rel="alternate" hreflang="zh-Hant" href="https://lowbeam.limaois.me/">
+<link rel="alternate" hreflang="en" href="https://lowbeam.limaois.me/en/">
+<link rel="alternate" hreflang="ja" href="https://lowbeam.limaois.me/ja/">
+<link rel="icon" href="./img/icon.png">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="hero">
+  <nav>
+    <a class="brand" href="./"><img src="./img/icon.png" width="32" height="32" alt="">Lowbeam</a>
+    <div class="langs"><a href="./" hreflang="zh-Hant" aria-current="page">正體中文</a><a href="./en/" hreflang="en">English</a><a href="./ja/" hreflang="ja">日本語</a></div>
+  </nav>
+  <div class="hero-body">
+    <svg class="beams" viewBox="0 0 800 360" aria-hidden="true" preserveAspectRatio="xMinYMid meet">
+      <defs><linearGradient id="light" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="780" y2="0"><stop class="near" offset="0"/><stop class="far" offset="1"/></linearGradient></defs>
+      <path d="M40 60 L700 192"/><path d="M40 180 L780 328"/><path d="M40 300 L640 420"/>
+    </svg>
+    <div class="pitch">
+      <h1>這個月用了多少流量？<br>照你自己的算法來看。</h1>
+      <p class="lead">不需要網路權限的 Android 流量查看工具。</p>
+      <p class="actions"><a class="primary" href="https://github.com/flyinglimao/lowbeam/releases/latest">下載 APK</a><a class="secondary" href="https://groups.google.com/g/lowbeam-testing">加入 Google Play 測試</a></p>
+      <p class="req">Android 8.0 以上・開放原始碼</p>
+    </div>
+    <img class="phone" src="./img/zh-TW-1.webp" width="540" height="960" alt="Lowbeam 主畫面，顯示用量和剩餘額度">
+  </div>
+</header>
+<main>
+  <section class="plans">
+    <div>
+      <h2>旅遊方案也能算</h2>
+      <p>每天 1 GB、7 天一期或每月帳單，填入額度就看得到剩多少。</p>
+      <ul class="tries"><li><a href="./add/#v=1&amp;every=1&amp;quota=1GB">每天 1 GB</a></li><li><a href="./add/#v=1&amp;every=7">每 7 天</a></li><li><a href="./add/#v=1&amp;monthly=1">每月</a></li></ul>
+      <p class="note">用手機點範例試試。需要 0.4.0 以上。</p>
+    </div>
+    <img class="phone" src="./img/zh-TW-2.webp" width="540" height="960" alt="新增設定畫面，可以套用範本和每 N 天重置" loading="lazy">
+  </section>
+  <section>
+    <h2>看你想看的部分</h2>
+    <ul class="features"><li>行動網路或 Wi-Fi</li><li>漫遊、熱點分享、指定 App</li><li>單一 SIM（需要 Shizuku 或 IMSI）</li><li>桌面小工具</li><li>用連結分享方案</li><li>安裝前約 90 天的用量</li></ul>
+  </section>
+</main>
+<footer><p>數字來自 Android 統計，可能和電信帳單不同。</p><div><a href="https://github.com/flyinglimao/lowbeam">原始碼</a><a href="https://github.com/flyinglimao/lowbeam/issues">回報問題</a><a href="https://github.com/flyinglimao/lowbeam/blob/main/PRIVACY.md#正體中文">隱私權政策</a><a href="https://github.com/sponsors/flyinglimao">贊助</a></div><span>GPL-3.0-only</span></footer>
+</body>
+</html>
