@@ -1,6 +1,7 @@
 # 隱私權政策 · Privacy Policy · プライバシーポリシー
 
 Lowbeam (`com.flyinglimao.lowbeam`) · 開發者 / Developer / 開発者：flyinglimao
+
 生效日期 / Effective / 施行日：2026-12-01
 
 [正體中文](#正體中文) · [English](#english) · [日本語](#日本語)

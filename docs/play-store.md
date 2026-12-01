@@ -73,7 +73,7 @@ Numbers come from Android and may differ from your carrier’s bill.
 
 ## 隱私權政策網址
 
-`https://github.com/flyinglimao/lowbeam/blob/main/PRIVACY.md`
+`https://lowbeam.limaois.me/privacy/`（由 `PRIVACY.md` 產生）
 
 ## 資料安全表單
 

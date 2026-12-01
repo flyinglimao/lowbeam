@@ -4,7 +4,7 @@ name: pages
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/pages.yml"]
+    paths: ["site/**", "PRIVACY.md", "scripts/build-privacy.py", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -24,6 +24,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Build the privacy policy page from PRIVACY.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/build-privacy.py
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

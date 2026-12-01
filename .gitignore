@@ -54,3 +54,6 @@ android/key.properties
 
 # Gradle problem reports
 android/build/
+
+# 部署時從 PRIVACY.md 產生
+site/privacy/

@@ -161,7 +161,7 @@ GitHub 上的 `play` environment 只允許從 `main` 執行，Google 端也只�
 每次發版：
 
 1. 打 tag 前更新 `distribution/whatsnew/whatsnew-<語言>`（每個最多 500 字）。上傳用的是該 tag 裡的內容。
-2. release run 成功後，到 Actions → play → Run workflow，填 tag 與軌道。第一次先勾 `check_only`，記錄實際的軌道名稱。
+2. release run 成功後，到 Actions → play → Run workflow，填 tag 與軌道（預設是封閉測試 `Public Testing`；名稱雖有 Public，它是封閉測試）。只想確認登入和軌道名稱時勾 `check_only`。
 
 AAB 是 Actions artifact，過期後要重跑 release run。
 
@@ -183,7 +183,7 @@ AAB 是 Actions artifact，過期後要重跑 release run。
 
 - 連結是外部輸入：任何欄位不合法就整個拒絕；只預先填好編輯畫面，按儲存才新增。
 - 不帶 SIM 和指定應用，也沒有「每 N 天」的起算日（預設是最近一次的重置時刻）。固定區間不能分享。
-- 網站在 `site/`：首頁（`index.html`、`en/`、`ja/` 三份靜態頁面，共用 `style.css`，改文案要三份一起改）和分享連結頁 `add/`。沒有建置步驟，本機預覽用 `python3 -m http.server -d site`。推到 `main` 時由 `.github/workflows/pages.yml` 部署。需要：repo 的 Pages 來源設為 GitHub Actions、自訂網域 `lowbeam.limaois.me`、DNS CNAME 指向 `<帳號>.github.io`。
+- 網站在 `site/`：首頁（`index.html`、`en/`、`ja/` 三份靜態頁面，共用 `style.css`，改文案要三份一起改）和分享連結頁 `add/`。本機預覽用 `python3 -m http.server -d site`。`privacy/` 是部署時由 `scripts/build-privacy.py` 從 `PRIVACY.md` 產生的（不進版控；本機要看就先跑一次，需要登入過的 `gh`）。推到 `main` 時由 `.github/workflows/pages.yml` 部署。需要：repo 的 Pages 來源設為 GitHub Actions、自訂網域 `lowbeam.limaois.me`、DNS CNAME 指向 `<帳號>.github.io`。
 - Android 只有在 `site/.well-known/assetlinks.json` 的指紋和已安裝 App 的簽章相同時，才會直接用 App 開啟 https 連結。換簽署金鑰（含 Play App Signing）要一起更新。
 
 ## 時區

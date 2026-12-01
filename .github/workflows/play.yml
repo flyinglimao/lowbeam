@@ -13,7 +13,7 @@ on:
       track:
         description: "Play 軌道名稱（執行時會列出實際可用的名稱）"
         required: true
-        default: alpha
+        default: Public Testing # 封閉測試
         type: string
       status:
         description: "completed = 發布給該軌道；draft = 只建立草稿"
