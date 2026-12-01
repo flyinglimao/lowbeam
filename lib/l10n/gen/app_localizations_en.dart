@@ -281,8 +281,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get networkWifi => 'Wi-Fi (all)';
 
   @override
-  String get networkWifiNote =>
-      'Counts all Wi-Fi networks combined. Android doesn’t let apps pick out a single Wi-Fi network.';
+  String get networkWifiNote => 'Counts all Wi-Fi networks combined.';
 
   @override
   String get editSectionRoaming => 'Roaming';

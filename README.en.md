@@ -7,7 +7,7 @@
 
 A personal **data usage watcher** for Android (Flutter + Kotlin), mainly for mobile data.
 
-Create any number of "watches" (a period + conditions) and the home screen shows one card per watch with the **mobile-data** or **Wi-Fi** usage under those conditions. Wi-Fi is counted as all networks combined; Android doesn’t let apps pick out a single one.
+Create any number of "watches" (a period + conditions) and the home screen shows one card per watch with the **mobile-data** or **Wi-Fi** usage under those conditions. Wi-Fi is counted as all networks combined.
 No live speed meter and no notifications. A compact home-screen widget is included.
 
 - Android only. `minSdk 26`, `targetSdk 37`. Material 3.

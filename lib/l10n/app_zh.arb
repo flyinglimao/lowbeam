@@ -115,7 +115,7 @@
   "editSectionNetwork": "網路",
   "networkMobile": "行動網路",
   "networkWifi": "Wi-Fi（全部）",
-  "networkWifiNote": "計算所有 Wi-Fi 的合計。系統沒有開放只看某一個 Wi-Fi。",
+  "networkWifiNote": "計算所有 Wi-Fi 的合計。",
   "editSectionRoaming": "漫遊",
   "editSectionSource": "流量來源",
   "editSectionSim": "SIM",

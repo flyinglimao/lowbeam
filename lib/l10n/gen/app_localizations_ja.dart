@@ -271,8 +271,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get networkWifi => 'Wi-Fi（すべて）';
 
   @override
-  String get networkWifiNote =>
-      'すべての Wi-Fi の合計を集計します。特定の Wi-Fi だけを集計する機能は、システムがアプリに公開していません。';
+  String get networkWifiNote => 'すべての Wi-Fi の合計を集計します。';
 
   @override
   String get editSectionRoaming => 'ローミング';

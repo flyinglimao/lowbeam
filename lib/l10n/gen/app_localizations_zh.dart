@@ -266,7 +266,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get networkWifi => 'Wi-Fi（全部）';
 
   @override
-  String get networkWifiNote => '計算所有 Wi-Fi 的合計。系統沒有開放只看某一個 Wi-Fi。';
+  String get networkWifiNote => '計算所有 Wi-Fi 的合計。';
 
   @override
   String get editSectionRoaming => '漫遊';

@@ -80,7 +80,7 @@
   "editSectionNetwork": "ネットワーク",
   "networkMobile": "モバイルデータ",
   "networkWifi": "Wi-Fi（すべて）",
-  "networkWifiNote": "すべての Wi-Fi の合計を集計します。特定の Wi-Fi だけを集計する機能は、システムがアプリに公開していません。",
+  "networkWifiNote": "すべての Wi-Fi の合計を集計します。",
   "editSectionRoaming": "ローミング",
   "editSectionSource": "通信の発生元",
   "editSectionSim": "SIM",

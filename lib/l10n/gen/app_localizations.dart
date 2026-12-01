@@ -583,7 +583,7 @@ abstract class AppLocalizations {
   /// No description provided for @networkWifiNote.
   ///
   /// In zh, this message translates to:
-  /// **'計算所有 Wi-Fi 的合計。系統沒有開放只看某一個 Wi-Fi。'**
+  /// **'計算所有 Wi-Fi 的合計。'**
   String get networkWifiNote;
 
   /// No description provided for @editSectionRoaming.

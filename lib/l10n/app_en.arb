@@ -80,7 +80,7 @@
   "editSectionNetwork": "Network",
   "networkMobile": "Mobile data",
   "networkWifi": "Wi-Fi (all)",
-  "networkWifiNote": "Counts all Wi-Fi networks combined. Android doesn’t let apps pick out a single Wi-Fi network.",
+  "networkWifiNote": "Counts all Wi-Fi networks combined.",
   "editSectionRoaming": "Roaming",
   "editSectionSource": "Traffic source",
   "editSectionSim": "SIM",
