@@ -36,7 +36,7 @@ object AlertChecker {
         val app = AppLanguage.wrap(context.applicationContext)
         val unitBase = WidgetStore.unitBase(app)
         val active = WidgetStore.configs(app).filter {
-            it.alertPercent != null && Quota.bytes(it.quota, unitBase) != null
+            it.alertPercents.isNotEmpty() && Quota.bytes(it.quota, unitBase) != null
         }
         val state = AlertState(app)
 
@@ -53,7 +53,6 @@ object AlertChecker {
         val now = Instant.now()
         val deviceZone = ZoneId.systemDefault()
         for (config in active) {
-            val percent = config.alertPercent ?: continue
             val quota = Quota.bytes(config.quota, unitBase) ?: continue
             // 查不到（沒權限、SIM 不在……）就維持原樣，不要因此誤判成「已經低於門檻」。
             val outcome = try {
@@ -63,15 +62,19 @@ object AlertChecker {
             }
             val used = (outcome as? UsageOutcome.Ok)?.let { it.rxBytes + it.txBytes } ?: continue
             val period = PeriodCalc.resolve(config.period, now, PeriodCalc.zoneFor(config.utcOffsetMinutes, deviceZone))
-            val key = QuotaAlert.stateKey(config, period, percent)
+            val key = QuotaAlert.stateKey(config, period)
             val action = QuotaAlert.decide(
-                reached = QuotaAlert.reached(used, quota, percent),
+                highest = QuotaAlert.highestReached(used, quota, config.alertPercents),
                 persistent = config.alertPersistent,
                 key = key,
                 memory = state.memory(config.id),
             )
             when (action) {
                 AlertAction.None -> Unit
+                is AlertAction.Rearm -> {
+                    val memory = state.memory(config.id)
+                    state.remember(config.id, key, action.threshold, memory.persistentShown)
+                }
                 AlertAction.Clear -> {
                     AlertNotifier.cancel(app, config.id)
                     state.forget(config.id)
@@ -80,7 +83,7 @@ object AlertChecker {
                     // 還沒有通知權限就先不記錄：之後允許了，下一輪才會補發。
                     if (!canPost) continue
                     AlertNotifier.show(app, config, used, quota, unitBase, action.sound, action.persistent)
-                    state.remember(config.id, key, action.persistent)
+                    state.remember(config.id, key, action.threshold, action.persistent)
                 }
             }
         }

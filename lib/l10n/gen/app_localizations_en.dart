@@ -733,13 +733,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editAlertHint =>
-      'Notify once per period when usage reaches the percentage below. Usage is checked about every 15 minutes, and the system may delay it to save battery.';
+      'Notify when usage reaches each percentage below, once per period for each. You can set several. Usage is checked about every 15 minutes, and the system may delay it to save battery.';
 
   @override
   String get editAlertPercent => 'Alert at';
 
   @override
-  String get editAlertPercentInvalid => 'Enter a whole number from 1 to 100';
+  String get editAlertPercentInvalid =>
+      'Enter up to 5 whole numbers from 1 to 100, separated by commas';
+
+  @override
+  String get editAlertPercentHelper =>
+      'Separate with commas, up to 5, such as 50, 80, 100';
 
   @override
   String get editAlertPersistent => 'Keep the notification on screen';

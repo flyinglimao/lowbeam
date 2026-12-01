@@ -202,11 +202,27 @@ const int kAlertPercentMax = 100;
 /// 提醒門檻的預設值。
 const int kAlertPercentDefault = 80;
 
-/// 讀取提醒門檻；不在範圍內或格式不對時回傳 null（等於沒開提醒）。
-int? _readAlertPercent(Object? value) {
-  if (value is! num || value != value.toInt()) return null;
-  final n = value.toInt();
-  return n >= kAlertPercentMin && n <= kAlertPercentMax ? n : null;
+/// 一組設定最多幾個門檻。
+const int kAlertMaxThresholds = 5;
+
+/// 整理提醒門檻：只留 [kAlertPercentMin]–[kAlertPercentMax] 的整數，去除重複、由小到大，
+/// 最多 [kAlertMaxThresholds] 個（超過的丟掉較大的）。
+List<int> normalizeAlertPercents(Iterable<Object?> values) {
+  final out = <int>{};
+  for (final v in values) {
+    if (v is! num || v != v.toInt()) continue;
+    final n = v.toInt();
+    if (n >= kAlertPercentMin && n <= kAlertPercentMax) out.add(n);
+  }
+  return (out.toList()..sort()).take(kAlertMaxThresholds).toList();
+}
+
+/// 讀取提醒門檻。除了新的 `alertPercents` 清單，也接受早期版本的單一 `alertPercent`。
+List<int> _readAlertPercents(Map<String, Object?> json) {
+  final list = json['alertPercents'];
+  if (list is List) return normalizeAlertPercents(list);
+  final single = json['alertPercent'];
+  return single == null ? const [] : normalizeAlertPercents([single]);
 }
 
 /// 最近 [days] 天：從現在往回推。
@@ -429,7 +445,7 @@ final class WatchConfig {
     SimSelection sim = const SimSelection.all(),
     this.utcOffsetMinutes,
     this.quota,
-    this.alertPercent,
+    this.alertPercents = const [],
     bool alertPersistent = false,
   }) : // 漫遊與 SIM 只對行動網路有意義；Wi-Fi 一律不帶這兩個條件。
        roaming = identical(network, NetworkKind.wifi)
@@ -438,8 +454,9 @@ final class WatchConfig {
        sim = identical(network, NetworkKind.wifi)
            ? const SimSelection.all()
            : sim,
-       // 提醒要有額度才有意義；沒開提醒就沒有「常駐」可言。
-       alertPersistent = alertPercent != null && alertPersistent;
+       // 具名參數不能直接寫成私有欄位的 initializing formal。
+       // ignore: prefer_initializing_formals
+       _alertPersistent = alertPersistent;
 
   final String id;
   final String name;
@@ -456,12 +473,15 @@ final class WatchConfig {
   /// 流量額度，例如 `1GB`、`500MB`；null = 沒有設定。
   final String? quota;
 
-  /// 用量達額度的幾 %（[kAlertPercentMin]–[kAlertPercentMax]）時發通知；null = 不通知。
-  /// 只有設定了 [quota] 才會生效，原生端也會檢查。
-  final int? alertPercent;
+  /// 用量達額度的幾 %（[kAlertPercentMin]–[kAlertPercentMax]，由小到大）時發通知；
+  /// 空 = 不通知。每跨過一個更高的門檻通知一次。只有設定了 [quota] 才會生效，原生端也會檢查。
+  final List<int> alertPercents;
+
+  final bool _alertPersistent;
 
   /// 提醒的通知是否做成消不掉的常駐通知（用量降到門檻以下，例如換了新的一期，才會自己消失）。
-  final bool alertPersistent;
+  /// 沒開提醒就沒有「常駐」可言。
+  bool get alertPersistent => alertPercents.isNotEmpty && _alertPersistent;
 
   Duration? get zoneOffset =>
       utcOffsetMinutes == null ? null : Duration(minutes: utcOffsetMinutes!);
@@ -485,7 +505,7 @@ final class WatchConfig {
     bool useDeviceZone = false,
     String? quota,
     bool clearQuota = false,
-    int? alertPercent,
+    List<int>? alertPercents,
     bool clearAlert = false,
     bool? alertPersistent,
   }) => WatchConfig(
@@ -501,7 +521,9 @@ final class WatchConfig {
         ? null
         : (utcOffsetMinutes ?? this.utcOffsetMinutes),
     quota: clearQuota ? null : (quota ?? this.quota),
-    alertPercent: clearAlert ? null : (alertPercent ?? this.alertPercent),
+    alertPercents: clearAlert
+        ? const []
+        : (alertPercents ?? this.alertPercents),
     alertPersistent: clearAlert
         ? false
         : (alertPersistent ?? this.alertPersistent),
@@ -517,7 +539,7 @@ final class WatchConfig {
     'sim': sim.toJson(),
     if (utcOffsetMinutes != null) 'utcOffsetMinutes': utcOffsetMinutes,
     if (quota != null) 'quota': quota,
-    if (alertPercent != null) 'alertPercent': alertPercent,
+    if (alertPercents.isNotEmpty) 'alertPercents': alertPercents,
     if (alertPersistent) 'alertPersistent': true,
   };
 
@@ -533,7 +555,7 @@ final class WatchConfig {
         ? (json['utcOffsetMinutes']! as num).toInt().clamp(-720, 840)
         : null,
     quota: parseQuota(json['quota']) == null ? null : json['quota']! as String,
-    alertPercent: _readAlertPercent(json['alertPercent']),
+    alertPercents: _readAlertPercents(json),
     alertPersistent: json['alertPersistent'] == true,
   );
 
@@ -549,7 +571,7 @@ final class WatchConfig {
       other.sim == sim &&
       other.utcOffsetMinutes == utcOffsetMinutes &&
       other.quota == quota &&
-      other.alertPercent == alertPercent &&
+      _listEquals(other.alertPercents, alertPercents) &&
       other.alertPersistent == alertPersistent;
 
   @override
@@ -563,7 +585,7 @@ final class WatchConfig {
     sim,
     utcOffsetMinutes,
     quota,
-    alertPercent,
+    Object.hashAll(alertPercents),
     alertPersistent,
   );
 

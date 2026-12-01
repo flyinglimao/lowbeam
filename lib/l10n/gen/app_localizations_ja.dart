@@ -694,13 +694,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get editAlertHint =>
-      '使用量が下の割合に達したら、1 期間につき 1 回通知します。確認は約 15 分ごとで、省電力のため遅れることがあります。';
+      '使用量が下の割合に達するたびに通知します（割合ごとに 1 期間 1 回）。複数設定できます。確認は約 15 分ごとで、省電力のため遅れることがあります。';
 
   @override
   String get editAlertPercent => '通知する割合';
 
   @override
-  String get editAlertPercentInvalid => '1〜100 の整数を入力してください';
+  String get editAlertPercentInvalid => '1〜100 の整数を最大 5 つ、カンマ区切りで入力してください';
+
+  @override
+  String get editAlertPercentHelper => 'カンマで区切って最大 5 つ。例：50, 80, 100';
 
   @override
   String get editAlertPersistent => '消えない通知にする';

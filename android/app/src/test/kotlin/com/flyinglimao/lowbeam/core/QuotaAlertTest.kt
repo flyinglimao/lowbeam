@@ -9,7 +9,7 @@ import java.time.Instant
 
 class QuotaAlertTest {
     private val gb = 1024L * 1024 * 1024
-    private val none = AlertMemory(null, false)
+    private val none = AlertMemory(null, null, false)
 
     private fun config(period: PeriodSpec, quota: String? = "5GB") = WatchConfigModel(
         "c", "n", period, "all",
@@ -46,61 +46,103 @@ class QuotaAlertTest {
     }
 
     @Test
+    fun highestReachedPicksTheTopThresholdOnly() {
+        val ps = listOf(50, 80, 100)
+        assertEquals(null, QuotaAlert.highestReached(0, 5 * gb, ps))
+        assertEquals(null, QuotaAlert.highestReached(5 * gb / 2 - 1, 5 * gb, ps))
+        assertEquals(50, QuotaAlert.highestReached(5 * gb / 2, 5 * gb, ps))
+        assertEquals(50, QuotaAlert.highestReached(3 * gb, 5 * gb, ps))
+        assertEquals(80, QuotaAlert.highestReached(4 * gb, 5 * gb, ps))
+        assertEquals(100, QuotaAlert.highestReached(9 * gb, 5 * gb, ps))
+        assertEquals(null, QuotaAlert.highestReached(9 * gb, 5 * gb, emptyList()))
+    }
+
+    private fun show(sound: Boolean, persistent: Boolean, threshold: Int) =
+        AlertAction.Show(sound, persistent, threshold)
+
+    @Test
     fun firstCrossingAlertsWithSound() {
-        assertEquals(AlertAction.Show(sound = true, persistent = false), QuotaAlert.decide(true, false, "k", none))
-        assertEquals(AlertAction.Show(sound = true, persistent = true), QuotaAlert.decide(true, true, "k", none))
+        assertEquals(show(true, false, 50), QuotaAlert.decide(50, false, "k", none))
+        assertEquals(show(true, true, 80), QuotaAlert.decide(80, true, "k", none))
     }
 
     @Test
-    fun oneNormalAlertPerPeriodAndThenQuiet() {
-        val shown = AlertMemory("k", false)
-        assertEquals(AlertAction.None, QuotaAlert.decide(true, false, "k", shown))
+    fun eachHigherThresholdAlertsAgainWithSound() {
+        val at50 = AlertMemory("k", 50, false)
+        assertEquals(show(true, false, 80), QuotaAlert.decide(80, false, "k", at50))
+        val at80 = AlertMemory("k", 80, false)
+        assertEquals(show(true, false, 100), QuotaAlert.decide(100, false, "k", at80))
+        // 跳過中間的門檻（一次用很多）：只通知最高的那一階。
+        assertEquals(show(true, false, 100), QuotaAlert.decide(100, false, "k", at50))
+    }
+
+    @Test
+    fun sameThresholdIsQuietForNormalAlerts() {
+        assertEquals(AlertAction.None, QuotaAlert.decide(80, false, "k", AlertMemory("k", 80, false)))
+    }
+
+    @Test
+    fun fallingToALowerThresholdOnlyRearms() {
+        // 「最近 N 天」的用量會往下掉：之後再升回去才會再通知。
+        assertEquals(AlertAction.Rearm(50), QuotaAlert.decide(50, false, "k", AlertMemory("k", 80, false)))
+        assertEquals(show(true, false, 80), QuotaAlert.decide(80, false, "k", AlertMemory("k", 50, false)))
     }
 
     @Test
     fun persistentAlertIsRefreshedQuietlyEveryCheck() {
-        val shown = AlertMemory("k", true)
-        assertEquals(AlertAction.Show(sound = false, persistent = true), QuotaAlert.decide(true, true, "k", shown))
+        val shown = AlertMemory("k", 80, true)
+        assertEquals(show(false, true, 80), QuotaAlert.decide(80, true, "k", shown))
+        // 降到較低的門檻時，內容跟著更新並記下新的門檻。
+        assertEquals(show(false, true, 50), QuotaAlert.decide(50, true, "k", shown))
+        // 升到更高的門檻時要出聲。
+        assertEquals(show(true, true, 100), QuotaAlert.decide(100, true, "k", shown))
     }
 
     @Test
     fun turningPersistentOffReplacesTheStuckNotification() {
-        val shown = AlertMemory("k", true)
-        assertEquals(AlertAction.Show(sound = false, persistent = false), QuotaAlert.decide(true, false, "k", shown))
+        val shown = AlertMemory("k", 80, true)
+        assertEquals(show(false, false, 80), QuotaAlert.decide(80, false, "k", shown))
     }
 
     @Test
     fun turningPersistentOnAfterAnAlertUpgradesItQuietly() {
-        val shown = AlertMemory("k", false)
-        assertEquals(AlertAction.Show(sound = false, persistent = true), QuotaAlert.decide(true, true, "k", shown))
+        val shown = AlertMemory("k", 80, false)
+        assertEquals(show(false, true, 80), QuotaAlert.decide(80, true, "k", shown))
     }
 
     @Test
-    fun droppingBelowTheThresholdClearsAndRearms() {
-        assertEquals(AlertAction.Clear, QuotaAlert.decide(false, true, "k", AlertMemory("k", true)))
-        assertEquals(AlertAction.Clear, QuotaAlert.decide(false, false, "k", AlertMemory("k", false)))
-        assertEquals(AlertAction.None, QuotaAlert.decide(false, false, "k", none))
+    fun droppingBelowEveryThresholdClearsAndRearms() {
+        assertEquals(AlertAction.Clear, QuotaAlert.decide(null, true, "k", AlertMemory("k", 80, true)))
+        assertEquals(AlertAction.Clear, QuotaAlert.decide(null, false, "k", AlertMemory("k", 50, false)))
+        assertEquals(AlertAction.None, QuotaAlert.decide(null, false, "k", none))
     }
 
     @Test
-    fun aNewPeriodAlertsAgain() {
-        val old = AlertMemory("1000|80|5GB", false)
-        assertEquals(AlertAction.Show(true, false), QuotaAlert.decide(true, false, "2000|80|5GB", old))
+    fun aNewPeriodAlertsAgainEvenAtTheSameThreshold() {
+        val old = AlertMemory("1000|5GB", 80, false)
+        assertEquals(show(true, false, 80), QuotaAlert.decide(80, false, "2000|5GB", old))
     }
 
     @Test
-    fun keyChangesWithPeriodThresholdAndQuota() {
+    fun oldRecordsWithoutAThresholdAlertOnce() {
+        assertEquals(show(true, false, 80), QuotaAlert.decide(80, false, "k", AlertMemory("k", null, false)))
+    }
+
+    @Test
+    fun keyChangesWithPeriodAndQuotaButNotThresholds() {
         val cfg = config(PeriodSpec.Billing(1, 0, 0))
-        val key = QuotaAlert.stateKey(cfg, period(1000), 80)
-        assertEquals(key, QuotaAlert.stateKey(cfg.copy(name = "other", alertPersistent = true), period(1000), 80))
-        assertNotEquals(key, QuotaAlert.stateKey(cfg, period(2000), 80))
-        assertNotEquals(key, QuotaAlert.stateKey(cfg, period(1000), 90))
-        assertNotEquals(key, QuotaAlert.stateKey(cfg.copy(quota = "6GB"), period(1000), 80))
+        val key = QuotaAlert.stateKey(cfg, period(1000))
+        assertEquals(
+            key,
+            QuotaAlert.stateKey(cfg.copy(name = "other", alertPersistent = true, alertPercents = listOf(10, 20)), period(1000)),
+        )
+        assertNotEquals(key, QuotaAlert.stateKey(cfg, period(2000)))
+        assertNotEquals(key, QuotaAlert.stateKey(cfg.copy(quota = "6GB"), period(1000)))
     }
 
     @Test
     fun recentPeriodsIgnoreTheMovingStart() {
         val cfg = config(PeriodSpec.Recent(7))
-        assertEquals(QuotaAlert.stateKey(cfg, period(1000), 80), QuotaAlert.stateKey(cfg, period(999_000), 80))
+        assertEquals(QuotaAlert.stateKey(cfg, period(1000)), QuotaAlert.stateKey(cfg, period(999_000)))
     }
 }

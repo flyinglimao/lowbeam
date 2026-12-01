@@ -136,17 +136,21 @@ void main() {
     );
 
     test('預設不提醒，JSON 也不帶提醒欄位', () {
-      expect(base.alertPercent, isNull);
+      expect(base.alertPercents, isEmpty);
       expect(base.alertPersistent, isFalse);
-      expect(base.toJson().keys, isNot(contains('alertPercent')));
+      expect(base.toJson().keys, isNot(contains('alertPercents')));
       expect(base.toJson().keys, isNot(contains('alertPersistent')));
     });
 
-    test('門檻與常駐設定能往返', () {
-      final c = base.copyWith(alertPercent: 80, alertPersistent: true);
-      expect(c.toJson()['alertPercent'], 80);
+    test('多個門檻與常駐設定能往返', () {
+      final c = base.copyWith(
+        alertPercents: [50, 80, 100],
+        alertPersistent: true,
+      );
+      expect(c.toJson()['alertPercents'], [50, 80, 100]);
       expect(c.toJson()['alertPersistent'], true);
       expect(decodeConfigs(encodeConfigs([c])).single, c);
+      expect(c, isNot(base.copyWith(alertPercents: [50, 80])));
     });
 
     test('沒開提醒就沒有「常駐」', () {
@@ -161,26 +165,36 @@ void main() {
       expect(fromJson.alertPersistent, isFalse);
     });
 
-    test('門檻不在 1–100 或不是整數時當作沒開', () {
-      for (final bad in <Object?>[0, -5, 101, 80.5, '80', null, true]) {
-        expect(
-          WatchConfig.fromJson({'alertPercent': bad}).alertPercent,
-          isNull,
-          reason: '$bad',
-        );
-      }
-      for (final ok in [1, 50, 100]) {
-        expect(WatchConfig.fromJson({'alertPercent': ok}).alertPercent, ok);
-      }
+    test('讀取時整理門檻：去掉不合法的與重複的，由小到大，最多 5 個', () {
+      List<int> read(Object? v) =>
+          WatchConfig.fromJson({'alertPercents': v}).alertPercents;
+      expect(read([80, 50, 80, 100]), [50, 80, 100]);
+      expect(read([0, -5, 101, 80.5, '80', null, true, 70]), [70]);
+      expect(read([10, 20, 30, 40, 50, 60, 70]), [10, 20, 30, 40, 50]);
+      expect(read([]), isEmpty);
+      expect(read('80'), isEmpty);
+      expect(read([1, 100]), [1, 100]);
+    });
+
+    test('接受早期版本的單一門檻', () {
+      expect(WatchConfig.fromJson({'alertPercent': 75}).alertPercents, [75]);
+      expect(WatchConfig.fromJson({'alertPercent': 0}).alertPercents, isEmpty);
+      expect(
+        WatchConfig.fromJson({
+          'alertPercent': 75,
+          'alertPercents': [60],
+        }).alertPercents,
+        [60],
+      );
     });
 
     test('clearAlert 同時清掉門檻與常駐；一般 copyWith 保留它們', () {
-      final c = base.copyWith(alertPercent: 90, alertPersistent: true);
+      final c = base.copyWith(alertPercents: [90], alertPersistent: true);
       final renamed = c.copyWith(name: 'x');
-      expect(renamed.alertPercent, 90);
+      expect(renamed.alertPercents, [90]);
       expect(renamed.alertPersistent, isTrue);
       final cleared = c.copyWith(clearAlert: true);
-      expect(cleared.alertPercent, isNull);
+      expect(cleared.alertPercents, isEmpty);
       expect(cleared.alertPersistent, isFalse);
     });
   });

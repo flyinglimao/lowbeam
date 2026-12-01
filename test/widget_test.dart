@@ -881,7 +881,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('儲存'));
       await tester.pumpAndSettle();
-      expect(c.configs.single.alertPercent, 90);
+      expect(c.configs.single.alertPercents, [90]);
       expect(c.configs.single.alertPersistent, isTrue);
       expect(api.alertSyncs, greaterThan(0));
     });
@@ -911,24 +911,50 @@ void main() {
       expect(api.appSettingsOpened, 1);
       await tester.tap(find.text('儲存'));
       await tester.pumpAndSettle();
-      expect(c.configs.single.alertPercent, kAlertPercentDefault);
+      expect(c.configs.single.alertPercents, [kAlertPercentDefault]);
     });
 
     testWidgets('門檻必須是 1 到 100 的整數', (tester) async {
       final c = await openEditor(tester, quota: '5GB');
       await tester.tap(alertSwitch);
       await tester.pumpAndSettle();
-      for (final bad in ['0', '101', '']) {
+      for (final bad in ['0', '101', '', ',', '10,20,30,40,50,60', '50, 101']) {
         await tester.enterText(alertPercent, bad);
         await tester.tap(find.text('儲存'));
         await tester.pumpAndSettle();
-        expect(find.text('請輸入 1 到 100 的整數'), findsOneWidget, reason: bad);
-        expect(c.configs.single.alertPercent, isNull);
+        expect(
+          find.text('請輸入 1 到 100 的整數，最多 5 個，用逗號分隔'),
+          findsOneWidget,
+          reason: bad,
+        );
+        expect(c.configs.single.alertPercents, isEmpty);
       }
       await tester.enterText(alertPercent, '100');
       await tester.tap(find.text('儲存'));
       await tester.pumpAndSettle();
-      expect(c.configs.single.alertPercent, 100);
+      expect(c.configs.single.alertPercents, [100]);
+    });
+
+    testWidgets('可以設定多個門檻：逗號分隔，存起來會去重並由小到大', (tester) async {
+      final c = await openEditor(tester, quota: '5GB');
+      await tester.tap(alertSwitch);
+      await tester.pumpAndSettle();
+      await tester.enterText(alertPercent, '100, 50，80 50');
+      await tester.tap(find.text('儲存'));
+      await tester.pumpAndSettle();
+      expect(c.configs.single.alertPercents, [50, 80, 100]);
+    });
+
+    testWidgets('已有多個門檻的設定，編輯時會原樣顯示', (tester) async {
+      await pump(
+        tester,
+        configs: [
+          monthly.copyWith(quota: '5GB', alertPercents: [50, 80, 100]),
+        ],
+      );
+      await tester.tap(find.text('本月帳單'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(TextFormField, '50, 80, 100'), findsOneWidget);
     });
 
     testWidgets('清掉額度會一併關掉提醒', (tester) async {
@@ -937,7 +963,7 @@ void main() {
         configs: [
           monthly.copyWith(
             quota: '5GB',
-            alertPercent: 70,
+            alertPercents: [70],
             alertPersistent: true,
           ),
         ],
@@ -950,14 +976,16 @@ void main() {
       await tester.tap(find.text('儲存'));
       await tester.pumpAndSettle();
       expect(c.configs.single.quota, isNull);
-      expect(c.configs.single.alertPercent, isNull);
+      expect(c.configs.single.alertPercents, isEmpty);
       expect(c.configs.single.alertPersistent, isFalse);
     });
 
     testWidgets('關掉開關就不再提醒', (tester) async {
       final c = await pump(
         tester,
-        configs: [monthly.copyWith(quota: '5GB', alertPercent: 70)],
+        configs: [
+          monthly.copyWith(quota: '5GB', alertPercents: [70]),
+        ],
       );
       await tester.tap(find.text('本月帳單'));
       await tester.pumpAndSettle();
@@ -966,7 +994,7 @@ void main() {
       expect(alertPercent, findsNothing);
       await tester.tap(find.text('儲存'));
       await tester.pumpAndSettle();
-      expect(c.configs.single.alertPercent, isNull);
+      expect(c.configs.single.alertPercents, isEmpty);
     });
   });
 }

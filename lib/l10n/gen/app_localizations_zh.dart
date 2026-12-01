@@ -690,13 +690,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get editAlert => '用量提醒';
 
   @override
-  String get editAlertHint => '用量達到下面的比例時通知，每一期只通知一次。約每 15 分鐘檢查一次，省電時系統可能延後。';
+  String get editAlertHint =>
+      '用量達到下面的比例時通知，可以設多個，每個比例每一期只通知一次。約每 15 分鐘檢查一次，省電時系統可能延後。';
 
   @override
   String get editAlertPercent => '通知門檻';
 
   @override
-  String get editAlertPercentInvalid => '請輸入 1 到 100 的整數';
+  String get editAlertPercentInvalid => '請輸入 1 到 100 的整數，最多 5 個，用逗號分隔';
+
+  @override
+  String get editAlertPercentHelper => '用逗號分隔，最多 5 個，例如 50, 80, 100';
 
   @override
   String get editAlertPersistent => '消不掉的通知';

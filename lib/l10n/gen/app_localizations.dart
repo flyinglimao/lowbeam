@@ -1303,7 +1303,7 @@ abstract class AppLocalizations {
   /// No description provided for @editAlertHint.
   ///
   /// In zh, this message translates to:
-  /// **'用量達到下面的比例時通知，每一期只通知一次。約每 15 分鐘檢查一次，省電時系統可能延後。'**
+  /// **'用量達到下面的比例時通知，可以設多個，每個比例每一期只通知一次。約每 15 分鐘檢查一次，省電時系統可能延後。'**
   String get editAlertHint;
 
   /// No description provided for @editAlertPercent.
@@ -1315,8 +1315,14 @@ abstract class AppLocalizations {
   /// No description provided for @editAlertPercentInvalid.
   ///
   /// In zh, this message translates to:
-  /// **'請輸入 1 到 100 的整數'**
+  /// **'請輸入 1 到 100 的整數，最多 5 個，用逗號分隔'**
   String get editAlertPercentInvalid;
+
+  /// No description provided for @editAlertPercentHelper.
+  ///
+  /// In zh, this message translates to:
+  /// **'用逗號分隔，最多 5 個，例如 50, 80, 100'**
+  String get editAlertPercentHelper;
 
   /// No description provided for @editAlertPersistent.
   ///

@@ -50,9 +50,13 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
   late final TextEditingController _cycleDays;
   late final TextEditingController _quota;
   late String _quotaUnit = parseQuota(_base.quota)?.unit ?? 'GB';
-  late bool _alertOn = _base.alertPercent != null;
+  late bool _alertOn = _base.alertPercents.isNotEmpty;
   late final TextEditingController _alertPercent = TextEditingController(
-    text: '${_base.alertPercent ?? kAlertPercentDefault}',
+    text:
+        (_base.alertPercents.isEmpty
+                ? const [kAlertPercentDefault]
+                : _base.alertPercents)
+            .join(', '),
   );
   late bool _alertPersistent = _base.alertPersistent;
   late DateTime _cycleStart;
@@ -163,12 +167,19 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
   String? get _quotaValue =>
       _quotaText.isEmpty ? null : '$_quotaText$_quotaUnit';
 
-  /// 目前輸入的提醒門檻；不在範圍內時是 null。
-  int? get _alertPercentValue {
-    final n = int.tryParse(_alertPercent.text.trim());
-    return n != null && n >= kAlertPercentMin && n <= kAlertPercentMax
-        ? n
-        : null;
+  /// 目前輸入的提醒門檻（由小到大）。沒有輸入、有不是整數或超出範圍的、重複以外的
+  /// 數量超過 [kAlertMaxThresholds] 個，都算輸入有誤，回傳 null。
+  List<int>? get _alertPercentsValue {
+    final tokens = _alertPercent.text
+        .split(RegExp(r'[,，、\s]+'))
+        .where((t) => t.isNotEmpty)
+        .toList();
+    if (tokens.isEmpty) return null;
+    final values = [for (final t in tokens) int.tryParse(t)];
+    if (values.contains(null)) return null;
+    final distinct = values.whereType<int>().toSet();
+    final normalized = normalizeAlertPercents(distinct);
+    return normalized.length == distinct.length ? normalized : null;
   }
 
   /// 提醒要有額度才有意義：沒填額度時不顯示、也不儲存。
@@ -271,8 +282,8 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
   WatchConfig? _build() {
     final period = _period();
     if (period == null) return null;
-    final alertPercent = _alertOn && _alertAvailable
-        ? _alertPercentValue
+    final alertPercents = _alertOn && _alertAvailable
+        ? _alertPercentsValue
         : null;
     return _base.copyWith(
       name: _name.text.trim(),
@@ -285,8 +296,8 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
       useDeviceZone: _zoneMinutes == null,
       quota: _quotaValue,
       clearQuota: _quotaValue == null,
-      alertPercent: alertPercent,
-      clearAlert: alertPercent == null,
+      alertPercents: alertPercents,
+      clearAlert: alertPercents == null,
       alertPersistent: _alertPersistent,
     );
   }
@@ -601,23 +612,25 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
         ),
         if (_alertOn) ...[
           const SizedBox(height: 4),
-          SizedBox(
-            width: 160,
-            child: TextFormField(
-              key: const ValueKey('alertPercent'),
-              controller: _alertPercent,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: InputDecoration(
-                labelText: l10n.editAlertPercent,
-                suffixText: '%',
-                border: const OutlineInputBorder(),
-                isDense: true,
-              ),
-              validator: (_) => _alertPercentValue == null
-                  ? l10n.editAlertPercentInvalid
-                  : null,
+          TextFormField(
+            key: const ValueKey('alertPercent'),
+            controller: _alertPercent,
+            // 數字鍵盤不一定有逗號，所以用一般鍵盤，並只允許數字與分隔符號。
+            keyboardType: TextInputType.text,
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9,，、 ]')),
+            ],
+            decoration: InputDecoration(
+              labelText: l10n.editAlertPercent,
+              helperText: l10n.editAlertPercentHelper,
+              helperMaxLines: 2,
+              suffixText: '%',
+              border: const OutlineInputBorder(),
+              isDense: true,
             ),
+            validator: (_) => _alertPercentsValue == null
+                ? l10n.editAlertPercentInvalid
+                : null,
           ),
           SwitchListTile(
             key: const ValueKey('alertPersistent'),
