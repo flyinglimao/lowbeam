@@ -609,7 +609,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get statsInfoGranularity =>
-      'システムは通信量を時間ブロック（約2時間）ごとに記録します。期間の開始や終了がブロックの途中にある場合、そのブロックは時間の割合に応じた分だけ集計されます。そのため端の数値は推定値で、実際より多いことも少ないこともあります。';
+      'システムは通信量を時間ブロック（約2時間）ごとに記録します。期間の開始や終了がブロックの途中にある場合、そのブロックは時間の割合に応じた分だけ集計されます。そのため端の数値は推定値です。';
 
   @override
   String statsInfoRetention(int days) {

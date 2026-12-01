@@ -118,7 +118,7 @@ Dart 端的期間計算（帳單週期、最近 N 天）在 `lib/logic/period_ca
 - **數字不會和電信業者的帳單完全一致**：業者是否算入封包標頭、每段連線怎麼進位、怎麼切計費日，都和手機端記錄不同；即使進位方式選對了也會有出入。
 
 - **2 小時粒度**：系統按時段分格記錄流量（一格大約 2 小時）。`querySummary` 對只重疊一部分的格子**按時間比例分攤**
-  （整格計入的是 `queryDetails*`，本 App 沒有用），所以區間開頭與結尾的數字是估算值，可能偏多也可能偏少（App 內有說明）。
+  （整格計入的是 `queryDetails*`，本 App 沒有用），所以區間開頭與結尾的數字是估算值（App 內有說明）。
   依據是 AOSP 的 [`NetworkStatsHistory.getValues`](https://android.googlesource.com/platform/packages/modules/Connectivity/+/refs/heads/main/framework-t/src/android/net/NetworkStatsHistory.java)；舊版系統與廠商版本沒有另外確認。
   在 Android 17 模擬器上，分 App（UID）統計的 `bucketDuration` 是 7200 秒；新流量不用等滿一格，下一次查詢就看得到。
 - **資料保留期間**：系統只保留約 90 天。開始時間早於 90 天前的設定會標示「資料可能不完整」。

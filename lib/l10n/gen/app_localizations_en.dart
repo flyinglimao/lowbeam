@@ -651,7 +651,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statsInfoGranularity =>
-      'Android records traffic in time blocks (about 2 hours each). When a period starts or ends partway through a block, only a share of that block proportional to the time is counted, so figures at the edges are estimates and may be higher or lower than the real amount.';
+      'Android records traffic in time blocks (about 2 hours each). When a period starts or ends partway through a block, only a share of that block proportional to the time is counted, so figures at the edges are estimates.';
 
   @override
   String statsInfoRetention(int days) {

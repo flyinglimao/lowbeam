@@ -1153,7 +1153,7 @@ abstract class AppLocalizations {
   /// No description provided for @statsInfoGranularity.
   ///
   /// In zh, this message translates to:
-  /// **'系統把流量按時段分格記錄（一格大約 2 小時）。期間的開頭或結尾落在某一格中間時，那一格只按時間比例計入，所以邊緣的數字是估算值，可能比實際多，也可能比實際少。'**
+  /// **'系統把流量按時段分格記錄（一格大約 2 小時）。期間的開頭或結尾落在某一格中間時，那一格只按時間比例計入，所以邊緣的數字是估算值。'**
   String get statsInfoGranularity;
 
   /// No description provided for @statsInfoRetention.
