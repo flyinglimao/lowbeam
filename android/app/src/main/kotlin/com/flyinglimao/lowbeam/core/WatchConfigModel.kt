@@ -108,10 +108,16 @@ object ConfigJson {
                 o.optInt("utcOffsetMinutes").coerceIn(-720, 840) else null,
             network = if (wifi) "wifi" else "mobile",
             quota = o.optString("quota").takeIf { Quota.bytes(it, 1024) != null },
-            alertPercent = if (o.has("alertPercent") && !o.isNull("alertPercent"))
-                o.optInt("alertPercent", 0).takeIf { it in 1..100 } else null,
+            alertPercent = alertPercent(o.opt("alertPercent")),
             alertPersistent = o.optBoolean("alertPersistent", false),
         )
+    }
+
+    /** 與 Dart 端一致：必須是 1–100 的整數（字串、小數都不算），否則當作沒開提醒。 */
+    private fun alertPercent(raw: Any?): Int? {
+        val n = raw as? Number ?: return null
+        val d = n.toDouble()
+        return if (d == Math.floor(d) && d in 1.0..100.0) d.toInt() else null
     }
 
     private fun parsePeriod(o: JSONObject?): PeriodSpec {
