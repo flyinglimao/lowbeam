@@ -5,7 +5,7 @@
 [![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0--only-blue.svg)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/flyinglimao)
 
-**這個月的流量還剩多少？照你自己的算法來看。**
+**這個月用了多少流量？照你自己的算法來看。**
 
 Lowbeam 是 Android 的流量查看工具。設好你在意的期間和條件，打開 App 或看一眼桌面小工具，就知道用了多少。
 它沒有網路權限，也沒有廣告和分析工具；查看流量不會再花你的流量。
