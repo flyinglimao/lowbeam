@@ -40,6 +40,7 @@
     <string name="widget_quota_left">%1$s left of %2$s</string>
     <string name="widget_quota_over">%1$s over %2$s</string>
     <string name="alert_channel_name">Allowance alerts</string>
+    <string name="alert_channel_quiet_name">Allowance alerts (silent)</string>
     <string name="alert_channel_description">Tells you when usage reaches the percentage of an allowance you chose</string>
     <string name="alert_title">%1$s: %2$d%% of allowance used</string>
     <string name="alert_text_left">%1$s of %2$s used · %3$s left</string>

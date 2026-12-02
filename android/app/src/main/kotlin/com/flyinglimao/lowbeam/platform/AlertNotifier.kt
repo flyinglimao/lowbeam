@@ -15,6 +15,7 @@ import com.flyinglimao.lowbeam.core.WatchConfigModel
 /** 額度提醒的通知。每組設定一則（以設定 id 當 tag），內容更新時蓋掉舊的。 */
 object AlertNotifier {
     const val CHANNEL_ID = "quota_alert"
+    const val QUIET_CHANNEL_ID = "quota_alert_quiet"
     private const val NOTIFICATION_ID = 1
     private const val REQUEST_OPEN = 1
     private const val REQUEST_DELETE = 2
@@ -32,7 +33,19 @@ object AlertNotifier {
             NotificationManager.IMPORTANCE_DEFAULT,
         ).apply { description = ctx.getString(R.string.alert_channel_description) }
         manager(ctx).createNotificationChannel(channel)
+        // 通知已經被滑掉又要補回來時用：setOnlyAlertOnce 只對「還顯示著」的通知有效，補發會被當成新通知而出聲。
+        manager(ctx).createNotificationChannel(
+            NotificationChannel(
+                QUIET_CHANNEL_ID,
+                ctx.getString(R.string.alert_channel_quiet_name),
+                NotificationManager.IMPORTANCE_LOW,
+            ),
+        )
     }
+
+    /** 這則通知目前所在的頻道；沒有顯示著就是 null。 */
+    private fun showingChannel(ctx: Context, configId: String): String? =
+        manager(ctx).activeNotifications.firstOrNull { it.id == NOTIFICATION_ID && it.tag == configId }?.notification?.channelId
 
     /**
      * 顯示或更新通知。[sound] 為 false 時只是靜默更新（不再出聲、不再跳出來）。
@@ -49,6 +62,8 @@ object AlertNotifier {
         persistent: Boolean,
     ) {
         ensureChannel(ctx)
+        // 要出聲就用一般頻道；靜音更新沿用目前的頻道（不來回切換），已經不在了就用靜音頻道補發。
+        val channelId = if (sound) CHANNEL_ID else showingChannel(ctx, config.id) ?: QUIET_CHANNEL_ID
         val name = config.name.ifEmpty { ctx.getString(R.string.widget_unnamed) }
         val title = ctx.getString(R.string.alert_title, name, QuotaAlert.usedPercent(used, quota))
         val text = ctx.getString(
@@ -63,7 +78,7 @@ object AlertNotifier {
             Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val builder = Notification.Builder(ctx, CHANNEL_ID)
+        val builder = Notification.Builder(ctx, channelId)
             .setSmallIcon(R.drawable.ic_stat_quota)
             .setContentTitle(title)
             .setContentText(text)

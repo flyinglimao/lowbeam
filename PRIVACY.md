@@ -70,7 +70,7 @@ If you turn on a usage alert for a watch, Lowbeam reads that watch’s usage in 
 
 ### Storage
 
-The following stays on your device: watches (name, period, time zone, filters, selected apps, SIM name and identifier), your saved SIMs (name and IMSI), display preferences (data unit, language) and home-screen widget assignments and alert records (the period and threshold last alerted for each watch). It is kept in the private storage Android isolates for each app and is excluded from cloud backup and device transfer.
+The following stays on your device: watches (name, period, time zone, filters, selected apps, SIM name and identifier), your saved SIMs (name and IMSI), display preferences (data unit, language) home-screen widget assignments, and alert records (the period and threshold last alerted for each watch). It is kept in the private storage Android isolates for each app and is excluded from cloud backup and device transfer.
 
 ### Sharing
 

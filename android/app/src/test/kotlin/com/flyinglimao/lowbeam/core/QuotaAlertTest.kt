@@ -31,6 +31,16 @@ class QuotaAlertTest {
     }
 
     @Test
+    fun onlyFixedPeriodsEnd() {
+        val past = Instant.ofEpochMilli(5000)
+        val p = ResolvedPeriod(Instant.ofEpochMilli(0), Instant.ofEpochMilli(1000))
+        assertTrue(QuotaAlert.ended(config(PeriodSpec.Fixed(0, 1000)), p, past))
+        assertFalse(QuotaAlert.ended(config(PeriodSpec.Fixed(0, 9000)), ResolvedPeriod(p.start, Instant.ofEpochMilli(9000)), past))
+        // 「最近 N 天」的結束時間就是現在
+        assertFalse(QuotaAlert.ended(config(PeriodSpec.Recent(3)), ResolvedPeriod(p.start, past), past))
+    }
+
+    @Test
     fun usedPercentRoundsDown() {
         assertEquals(79, QuotaAlert.usedPercent(4 * gb - 1, 5 * gb))
         assertEquals(80, QuotaAlert.usedPercent(4 * gb, 5 * gb))

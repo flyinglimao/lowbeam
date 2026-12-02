@@ -1,5 +1,7 @@
 package com.flyinglimao.lowbeam.core
 
+import java.time.Instant
+
 /** 這組設定上一次提醒的紀錄（存在原生端，App 沒開時也要能判斷）。 */
 data class AlertMemory(
     /** 上次已提醒的期間與額度（見 [QuotaAlert.stateKey]）；null = 還沒提醒過。 */
@@ -40,6 +42,13 @@ object QuotaAlert {
     /** 已達到的門檻中最高的一個；一個都沒到時是 null。 */
     fun highestReached(used: Long, quota: Long, percents: List<Int>): Int? =
         percents.filter { reached(used, quota, it) }.maxOrNull()
+
+    /**
+     * 固定區間已經結束：用量不會再變，提醒（尤其是常駐通知）不該一直留著。
+     * 「最近 N 天」的結束時間就是現在，不算結束。
+     */
+    fun ended(config: WatchConfigModel, period: ResolvedPeriod, now: Instant): Boolean =
+        config.period is PeriodSpec.Fixed && !period.end.isAfter(now)
 
     /**
      * 「這一期」的識別：換期（帳單週期、每 N 天、固定區間的起點改變）或改了額度，都視為全新的一輪。

@@ -64,7 +64,7 @@ object AlertChecker {
             val period = PeriodCalc.resolve(config.period, now, PeriodCalc.zoneFor(config.utcOffsetMinutes, deviceZone))
             val key = QuotaAlert.stateKey(config, period)
             val action = QuotaAlert.decide(
-                highest = QuotaAlert.highestReached(used, quota, config.alertPercents),
+                highest = if (QuotaAlert.ended(config, period, now)) null else QuotaAlert.highestReached(used, quota, config.alertPercents),
                 persistent = config.alertPersistent,
                 key = key,
                 memory = state.memory(config.id),
