@@ -24,9 +24,13 @@ IMSI 有兩種取得方式：
 - **透過 Shizuku：** App 讀取後暫存在記憶體（一分鐘內重複使用），設定裡只儲存由它計算出的雜湊值。
 - **手動輸入：** 原樣儲存在 App 的私有儲存空間，App 沒有另外加密。
 
+### 通知
+
+你為某組設定開啟「用量提醒」後，Lowbeam 會約每 15 分鐘在背景讀取一次該設定的用量，達到你設定的比例時在你的裝置上顯示通知。通知需要你允許（Android 13 起）；不允許時不會顯示，其他功能不受影響。為了讓排程在重開機後繼續，App 會申請開機完成的權限。檢查與通知都只在裝置上進行，不傳送任何資料。
+
 ### 儲存
 
-下列資料只存在你的裝置上：觀察設定（名稱、期間、時區、條件、所選應用、SIM 名稱與識別值）、你儲存的 SIM（名稱與 IMSI）、顯示偏好（流量單位、語言）以及桌面 widget 的對應關係。資料放在 Android 為每個 App 隔離的私有空間，不納入雲端備份或裝置轉移。
+下列資料只存在你的裝置上：觀察設定（名稱、期間、時區、條件、所選應用、SIM 名稱與識別值）、你儲存的 SIM（名稱與 IMSI）、顯示偏好（流量單位、語言）以及桌面 widget 的對應關係、額度提醒的紀錄（每組設定上次提醒的期間與門檻）。資料放在 Android 為每個 App 隔離的私有空間，不納入雲端備份或裝置轉移。
 
 ### 分享
 
@@ -60,9 +64,13 @@ The IMSI is obtained in one of two ways:
 - **Through Shizuku:** it is read and kept in memory (reused for up to a minute). Only a hash derived from it is saved in your settings.
 - **Entered manually:** it is saved as entered in the app’s private storage. The app does not add its own encryption.
 
+### Notifications
+
+If you turn on a usage alert for a watch, Lowbeam reads that watch’s usage in the background about every 15 minutes and shows a notification on your device when it reaches the percentage you chose. Notifications need your permission (Android 13 and later); without it nothing is shown and everything else works as before. The app also requests the boot-completed permission so the schedule continues after a restart. The checks and notifications happen on your device only and send no data anywhere.
+
 ### Storage
 
-The following stays on your device: watches (name, period, time zone, filters, selected apps, SIM name and identifier), your saved SIMs (name and IMSI), display preferences (data unit, language) and home-screen widget assignments. It is kept in the private storage Android isolates for each app and is excluded from cloud backup and device transfer.
+The following stays on your device: watches (name, period, time zone, filters, selected apps, SIM name and identifier), your saved SIMs (name and IMSI), display preferences (data unit, language) home-screen widget assignments, and alert records (the period and threshold last alerted for each watch). It is kept in the private storage Android isolates for each app and is excluded from cloud backup and device transfer.
 
 ### Sharing
 
@@ -96,9 +104,13 @@ IMSI の取得方法は2つあります。
 - **Shizuku 経由：** 読み取ってメモリに保持します（最大1分間再利用）。設定には IMSI から計算したハッシュ値のみを保存します。
 - **手動入力：** 入力した値のままアプリの専用領域に保存します。アプリ独自の暗号化は行いません。
 
+### 通知
+
+観察設定で「使用量のお知らせ」をオンにすると、Lowbeam は約 15 分ごとにバックグラウンドでその設定の使用量を読み取り、選んだ割合に達したら端末に通知を表示します。通知には許可が必要です（Android 13 以降）。許可しない場合は表示されませんが、ほかの機能には影響しません。再起動後もスケジュールを続けるため、起動完了の権限を申請します。確認と通知は端末内だけで行われ、データは送信されません。
+
 ### 保存
 
-次のデータは端末内にのみ保存します：観察設定（名前、期間、タイムゾーン、条件、選択したアプリ、SIM の名前と識別値）、保存した SIM（名前と IMSI）、表示設定（単位、言語）、ウィジェットの割り当て。Android がアプリごとに分離する専用領域に保存され、クラウドバックアップや端末間の移行の対象外です。
+次のデータは端末内にのみ保存します：観察設定（名前、期間、タイムゾーン、条件、選択したアプリ、SIM の名前と識別値）、保存した SIM（名前と IMSI）、表示設定（単位、言語）、ウィジェットの割り当て、お知らせの記録（観察設定ごとに最後に通知した期間としきい値）。Android がアプリごとに分離する専用領域に保存され、クラウドバックアップや端末間の移行の対象外です。
 
 ### 共有
 

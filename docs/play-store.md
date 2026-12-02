@@ -79,6 +79,7 @@ Numbers come from Android and may differ from your carrier’s bill.
 
 - 是否收集或分享任何必要的使用者資料類型：**否**。資料只在裝置上處理，不傳出裝置。
 - 之後若加入網路權限、分析或當機回報工具，要重填。
+- 額度提醒用到 `POST_NOTIFICATIONS`（發通知）與 `RECEIVE_BOOT_COMPLETED`（重開機後讓 JobScheduler 的定期檢查繼續）。兩者都不需要另外申報；沒有前景服務、精準鬧鐘或網路。
 
 ## QUERY_ALL_PACKAGES 申報
 

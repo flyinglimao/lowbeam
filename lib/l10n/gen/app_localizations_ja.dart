@@ -690,6 +690,32 @@ class AppLocalizationsJa extends AppLocalizations {
   String get editQuotaInvalid => '0 より大きい数値を入力してください';
 
   @override
+  String get editAlert => '使用量のお知らせ';
+
+  @override
+  String get editAlertHint =>
+      '使用量が下の割合に達するたびに通知します（割合ごとに 1 期間 1 回）。複数設定できます。確認は約 15 分ごとで、省電力のため遅れることがあります。';
+
+  @override
+  String get editAlertPercent => '通知する割合';
+
+  @override
+  String get editAlertPercentInvalid => '1〜100 の整数を最大 5 つ、カンマ区切りで入力してください';
+
+  @override
+  String get editAlertPercentHelper => 'カンマで区切って最大 5 つ。例：50, 80, 100';
+
+  @override
+  String get editAlertPersistent => '消えない通知にする';
+
+  @override
+  String get editAlertPersistentHint =>
+      '使用量がしきい値を下回る（新しい期間が始まるなど）まで表示し続けます。Android 14 以降ではスワイプで消せますが、消しても再表示されます。';
+
+  @override
+  String get editAlertNoPermission => '通知が許可されていないため、お知らせは表示されません。';
+
+  @override
   String cardQuotaLeft(String left, String quota) {
     return '残り $left／$quota';
   }

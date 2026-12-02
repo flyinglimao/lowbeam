@@ -1294,6 +1294,54 @@ abstract class AppLocalizations {
   /// **'請輸入大於 0 的數字'**
   String get editQuotaInvalid;
 
+  /// No description provided for @editAlert.
+  ///
+  /// In zh, this message translates to:
+  /// **'用量提醒'**
+  String get editAlert;
+
+  /// No description provided for @editAlertHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'用量達到下面的比例時通知，可以設多個，每個比例每一期只通知一次。約每 15 分鐘檢查一次，省電時系統可能延後。'**
+  String get editAlertHint;
+
+  /// No description provided for @editAlertPercent.
+  ///
+  /// In zh, this message translates to:
+  /// **'通知門檻'**
+  String get editAlertPercent;
+
+  /// No description provided for @editAlertPercentInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'請輸入 1 到 100 的整數，最多 5 個，用逗號分隔'**
+  String get editAlertPercentInvalid;
+
+  /// No description provided for @editAlertPercentHelper.
+  ///
+  /// In zh, this message translates to:
+  /// **'用逗號分隔，最多 5 個，例如 50, 80, 100'**
+  String get editAlertPercentHelper;
+
+  /// No description provided for @editAlertPersistent.
+  ///
+  /// In zh, this message translates to:
+  /// **'消不掉的通知'**
+  String get editAlertPersistent;
+
+  /// No description provided for @editAlertPersistentHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'一直顯示，直到用量低於門檻（例如新的一期開始）。Android 14 以上的系統允許滑掉它，滑掉後會再顯示。'**
+  String get editAlertPersistentHint;
+
+  /// No description provided for @editAlertNoPermission.
+  ///
+  /// In zh, this message translates to:
+  /// **'尚未允許通知，提醒不會顯示。'**
+  String get editAlertNoPermission;
+
   /// No description provided for @cardQuotaLeft.
   ///
   /// In zh, this message translates to:

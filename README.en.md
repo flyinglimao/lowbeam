@@ -22,6 +22,7 @@ It has no internet permission, ads or analytics, so checking your usage doesn’
 - **Follow your billing cycle:** choose the day and time it resets. Or view the last few days or a fixed range.
 - **Count travel plans:** reset every N days, such as 1 GB a day.
 - **See what’s left:** enter an allowance to see how much remains or how far over you are.
+- **Get warned before it runs out:** a notification when usage reaches a percentage of the allowance, such as 80%. It can be set to stay on screen.
 - **Use and share plans:** start from a template, or share a watch as a link.
 - **Check mobile data or Wi-Fi:** Wi-Fi is the total across all networks.
 - **Narrow it down:** roaming, tethering, or just the apps you choose.

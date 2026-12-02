@@ -729,6 +729,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editQuotaInvalid => 'Enter a number above 0';
 
   @override
+  String get editAlert => 'Usage alert';
+
+  @override
+  String get editAlertHint =>
+      'Notify when usage reaches each percentage below, once per period for each. You can set several. Usage is checked about every 15 minutes, and the system may delay it to save battery.';
+
+  @override
+  String get editAlertPercent => 'Alert at';
+
+  @override
+  String get editAlertPercentInvalid =>
+      'Enter up to 5 whole numbers from 1 to 100, separated by commas';
+
+  @override
+  String get editAlertPercentHelper =>
+      'Separate with commas, up to 5, such as 50, 80, 100';
+
+  @override
+  String get editAlertPersistent => 'Keep the notification on screen';
+
+  @override
+  String get editAlertPersistentHint =>
+      'It stays until usage drops below the threshold, such as when a new period starts. Android 14 and later let you swipe it away, and it comes back.';
+
+  @override
+  String get editAlertNoPermission =>
+      'Notifications aren’t allowed, so the alert won’t show.';
+
+  @override
   String cardQuotaLeft(String left, String quota) {
     return '$left left of $quota';
   }

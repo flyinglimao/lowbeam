@@ -39,4 +39,10 @@
     <string name="widget_period_cycle_other">每 %1$d 天 %2$s 重置 · %3$s – %4$s</string>
     <string name="widget_quota_left">剩 %1$s／%2$s</string>
     <string name="widget_quota_over">超出 %1$s／%2$s</string>
+    <string name="alert_channel_name">流量額度提醒</string>
+    <string name="alert_channel_quiet_name">流量額度提醒（靜音）</string>
+    <string name="alert_channel_description">用量達到你設定的額度比例時通知</string>
+    <string name="alert_title">%1$s：已用額度的 %2$d%%</string>
+    <string name="alert_text_left">已用 %1$s／%2$s，剩 %3$s</string>
+    <string name="alert_text_over">已用 %1$s／%2$s，超出 %3$s</string>
 </resources>

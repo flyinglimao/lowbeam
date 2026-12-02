@@ -16,6 +16,11 @@
         android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission" />
 
+    <!-- 用量達到使用者設定的額度比例時發通知（Android 13 起要使用者允許）。 -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 重開機後讓定期檢查額度的排程繼續（JobScheduler 的 persisted 工作需要）。 -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <application
         android:label="Lowbeam"
         android:name="${applicationName}"
@@ -86,6 +91,15 @@
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
         </activity>
+
+        <!-- 額度提醒：系統定期叫起來檢查用量；使用者滑掉常駐通知時補回來。 -->
+        <service
+            android:name=".platform.AlertJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <receiver
+            android:name=".platform.AlertDeleteReceiver"
+            android:exported="false" />
 
         <!-- Shizuku：讓 App 以 shell 身分讀取 SIM 的訂閱者識別碼（只在「指定 SIM」時用到）。 -->
         <provider

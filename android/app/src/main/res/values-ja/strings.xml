@@ -39,4 +39,10 @@
     <string name="widget_period_cycle_other">%1$d 日ごとの %2$s にリセット · %3$s – %4$s</string>
     <string name="widget_quota_left">残り %1$s／%2$s</string>
     <string name="widget_quota_over">%1$s 超過／%2$s</string>
+    <string name="alert_channel_name">データ容量のお知らせ</string>
+    <string name="alert_channel_quiet_name">データ容量のお知らせ（サイレント）</string>
+    <string name="alert_channel_description">使用量が設定した容量の割合に達したときに通知します</string>
+    <string name="alert_title">%1$s：容量の %2$d%% を使用</string>
+    <string name="alert_text_left">%2$s 中 %1$s を使用・残り %3$s</string>
+    <string name="alert_text_over">%2$s 中 %1$s を使用・%3$s 超過</string>
 </resources>

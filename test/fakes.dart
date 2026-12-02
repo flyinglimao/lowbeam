@@ -102,12 +102,40 @@ class FakeNativeApi implements NativeApi {
   @override
   Future<void> openUsageAccessSettings() async {}
 
+  /// 「前往設定」被按下的次數。
+  int appSettingsOpened = 0;
+
   @override
-  Future<void> openAppSettings() async {}
+  Future<void> openAppSettings() async => appSettingsOpened++;
 
   @override
   Future<PhonePermissionResult> requestPhonePermission() async =>
       const PhonePermissionResult(granted: true, permanentlyDenied: false);
+
+  /// 通知權限的假資料；[requestNotificationPermission] 會把結果存回來。
+  bool notificationsOn = true;
+  NotificationPermissionResult notificationRequestResult =
+      const NotificationPermissionResult(
+        granted: true,
+        permanentlyDenied: false,
+      );
+  int notificationRequests = 0;
+
+  @override
+  Future<bool> notificationsAllowed() async => notificationsOn;
+
+  @override
+  Future<NotificationPermissionResult> requestNotificationPermission() async {
+    notificationRequests++;
+    if (notificationRequestResult.granted) notificationsOn = true;
+    return notificationRequestResult;
+  }
+
+  /// 通知原生端同步額度提醒的次數。
+  int alertSyncs = 0;
+
+  @override
+  Future<void> syncAlerts() async => alertSyncs++;
 
   @override
   Future<ShizukuPermissionResult> requestShizukuPermission() async =>

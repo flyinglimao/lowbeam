@@ -50,6 +50,15 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
   late final TextEditingController _cycleDays;
   late final TextEditingController _quota;
   late String _quotaUnit = parseQuota(_base.quota)?.unit ?? 'GB';
+  late bool _alertOn = _base.alertPercents.isNotEmpty;
+  late final TextEditingController _alertPercent = TextEditingController(
+    text:
+        (_base.alertPercents.isEmpty
+                ? const [kAlertPercentDefault]
+                : _base.alertPercents)
+            .join(', '),
+  );
+  late bool _alertPersistent = _base.alertPersistent;
   late DateTime _cycleStart;
 
   late PeriodType _type = _base.period.type;
@@ -129,6 +138,7 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
     _recentDays.dispose();
     _cycleDays.dispose();
     _quota.dispose();
+    _alertPercent.dispose();
     super.dispose();
   }
 
@@ -156,6 +166,25 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
   /// 目前輸入的額度；留空是 null。
   String? get _quotaValue =>
       _quotaText.isEmpty ? null : '$_quotaText$_quotaUnit';
+
+  /// 目前輸入的提醒門檻（由小到大）。沒有輸入、有不是整數或超出範圍的、重複以外的
+  /// 數量超過 [kAlertMaxThresholds] 個，都算輸入有誤，回傳 null。
+  List<int>? get _alertPercentsValue {
+    final tokens = _alertPercent.text
+        .split(RegExp(r'[,，、\s]+'))
+        .where((t) => t.isNotEmpty)
+        .toList();
+    if (tokens.isEmpty) return null;
+    final values = [for (final t in tokens) int.tryParse(t)];
+    if (values.contains(null)) return null;
+    final distinct = values.whereType<int>().toSet();
+    final normalized = normalizeAlertPercents(distinct);
+    return normalized.length == distinct.length ? normalized : null;
+  }
+
+  /// 提醒要有額度才有意義：沒填額度時不顯示、也不儲存。
+  bool get _alertAvailable =>
+      _quotaValue != null && parseQuota(_quotaValue) != null;
 
   /// 內建範本只填期間和額度，名稱與其他條件不動。
   void _applyTemplate(PeriodType type, {int days = 1, String quota = ''}) {
@@ -253,6 +282,9 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
   WatchConfig? _build() {
     final period = _period();
     if (period == null) return null;
+    final alertPercents = _alertOn && _alertAvailable
+        ? _alertPercentsValue
+        : null;
     return _base.copyWith(
       name: _name.text.trim(),
       period: period,
@@ -264,6 +296,9 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
       useDeviceZone: _zoneMinutes == null,
       quota: _quotaValue,
       clearQuota: _quotaValue == null,
+      alertPercents: alertPercents,
+      clearAlert: alertPercents == null,
+      alertPersistent: _alertPersistent,
     );
   }
 
@@ -460,6 +495,7 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
                     ),
                     const SizedBox(height: 16),
                     _quotaField(context),
+                    if (_alertAvailable) _alertSection(context),
                     const SizedBox(height: 16),
                     ExpansionTile(
                       title: Text(l10n.editAdvanced),
@@ -538,6 +574,8 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
               border: const OutlineInputBorder(),
               isDense: true,
             ),
+            // 額度有沒有填，決定下面的提醒選項要不要出現。
+            onChanged: (_) => setState(() {}),
             validator: (_) =>
                 _quotaValue == null || parseQuota(_quotaValue) != null
                 ? null
@@ -556,6 +594,84 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
         ),
       ],
     );
+  }
+
+  /// 額度提醒：開關、門檻（%）、是否做成消不掉的通知。
+  Widget _alertSection(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SwitchListTile(
+          key: const ValueKey('alertSwitch'),
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.editAlert),
+          subtitle: Text(l10n.editAlertHint),
+          value: _alertOn,
+          onChanged: _setAlert,
+        ),
+        if (_alertOn) ...[
+          const SizedBox(height: 4),
+          TextFormField(
+            key: const ValueKey('alertPercent'),
+            controller: _alertPercent,
+            // 數字鍵盤不一定有逗號，所以用一般鍵盤，並只允許數字與分隔符號。
+            keyboardType: TextInputType.text,
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9,，、 ]')),
+            ],
+            decoration: InputDecoration(
+              labelText: l10n.editAlertPercent,
+              helperText: l10n.editAlertPercentHelper,
+              helperMaxLines: 2,
+              suffixText: '%',
+              border: const OutlineInputBorder(),
+              isDense: true,
+            ),
+            validator: (_) => _alertPercentsValue == null
+                ? l10n.editAlertPercentInvalid
+                : null,
+          ),
+          SwitchListTile(
+            key: const ValueKey('alertPersistent'),
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.editAlertPersistent),
+            subtitle: Text(l10n.editAlertPersistentHint),
+            value: _alertPersistent,
+            onChanged: (v) => setState(() => _alertPersistent = v),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Future<void> _setAlert(bool on) async {
+    setState(() => _alertOn = on);
+    if (on) await _ensureNotificationPermission();
+  }
+
+  /// 開啟提醒時順便要通知權限；沒拿到也可以儲存設定，只是到時不會顯示。
+  Future<void> _ensureNotificationPermission() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    try {
+      if (await c.api.notificationsAllowed()) return;
+      final result = await c.api.requestNotificationPermission();
+      if (result.granted || !mounted) return;
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(l10n.editAlertNoPermission),
+          action: result.permanentlyDenied
+              ? SnackBarAction(
+                  label: l10n.commonOpenSettings,
+                  onPressed: () => c.api.openAppSettings(),
+                )
+              : null,
+        ),
+      );
+    } catch (_) {
+      // 查不到或要求失敗就算了，不影響儲存。
+    }
   }
 
   /// 時區：預設跟著手機；用國外門號漫遊時，可以改成該門號所在地的時區。

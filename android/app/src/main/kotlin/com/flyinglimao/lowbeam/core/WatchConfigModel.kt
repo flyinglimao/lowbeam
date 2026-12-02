@@ -44,6 +44,10 @@ data class WatchConfigModel(
     val network: String = "mobile",
     /** 流量額度，例如 `1GB`；null = 沒有設定。 */
     val quota: String? = null,
+    /** 用量達額度的幾 %（1–100，由小到大、不重複、最多 5 個）時通知；空 = 不通知。需要有額度才有意義。 */
+    val alertPercents: List<Int> = emptyList(),
+    /** 通知是否做成消不掉（ongoing）的常駐通知。 */
+    val alertPersistent: Boolean = false,
 )
 
 /** 與 lib/models/watch_config.dart 的 parseQuota / quotaBytes 一致。 */
@@ -104,7 +108,28 @@ object ConfigJson {
                 o.optInt("utcOffsetMinutes").coerceIn(-720, 840) else null,
             network = if (wifi) "wifi" else "mobile",
             quota = o.optString("quota").takeIf { Quota.bytes(it, 1024) != null },
+            alertPercents = alertPercents(o),
+            alertPersistent = o.optBoolean("alertPersistent", false),
         )
+    }
+
+    const val MAX_ALERT_PERCENTS = 5
+
+    /**
+     * 與 Dart 端的 normalizeAlertPercents 一致：只留 1–100 的整數（字串、小數都不算），
+     * 去除重複、由小到大，最多 5 個。也接受早期版本的單一 `alertPercent`。
+     */
+    private fun alertPercents(o: JSONObject): List<Int> {
+        val list = o.optJSONArray("alertPercents")
+        val raw: List<Any?> = when {
+            list != null -> (0 until list.length()).map { list.opt(it) }
+            o.has("alertPercents") -> emptyList()
+            else -> listOf(o.opt("alertPercent"))
+        }
+        return raw.mapNotNull { v ->
+            val d = (v as? Number)?.toDouble() ?: return@mapNotNull null
+            if (d == Math.floor(d) && d in 1.0..100.0) d.toInt() else null
+        }.distinct().sorted().take(MAX_ALERT_PERCENTS)
     }
 
     private fun parsePeriod(o: JSONObject?): PeriodSpec {

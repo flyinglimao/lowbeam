@@ -94,4 +94,42 @@ class ConfigJsonTest {
         assertEquals(1_000_000_000L, Quota.bytes("1GB", 1000))
         assertEquals(1_073_741_824L, Quota.bytes("1GB", 1024))
     }
+
+    @Test
+    fun parsesAlertThresholdsLikeTheDartSide() {
+        fun parse(extra: String) = ConfigJson.parseConfigs(
+            """{"configs":[{"id":"a","period":{"type":"recent","days":2},"quota":"5GB"$extra}]}""",
+        ).single()
+        fun percents(json: String) = parse(""","alertPercents":$json""").alertPercents
+
+        val plain = parse("")
+        assertEquals(emptyList<Int>(), plain.alertPercents)
+        assertEquals(false, plain.alertPersistent)
+        val on = parse(""","alertPercents":[80,50],"alertPersistent":true""")
+        assertEquals(listOf(50, 80), on.alertPercents)
+        assertEquals(true, on.alertPersistent)
+
+        assertEquals(listOf(50, 80, 100), percents("[100,50,80,50]"))
+        assertEquals(listOf(70), percents("""[0,-5,101,80.5,"80",null,true,70]"""))
+        assertEquals(listOf(10, 20, 30, 40, 50), percents("[70,60,50,40,30,20,10]"))
+        assertEquals(listOf(1, 100), percents("[1,100]"))
+        assertEquals(emptyList<Int>(), percents("[]"))
+        assertEquals(emptyList<Int>(), percents(""""80""""))
+    }
+
+    @Test
+    fun acceptsTheEarlierSingleThreshold() {
+        fun single(json: String) = ConfigJson.parseConfigs(
+            """{"configs":[{"id":"a","period":{"type":"recent","days":2},"quota":"5GB","alertPercent":$json}]}""",
+        ).single().alertPercents
+        assertEquals(listOf(75), single("75"))
+        assertEquals(emptyList<Int>(), single("0"))
+        assertEquals(emptyList<Int>(), single(""""80""""))
+        assertEquals(emptyList<Int>(), single("80.5"))
+        assertEquals(emptyList<Int>(), single("null"))
+        val both = ConfigJson.parseConfigs(
+            """{"configs":[{"id":"a","period":{"type":"recent","days":2},"alertPercent":75,"alertPercents":[60]}]}""",
+        ).single()
+        assertEquals(listOf(60), both.alertPercents)
+    }
 }

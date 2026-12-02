@@ -303,13 +303,21 @@ class AppController extends ChangeNotifier {
       _refreshing = false;
       _lastUpdated = _clock();
       notifyListeners();
-      if (notifyWidgets) updateWidgets();
+      if (notifyWidgets) {
+        updateWidgets();
+        syncAlerts();
+      }
     }
   }
 
   /// 桌面 widget 自己會讀同一份設定；App 這邊有變動就通知它更新。
   void updateWidgets() {
     unawaited(api.updateWidgets().catchError((_) {}));
+  }
+
+  /// 額度提醒由原生端在背景檢查；設定有變動、用量重新整理後通知它同步。
+  void syncAlerts() {
+    unawaited(api.syncAlerts().catchError((_) {}));
   }
 
   Future<void> _queryAll() async {
@@ -390,6 +398,7 @@ class AppController extends ChangeNotifier {
     await store.saveConfigs(_configs);
     notifyListeners();
     updateWidgets();
+    syncAlerts();
   }
 
   /// 複製一組設定，插在原本那組的後面。[copyName] 由畫面依語言產生複本的名稱。

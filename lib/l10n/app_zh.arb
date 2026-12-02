@@ -484,6 +484,14 @@
   },
   "editQuota": "流量額度（選填）",
   "editQuotaInvalid": "請輸入大於 0 的數字",
+  "editAlert": "用量提醒",
+  "editAlertHint": "用量達到下面的比例時通知，可以設多個，每個比例每一期只通知一次。約每 15 分鐘檢查一次，省電時系統可能延後。",
+  "editAlertPercent": "通知門檻",
+  "editAlertPercentInvalid": "請輸入 1 到 100 的整數，最多 5 個，用逗號分隔",
+  "editAlertPercentHelper": "用逗號分隔，最多 5 個，例如 50, 80, 100",
+  "editAlertPersistent": "消不掉的通知",
+  "editAlertPersistentHint": "一直顯示，直到用量低於門檻（例如新的一期開始）。Android 14 以上的系統允許滑掉它，滑掉後會再顯示。",
+  "editAlertNoPermission": "尚未允許通知，提醒不會顯示。",
   "cardQuotaLeft": "剩 {left}／{quota}",
   "@cardQuotaLeft": {
     "placeholders": {

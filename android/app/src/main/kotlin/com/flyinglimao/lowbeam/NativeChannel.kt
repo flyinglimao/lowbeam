@@ -3,11 +3,14 @@ package com.flyinglimao.lowbeam
 import android.Manifest
 import android.app.Activity
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import com.flyinglimao.lowbeam.core.RoamingFilter
 import com.flyinglimao.lowbeam.core.SimRequest
 import com.flyinglimao.lowbeam.platform.AppLanguage
+import com.flyinglimao.lowbeam.platform.AlertChecker
+import com.flyinglimao.lowbeam.platform.AlertNotifier
 import com.flyinglimao.lowbeam.platform.AppUsageRequest
 import com.flyinglimao.lowbeam.platform.InstalledApps
 import com.flyinglimao.lowbeam.platform.Permissions
@@ -36,6 +39,7 @@ class NativeChannel(
     private val executor = Executors.newFixedThreadPool(3)
     private val main = Handler(Looper.getMainLooper())
     private var pendingPhoneResult: MethodChannel.Result? = null
+    private var pendingNotificationResult: MethodChannel.Result? = null
 
     init {
         MethodChannel(messenger, CHANNEL).setMethodCallHandler(this)
@@ -47,6 +51,15 @@ class NativeChannel(
 
     /** 由 MainActivity.onRequestPermissionsResult 轉進來。 */
     fun onRequestPermissionsResult(requestCode: Int, grantResults: IntArray) {
+        if (requestCode == REQUEST_NOTIFICATIONS) {
+            val result = pendingNotificationResult ?: return
+            pendingNotificationResult = null
+            val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
+            val permanentlyDenied = !granted &&
+                !activity.shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
+            result.success(mapOf("granted" to granted, "permanentlyDenied" to permanentlyDenied))
+            return
+        }
         if (requestCode != REQUEST_PHONE) return
         val result = pendingPhoneResult ?: return
         pendingPhoneResult = null
@@ -86,6 +99,32 @@ class NativeChannel(
                     pendingPhoneResult = result
                     activity.requestPermissions(arrayOf(Manifest.permission.READ_PHONE_STATE), REQUEST_PHONE)
                 }
+            }
+
+            "notificationsAllowed" -> result.success(AlertNotifier.canPost(activity))
+
+            "requestNotificationPermission" -> {
+                when {
+                    AlertNotifier.canPost(activity) ->
+                        result.success(mapOf("granted" to true, "permanentlyDenied" to false))
+                    // Android 12 以前沒有執行期權限：關掉了只能到系統設定開。
+                    Build.VERSION.SDK_INT < 33 ->
+                        result.success(mapOf("granted" to false, "permanentlyDenied" to true))
+                    pendingNotificationResult != null ->
+                        result.error("busy", "A permission request is already in progress", null)
+                    else -> {
+                        pendingNotificationResult = result
+                        activity.requestPermissions(
+                            arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                            REQUEST_NOTIFICATIONS,
+                        )
+                    }
+                }
+            }
+
+            "syncAlerts" -> {
+                AlertChecker.checkAsync(activity.applicationContext)
+                result.success(null)
             }
 
             "requestShizukuPermission" -> shizuku.requestPermission { granted, canAskAgain ->
@@ -188,5 +227,6 @@ class NativeChannel(
     companion object {
         const val CHANNEL = "com.flyinglimao.lowbeam/native"
         private const val REQUEST_PHONE = 4101
+        private const val REQUEST_NOTIFICATIONS = 4102
     }
 }
