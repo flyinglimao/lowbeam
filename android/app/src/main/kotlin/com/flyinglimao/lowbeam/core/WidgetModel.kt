@@ -15,6 +15,9 @@ sealed interface UsageOutcome {
     data class Fail(val code: String, val detail: String? = null) : UsageOutcome
 }
 
+/** 設了額度時，大字顯示已用量或剩餘量（兩者是同一件事的兩面，只放一個大字）。沒設額度一律顯示用量。 */
+enum class WidgetDisplay { USED, REMAINING }
+
 /** widget 要畫的內容。比主畫面的卡片簡化：不分開寫上傳、下載。 */
 data class WidgetState(
     val name: String,
@@ -29,6 +32,8 @@ data class WidgetState(
     /** 有設定額度時的「剩多少／超出多少」。 */
     val quotaText: String? = null,
     val overQuota: Boolean = false,
+    /** 大字要用警示色（顯示剩餘量而已經超出額度）。 */
+    val warnTotal: Boolean = false,
 )
 
 object WidgetModel {
@@ -104,6 +109,7 @@ object WidgetModel {
         deviceZone: ZoneId,
         outcome: UsageOutcome,
         strings: WidgetStrings,
+        display: WidgetDisplay = WidgetDisplay.USED,
     ): WidgetState {
         val zone = PeriodCalc.zoneFor(config.utcOffsetMinutes, deviceZone)
         val period = PeriodCalc.resolve(config.period, now, zone)
@@ -120,19 +126,24 @@ object WidgetModel {
                 }
                 val used = outcome.rxBytes + outcome.txBytes
                 val quota = Quota.bytes(config.quota, unitBase)
-                val quotaText = quota?.let {
-                    strings.get(
-                        if (used > it) R.string.widget_quota_over else R.string.widget_quota_left,
-                        Formatting.formatBytes(Math.abs(it - used), unitBase),
-                        Formatting.formatBytes(it, unitBase),
-                    )
+                val over = quota != null && used > quota
+                val remaining = quota != null && display == WidgetDisplay.REMAINING
+                fun fmt(bytes: Long) = Formatting.formatBytes(bytes, unitBase)
+                val total = when {
+                    !remaining -> fmt(used)
+                    over -> "\u2212" + fmt(used - quota!!)
+                    else -> fmt(quota!! - used)
                 }
-                WidgetState(
-                    name, periodText,
-                    Formatting.formatBytes(used, unitBase),
-                    chips, note, false,
-                    quotaText, quota != null && used > quota,
-                )
+                // 說明另一半：大字是已用就補額度，大字是剩餘就補已用。
+                val quotaText = quota?.let {
+                    when {
+                        remaining && over -> strings.get(R.string.widget_quota_exceeded, fmt(it))
+                        remaining -> strings.get(R.string.widget_quota_used, fmt(used), fmt(it))
+                        over -> strings.get(R.string.widget_quota_over, fmt(used - it), fmt(it))
+                        else -> strings.get(R.string.widget_quota_of, fmt(it))
+                    }
+                }
+                WidgetState(name, periodText, total, chips, note, false, quotaText, over, remaining && over)
             }
         }
     }

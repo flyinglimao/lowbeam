@@ -133,18 +133,40 @@ class WidgetModelTest {
         assertNotNull(WidgetModel.build(config(), emptyList(), 1024, now, utc, UsageOutcome.Ok(0, 0), zh))
     }
 
+    private fun withQuota(quota: String?, bytes: Long, display: WidgetDisplay) = WidgetModel.build(
+        config().copy(quota = quota), emptyList(), 1024, now, utc, UsageOutcome.Ok(bytes, 0), zh, display,
+    )
+
     @Test
-    fun quota_showsRemainingOrOver() {
-        fun build(quota: String?, bytes: Long) = WidgetModel.build(
-            config().copy(quota = quota), emptyList(), 1024, now, utc, UsageOutcome.Ok(bytes, 0), zh,
-        )
-        val left = build("1GB", 700_000_000L)
-        assertEquals("剩 356 MB／1.00 GB", left.quotaText)
-        assertEquals(false, left.overQuota)
-        val over = build("1GB", 3_500_000_000L)
+    fun used_isTheBigNumberAndQuotaIsContext() {
+        val ok = withQuota("1GB", 700_000_000L, WidgetDisplay.USED)
+        assertEquals("668 MB", ok.total)
+        assertEquals("額度 1.00 GB", ok.quotaText)
+        assertEquals(false, ok.overQuota)
+        val over = withQuota("1GB", 3_500_000_000L, WidgetDisplay.USED)
         assertEquals("超出 2.26 GB／1.00 GB", over.quotaText)
         assertEquals(true, over.overQuota)
-        assertNull(build(null, 1).quotaText)
+        assertEquals(false, over.warnTotal)
+        assertNull(withQuota(null, 1, WidgetDisplay.USED).quotaText)
+    }
+
+    @Test
+    fun remaining_isTheBigNumberAndUsedIsContext() {
+        val left = withQuota("1GB", 700_000_000L, WidgetDisplay.REMAINING)
+        assertEquals("356 MB", left.total)
+        assertEquals("已用 668 MB／1.00 GB", left.quotaText)
+        assertEquals(false, left.warnTotal)
+        val over = withQuota("1GB", 3_500_000_000L, WidgetDisplay.REMAINING)
+        assertEquals("\u22122.26 GB", over.total)
+        assertEquals("已超出 · 額度 1.00 GB", over.quotaText)
+        assertEquals(true, over.warnTotal)
+    }
+
+    @Test
+    fun remainingWithoutAQuota_fallsBackToUsed() {
+        val s = withQuota(null, 700_000_000L, WidgetDisplay.REMAINING)
+        assertEquals("668 MB", s.total)
+        assertNull(s.quotaText)
     }
 
     @Test

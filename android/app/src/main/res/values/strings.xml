@@ -37,7 +37,11 @@
     <string name="widget_zone_suffix">" (%1$s)"</string>
     <string name="widget_period_cycle_one">Resets daily at %2$s · %3$s – %4$s</string>
     <string name="widget_period_cycle_other">Resets every %1$d days at %2$s · %3$s – %4$s</string>
-    <string name="widget_quota_left">%1$s left of %2$s</string>
+    <string name="widget_quota_of">%1$s allowance</string>
+    <string name="widget_quota_used">%1$s of %2$s used</string>
+    <string name="widget_quota_exceeded">Over · %1$s allowance</string>
+    <string name="widget_display_used">Used</string>
+    <string name="widget_display_remaining">Remaining (needs an allowance)</string>
     <string name="widget_quota_over">%1$s over %2$s</string>
     <string name="alert_channel_name">Allowance alerts</string>
     <string name="alert_channel_quiet_name">Allowance alerts (silent)</string>

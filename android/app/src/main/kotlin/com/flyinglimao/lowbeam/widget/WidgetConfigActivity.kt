@@ -6,13 +6,17 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.Gravity
+import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ListView
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.TextView
 import com.flyinglimao.lowbeam.MainActivity
 import com.flyinglimao.lowbeam.R
+import com.flyinglimao.lowbeam.core.WidgetDisplay
 import com.flyinglimao.lowbeam.platform.AppLanguage
 
 /** 把 widget 放到桌面時，選擇它要顯示哪一組觀察設定。 */
@@ -58,6 +62,22 @@ class WidgetConfigActivity : Activity() {
                 }
             })
         } else {
+            // 大字顯示已用量或剩餘量；重新設定時帶入目前的選擇。
+            val remaining = RadioButton(this).apply {
+                id = View.generateViewId()
+                setText(R.string.widget_display_remaining)
+            }
+            val used = RadioButton(this).apply {
+                id = View.generateViewId()
+                setText(R.string.widget_display_used)
+            }
+            val display = RadioGroup(this).apply {
+                orientation = RadioGroup.HORIZONTAL
+                addView(used)
+                addView(remaining)
+                check(if (WidgetStore.display(this@WidgetConfigActivity, widgetId) == WidgetDisplay.REMAINING) remaining.id else used.id)
+            }
+            root.addView(display)
             val list = ListView(this)
             list.adapter = ArrayAdapter(
                 this, android.R.layout.simple_list_item_1,
@@ -65,6 +85,10 @@ class WidgetConfigActivity : Activity() {
             )
             list.setOnItemClickListener { _, _, position, _ ->
                 WidgetStore.bind(this, widgetId, configs[position].id)
+                WidgetStore.setDisplay(
+                    this, widgetId,
+                    if (display.checkedRadioButtonId == remaining.id) WidgetDisplay.REMAINING else WidgetDisplay.USED,
+                )
                 // 有設定畫面的 widget，系統不會自動呼叫 onUpdate，要自己更新一次。
                 UsageWidgetProvider.refresh(this, intArrayOf(widgetId), null)
                 setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId))

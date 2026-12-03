@@ -37,7 +37,11 @@
     <string name="widget_zone_suffix">（%1$s）</string>
     <string name="widget_period_cycle_one">毎日 %2$s にリセット · %3$s – %4$s</string>
     <string name="widget_period_cycle_other">%1$d 日ごとの %2$s にリセット · %3$s – %4$s</string>
-    <string name="widget_quota_left">残り %1$s／%2$s</string>
+    <string name="widget_quota_of">容量 %1$s</string>
+    <string name="widget_quota_used">%2$s 中 %1$s 使用</string>
+    <string name="widget_quota_exceeded">超過 · 容量 %1$s</string>
+    <string name="widget_display_used">使用量</string>
+    <string name="widget_display_remaining">残り（容量の設定が必要）</string>
     <string name="widget_quota_over">%1$s 超過／%2$s</string>
     <string name="alert_channel_name">データ容量のお知らせ</string>
     <string name="alert_channel_quiet_name">データ容量のお知らせ（サイレント）</string>

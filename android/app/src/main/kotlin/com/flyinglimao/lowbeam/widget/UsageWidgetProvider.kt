@@ -24,6 +24,11 @@ class UsageWidgetProvider : AppWidgetProvider() {
         refresh(context, appWidgetIds, goAsync())
     }
 
+    /** 使用者調整大小：依新的大小重畫（精簡或完整的內容會跟著換）。 */
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, appWidgetId: Int, newOptions: android.os.Bundle) {
+        refresh(context, intArrayOf(appWidgetId), null)
+    }
+
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         WidgetStore.unbind(context, appWidgetIds)
     }
@@ -78,7 +83,7 @@ class UsageWidgetProvider : AppWidgetProvider() {
             val deviceZone = ZoneId.systemDefault()
             val outcome = ConfigUsage.query(ctx, config, savedSims, now, deviceZone)
             val strings = WidgetStrings { id, args -> ctx.getString(id, *args) }
-            val state = WidgetModel.build(config, savedSims, WidgetStore.unitBase(ctx), now, deviceZone, outcome, strings)
+            val state = WidgetModel.build(config, savedSims, WidgetStore.unitBase(ctx), now, deviceZone, outcome, strings, WidgetStore.display(ctx, widgetId))
             return WidgetRenderer.render(ctx, widgetId, state)
         }
     }
