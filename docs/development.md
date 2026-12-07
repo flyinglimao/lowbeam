@@ -147,6 +147,7 @@ Dart 端的期間計算（帳單週期、最近 N 天）在 `lib/logic/period_ca
 
 - 點 widget 開啟 App；點右下角的圖示只重新整理這一個。
 - 系統約每 30 分鐘更新一次（這是 Android 允許的最短間隔），App 重新整理或刪除設定時也會一起通知 widget 更新。
+- widget 的更新：App 重新整理、每 15 分鐘的定期工作（`AlertScheduler`，有提醒或桌面上有 widget 就會排程）、系統的 30 分鐘 `updatePeriodMillis`（備援）、點 widget 的重新整理。Android 不允許沒有前景服務就即時更新，所以不會比 15 分鐘更頻繁。
 - widget 在 App 沒開的時候自己讀取同一份設定與 SIM 清單，並自己計算期間，所以期間計算（帳單週期、最近 N 天、時區）在 Kotlin 端有一份和 Dart 端相同規則的實作，各有單元測試。
 - 指定 SIM 的設定在 widget 上的規則和 App 相同：用手動輸入的 IMSI 不需要 Shizuku；用 Shizuku 讀的 SIM 則需要 Shizuku 正在執行。
 - 設定被刪掉的 widget 會顯示「這組設定已被刪除」，不會顯示別組的數字。

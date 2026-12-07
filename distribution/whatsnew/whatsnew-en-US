@@ -1,3 +1,3 @@
-• Usage alerts: get notified when usage reaches the percentages of your allowance you choose, optionally kept on screen
-• The home-screen widget now shrinks to 3×1 and adapts to its size
-• Choose whether a widget shows what’s used or what’s left
+• New setup wizard: a step-by-step way to add a plan, with a switch back to the manual form
+• A tidier, more consistent form for editing plans; alert thresholds are now chips
+• The widget now refreshes itself about every 15 minutes in the background
