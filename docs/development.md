@@ -147,6 +147,7 @@ Dart 端的期間計算（帳單週期、最近 N 天）在 `lib/logic/period_ca
 
 - 點 widget 開啟 App；點右下角的圖示只重新整理這一個。
 - 系統約每 30 分鐘更新一次（這是 Android 允許的最短間隔），App 重新整理或刪除設定時也會一起通知 widget 更新。
+- widget 的更新：App 重新整理、每 15 分鐘的定期工作（`AlertScheduler`，有提醒或桌面上有 widget 就會排程）、系統的 30 分鐘 `updatePeriodMillis`（備援）、點 widget 的重新整理。Android 不允許沒有前景服務就即時更新，所以不會比 15 分鐘更頻繁。
 - widget 在 App 沒開的時候自己讀取同一份設定與 SIM 清單，並自己計算期間，所以期間計算（帳單週期、最近 N 天、時區）在 Kotlin 端有一份和 Dart 端相同規則的實作，各有單元測試。
 - 指定 SIM 的設定在 widget 上的規則和 App 相同：用手動輸入的 IMSI 不需要 Shizuku；用 Shizuku 讀的 SIM 則需要 Shizuku 正在執行。
 - 設定被刪掉的 widget 會顯示「這組設定已被刪除」，不會顯示別組的數字。
@@ -194,9 +195,20 @@ App 在 Play 上還沒發布過任何版本時（草稿 App），`status` 只能
 - 網站在 `site/`：首頁（`index.html`、`en/`、`ja/` 三份靜態頁面，共用 `style.css`，改文案要三份一起改）和分享連結頁 `add/`。本機預覽用 `python3 -m http.server -d site`。`privacy/` 是部署時由 `scripts/build-privacy.py` 從 `PRIVACY.md` 產生的（不進版控；本機要看就先跑一次，需要登入過的 `gh`）。推到 `main` 時由 `.github/workflows/pages.yml` 部署。需要：repo 的 Pages 來源設為 GitHub Actions、自訂網域 `lowbeam.limaois.me`、DNS CNAME 指向 `<帳號>.github.io`。
 - Android 只有在 `site/.well-known/assetlinks.json` 的指紋和已安裝 App 的簽章相同時，才會直接用 App 開啟 https 連結。換簽署金鑰（含 Play App Signing）要一起更新。
 
+## 編輯畫面：手動與精靈
+
+`lib/ui/config_edit_page.dart` 有兩種排版，共用同一份狀態和欄位，切換時已填的內容不會丟：
+
+- 手動：一頁四張卡片（基本、期間、流量與額度、進階設定）。
+- 精靈：四步（範本與名稱、期間、網路與額度、確認）；每一步按「下一步」才驗證該步的欄位。
+
+只有「新增」會採用上次的選擇（`AppController.wizardMode`，預設手動）；編輯既有設定和分享連結一律先用手動。
+欄位外觀統一放在 `lib/ui/widgets/form_kit.dart`（標籤在上、說明在下、單位放欄位裡當後綴；選項少用分段按鈕，多或需要說明用 `OptionTile`），新增欄位請用這些元件。
+提醒門檻是一顆顆可移除的晶片（至少留一個、最多 `kAlertMaxThresholds` 個），不是逗號分隔的文字欄。
+
 ## 時區
 
-每組設定可以指定時區（編輯畫面的「期間」區塊），預設是「裝置時區」。
+每組設定可以指定時區（編輯畫面的「進階設定」區塊），預設是「裝置時區」。
 例如手機在台灣、用日本門號，把時區設成 UTC+09:00，帳單週期的「每月 1 日 00:00 重置」就是日本時間的 00:00；
 固定區間輸入的時間、卡片與選擇應用畫面上顯示的日期，也都用這個時區。卡片上會標示 `（UTC+09:00）`。
 

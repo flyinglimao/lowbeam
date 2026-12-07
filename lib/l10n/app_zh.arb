@@ -214,11 +214,8 @@
   "editStart": "開始",
   "editEnd": "結束",
   "editEndBeforeStart": "結束時間必須晚於開始時間",
-  "editBillingPrefix": "每月第",
-  "editBillingSuffix": "日重置",
   "editBillingTime": "重置時間",
   "editBillingNote": "超過當月天數時以月底計。",
-  "editRecentPrefix": "最近",
   "editRecentSuffix": "天",
   "editWillQuery": "查詢範圍：{range}",
   "@editWillQuery": {
@@ -462,8 +459,6 @@
   },
   "periodMonthly": "每月",
   "periodEveryDays": "每 N 天",
-  "editCyclePrefix": "每",
-  "editCycleSuffix": "天重置",
   "editCycleStart": "起算時間",
   "periodCycleDesc": "{days, plural, =1{每天 {time} 重置 · {start} – {end}} other{每 {days} 天 {time} 重置 · {start} – {end}}}",
   "@periodCycleDesc": {
@@ -487,8 +482,7 @@
   "editAlert": "用量提醒",
   "editAlertHint": "用量達到下面的比例時通知，可以設多個，每個比例每一期只通知一次。約每 15 分鐘檢查一次，省電時系統可能延後。",
   "editAlertPercent": "通知門檻",
-  "editAlertPercentInvalid": "請輸入 1 到 100 的整數，最多 5 個，用逗號分隔",
-  "editAlertPercentHelper": "用逗號分隔，最多 5 個，例如 50, 80, 100",
+  "editAlertPercentHelper": "每個比例每一期只通知一次，最多 5 個。",
   "editAlertPersistent": "消不掉的通知",
   "editAlertPersistentHint": "一直顯示，直到用量低於門檻（例如新的一期開始）。Android 14 以上的系統允許滑掉它，滑掉後會再顯示。",
   "editAlertNoPermission": "尚未允許通知，提醒不會顯示。",
@@ -521,5 +515,53 @@
   "linkInvalid": "連結無法使用。請確認連結完整，並更新 Lowbeam。",
   "homeShare": "複製分享連結",
   "shareCopied": "已複製連結",
-  "shareCopiedPartial": "已複製連結，不含 SIM 和指定應用"
+  "shareCopiedPartial": "已複製連結，不含 SIM 和指定應用",
+  "editModeWizard": "精靈",
+  "editModeManual": "手動",
+  "editModeLabel": "設定方式",
+  "wizardNext": "下一步",
+  "wizardBack": "上一步",
+  "wizardStepOf": "{step}／{total}",
+  "@wizardStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "wizardTemplateTitle": "從哪種方案開始？",
+  "wizardTemplateHint": "選最接近的一個，之後每一項都能再調整。",
+  "wizardTemplateCustom": "自己設定",
+  "wizardPeriodTitle": "什麼時候重置？",
+  "wizardPeriodHint": "用量會從這個時間點重新計算。",
+  "wizardNetworkTitle": "統計哪種網路？額度多少？",
+  "wizardNetworkHint": "沒有額度也可以略過，只看用量。",
+  "wizardConfirmTitle": "確認設定",
+  "wizardConfirmHint": "點任一項可以回去修改。",
+  "wizardSumName": "名稱",
+  "wizardSumQuota": "額度",
+  "wizardSumAlert": "提醒",
+  "wizardNoQuota": "不設上限",
+  "wizardAlertOff": "未開啟",
+  "wizardMoreDefault": "皆為預設",
+  "editAlertAdd": "新增",
+  "editAlertAddTitle": "新增門檻",
+  "editAlertAddInvalid": "請輸入 1 到 100 的整數",
+  "editAlertRemove": "移除 {percent}%",
+  "@editAlertRemove": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "editBillingDay": "每月幾號重置",
+  "editDaySuffix": "日",
+  "editCycleEvery": "每幾天重置",
+  "editRecentDays": "往前推幾天",
+  "editSectionBasic": "基本",
+  "editSectionQuota": "流量與額度"
 }

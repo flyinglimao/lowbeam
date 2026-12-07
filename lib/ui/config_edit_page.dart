@@ -13,6 +13,7 @@ import 'app_picker_page.dart';
 import 'saved_sim_dialog.dart';
 import 'theme.dart';
 import 'permission_page.dart';
+import 'widgets/form_kit.dart';
 
 const String _addSimToken = '__add_sim__';
 
@@ -51,13 +52,9 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
   late final TextEditingController _quota;
   late String _quotaUnit = parseQuota(_base.quota)?.unit ?? 'GB';
   late bool _alertOn = _base.alertPercents.isNotEmpty;
-  late final TextEditingController _alertPercent = TextEditingController(
-    text:
-        (_base.alertPercents.isEmpty
-                ? const [kAlertPercentDefault]
-                : _base.alertPercents)
-            .join(', '),
-  );
+  late List<int> _alertPercents = _base.alertPercents.isEmpty
+      ? const [kAlertPercentDefault]
+      : List.of(_base.alertPercents);
   late bool _alertPersistent = _base.alertPersistent;
   late DateTime _cycleStart;
 
@@ -77,6 +74,13 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
   late String? _simKey = _base.sim.specific ? _base.sim.key : null;
   late String? _simLabel = _base.sim.label;
   late String? _savedId = _base.sim.savedId;
+
+  /// 精靈（逐步）還是手動（整頁）。只有新增時採用上次的選擇；編輯與分享連結預設手動。
+  late bool _wizard =
+      widget.initial == null && widget.fromLink == null && c.wizardMode;
+  int _step = 0;
+  static const _lastStep = 3;
+  _Template _template = _Template.monthly;
 
   /// 進階區塊裡有任何非預設值時要展開，免得看不到的條件影響結果。
   late final bool _startAdvanced =
@@ -138,7 +142,6 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
     _recentDays.dispose();
     _cycleDays.dispose();
     _quota.dispose();
-    _alertPercent.dispose();
     super.dispose();
   }
 
@@ -167,29 +170,20 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
   String? get _quotaValue =>
       _quotaText.isEmpty ? null : '$_quotaText$_quotaUnit';
 
-  /// 目前輸入的提醒門檻（由小到大）。沒有輸入、有不是整數或超出範圍的、重複以外的
-  /// 數量超過 [kAlertMaxThresholds] 個，都算輸入有誤，回傳 null。
-  List<int>? get _alertPercentsValue {
-    final tokens = _alertPercent.text
-        .split(RegExp(r'[,，、\s]+'))
-        .where((t) => t.isNotEmpty)
-        .toList();
-    if (tokens.isEmpty) return null;
-    final values = [for (final t in tokens) int.tryParse(t)];
-    if (values.contains(null)) return null;
-    final distinct = values.whereType<int>().toSet();
-    final normalized = normalizeAlertPercents(distinct);
-    return normalized.length == distinct.length ? normalized : null;
-  }
-
   /// 提醒要有額度才有意義：沒填額度時不顯示、也不儲存。
   bool get _alertAvailable =>
       _quotaValue != null && parseQuota(_quotaValue) != null;
 
   /// 內建範本只填期間和額度，名稱與其他條件不動。
-  void _applyTemplate(PeriodType type, {int days = 1, String quota = ''}) {
+  void _applyTemplate(
+    _Template template,
+    PeriodType type, {
+    int days = 1,
+    String quota = '',
+  }) {
     final wall = toZoneWall(c.now(), _offset);
     setState(() {
+      _template = template;
       _type = type;
       _cycleDays.text = '$days';
       _cycleStart = DateTime(wall.year, wall.month, wall.day);
@@ -282,9 +276,7 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
   WatchConfig? _build() {
     final period = _period();
     if (period == null) return null;
-    final alertPercents = _alertOn && _alertAvailable
-        ? _alertPercentsValue
-        : null;
+    final alertPercents = _alertOn && _alertAvailable ? _alertPercents : null;
     return _base.copyWith(
       name: _name.text.trim(),
       period: period,
@@ -318,6 +310,27 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
     await c.upsert(config);
     if (mounted) Navigator.of(context).pop();
   }
+
+  // --- 精靈 ---------------------------------------------------------------
+
+  Future<void> _setWizard(bool on) async {
+    setState(() => _wizard = on);
+    await c.setWizardMode(on);
+  }
+
+  /// 這一步的欄位和期間都合法才能往下。
+  void _next() {
+    if (!_formKey.currentState!.validate()) return;
+    if (_step == 1 && _period() == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.editPeriodInvalid)));
+      return;
+    }
+    setState(() => _step++);
+  }
+
+  void _back() => setState(() => _step--);
 
   // --- 日期時間選擇 -------------------------------------------------------
 
@@ -412,23 +425,41 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
   Widget build(BuildContext context) {
     final isNew = widget.initial == null;
     final l10n = context.l10n;
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     return Scaffold(
       appBar: AppBar(
         title: Text(isNew ? l10n.editTitleNew : l10n.editTitleEdit),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: SegmentedButton<bool>(
+              key: const ValueKey('editMode'),
+              showSelectedIcon: false,
+              style: const ButtonStyle(visualDensity: VisualDensity.compact),
+              segments: [
+                ButtonSegment(value: true, label: Text(l10n.editModeWizard)),
+                ButtonSegment(value: false, label: Text(l10n.editModeManual)),
+              ],
+              selected: {_wizard},
+              onSelectionChanged: (s) => _setWizard(s.first),
+            ),
+          ),
+        ],
       ),
-      // 自己處理鍵盤高度：內容區底部讓出鍵盤的空間，儲存按鈕固定在最下方，
+      // 自己處理鍵盤高度：內容區底部讓出鍵盤的空間，按鈕固定在最下方，
       // 鍵盤彈出時按鈕會被推到鍵盤上方，不會被蓋住。
       resizeToAvoidBottomInset: false,
       body: Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.viewInsetsOf(context).bottom,
-        ),
+        padding: EdgeInsets.only(bottom: keyboard),
         child: Column(
           children: [
+            if (_wizard) _progress(context),
             Expanded(
               child: Form(
                 key: _formKey,
                 child: ListView(
+                  // 換步驟時回到頂端。
+                  key: ValueKey(_wizard ? _step : -1),
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -437,103 +468,13 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
                         child: Text(l10n.editFromLink),
-                      )
-                    else if (isNew)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Wrap(
-                          spacing: 8,
-                          children: [
-                            ActionChip(
-                              label: Text(l10n.templateDaily),
-                              onPressed: () =>
-                                  _applyTemplate(PeriodType.cycle, quota: '1'),
-                            ),
-                            ActionChip(
-                              label: Text(l10n.templateWeekly),
-                              onPressed: () =>
-                                  _applyTemplate(PeriodType.cycle, days: 7),
-                            ),
-                            ActionChip(
-                              label: Text(l10n.templateMonthly),
-                              onPressed: () =>
-                                  _applyTemplate(PeriodType.billing),
-                            ),
-                          ],
-                        ),
                       ),
-                    TextFormField(
-                      controller: _name,
-                      decoration: InputDecoration(
-                        labelText: l10n.editNameLabel,
-                        hintText: l10n.editNameHint,
-                        border: const OutlineInputBorder(),
-                      ),
-                      textInputAction: TextInputAction.done,
-                    ),
-                    _SectionTitle(l10n.editSectionPeriod),
-                    _periodSection(context),
-                    _SectionTitle(l10n.editSectionNetwork),
-                    SizedBox(
-                      width: double.infinity,
-                      child: SegmentedButton<NetworkKind>(
-                        showSelectedIcon: false,
-                        segments: [
-                          ButtonSegment(
-                            value: NetworkKind.mobile,
-                            label: Text(l10n.networkMobile),
-                          ),
-                          ButtonSegment(
-                            value: NetworkKind.wifi,
-                            label: Text(l10n.networkWifi),
-                          ),
-                        ],
-                        selected: {_network},
-                        onSelectionChanged: (s) =>
-                            setState(() => _network = s.first),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    _quotaField(context),
-                    if (_alertAvailable) _alertSection(context),
-                    const SizedBox(height: 16),
-                    ExpansionTile(
-                      title: Text(l10n.editAdvanced),
-                      initiallyExpanded: _startAdvanced,
-                      maintainState: true,
-                      tilePadding: EdgeInsets.zero,
-                      childrenPadding: const EdgeInsets.only(top: 8),
-                      expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                      shape: const Border(),
-                      collapsedShape: const Border(),
-                      children: [
-                        _zonePicker(context),
-                        if (_network == NetworkKind.mobile) ...[
-                          _SectionTitle(l10n.editSectionRoaming),
-                          SizedBox(
-                            width: double.infinity,
-                            child: SegmentedButton<RoamingMode>(
-                              showSelectedIcon: false,
-                              segments: [
-                                for (final m in RoamingMode.values)
-                                  ButtonSegment(
-                                    value: m,
-                                    label: Text(roamingLabel(m, l10n)),
-                                  ),
-                              ],
-                              selected: {_roaming},
-                              onSelectionChanged: (s) =>
-                                  setState(() => _roaming = s.first),
-                            ),
-                          ),
-                        ],
-                        _SectionTitle(l10n.editSectionSource),
-                        _sourceSection(context),
-                        if (_network == NetworkKind.mobile) ...[
-                          _SectionTitle(l10n.editSectionSim),
-                          _simSection(context),
-                        ],
-                      ],
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: _wizard ? 16 : 12,
+                      children: _wizard
+                          ? _wizardStep(context)
+                          : _manualSections(context),
                     ),
                   ],
                 ),
@@ -541,16 +482,18 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
             ),
             SafeArea(
               top: false,
-              bottom: MediaQuery.viewInsetsOf(context).bottom == 0,
+              bottom: keyboard == 0,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: _save,
-                    child: Text(l10n.editSave),
-                  ),
-                ),
+                child: _wizard
+                    ? _wizardButtons(l10n)
+                    : SizedBox(
+                        width: double.infinity,
+                        child: FilledButton(
+                          onPressed: _save,
+                          child: Text(l10n.editSave),
+                        ),
+                      ),
               ),
             ),
           ],
@@ -559,89 +502,397 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
     );
   }
 
-  Widget _quotaField(BuildContext context) {
+  // --- 手動：整頁表單 -----------------------------------------------------
+
+  List<Widget> _manualSections(BuildContext context) {
     final l10n = context.l10n;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: TextFormField(
-            key: const ValueKey('quota'),
-            controller: _quota,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(
-              labelText: l10n.editQuota,
-              border: const OutlineInputBorder(),
-              isDense: true,
+    final picking = widget.initial == null && widget.fromLink == null;
+    return [
+      FormCard(
+        title: l10n.editSectionBasic,
+        children: [
+          if (picking)
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                ActionChip(
+                  label: Text(l10n.templateDaily),
+                  onPressed: () => _pickTemplate(_Template.daily),
+                ),
+                ActionChip(
+                  label: Text(l10n.templateWeekly),
+                  onPressed: () => _pickTemplate(_Template.weekly),
+                ),
+                ActionChip(
+                  label: Text(l10n.templateMonthly),
+                  onPressed: () => _pickTemplate(_Template.monthly),
+                ),
+              ],
             ),
-            // 額度有沒有填，決定下面的提醒選項要不要出現。
-            onChanged: (_) => setState(() {}),
-            validator: (_) =>
-                _quotaValue == null || parseQuota(_quotaValue) != null
-                ? null
-                : l10n.editQuotaInvalid,
+          _nameField(context),
+        ],
+      ),
+      FormCard(title: l10n.editSectionPeriod, children: _periodFields(context)),
+      FormCard(
+        title: l10n.editSectionQuota,
+        children: [
+          _networkField(context),
+          _quotaField(context),
+          if (_alertAvailable) ..._alertFields(context),
+        ],
+      ),
+      _advancedCard(context),
+    ];
+  }
+
+  // --- 精靈：一次一步 -----------------------------------------------------
+
+  Widget _progress(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+      child: Row(
+        spacing: 12,
+        children: [
+          Expanded(
+            child: Row(
+              spacing: 6,
+              children: [
+                for (var i = 0; i <= _lastStep; i++)
+                  Expanded(
+                    child: Container(
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: i <= _step
+                            ? theme.colorScheme.primary
+                            : theme.colorScheme.outlineVariant,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(width: 12),
-        SegmentedButton<String>(
-          showSelectedIcon: false,
-          segments: const [
-            ButtonSegment(value: 'MB', label: Text('MB')),
-            ButtonSegment(value: 'GB', label: Text('GB')),
-          ],
-          selected: {_quotaUnit},
-          onSelectionChanged: (s) => setState(() => _quotaUnit = s.first),
+          Text(
+            context.l10n.wizardStepOf(_step + 1, _lastStep + 1),
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _wizardButtons(AppLocalizations l10n) {
+    final last = _step == _lastStep;
+    return Row(
+      spacing: 12,
+      children: [
+        if (_step > 0)
+          OutlinedButton(onPressed: _back, child: Text(l10n.wizardBack)),
+        Expanded(
+          child: FilledButton(
+            onPressed: last ? _save : _next,
+            child: Text(last ? l10n.editSave : l10n.wizardNext),
+          ),
         ),
       ],
     );
   }
 
-  /// 額度提醒：開關、門檻（%）、是否做成消不掉的通知。
-  Widget _alertSection(BuildContext context) {
+  List<Widget> _wizardStep(BuildContext context) {
     final l10n = context.l10n;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SwitchListTile(
-          key: const ValueKey('alertSwitch'),
-          contentPadding: EdgeInsets.zero,
-          title: Text(l10n.editAlert),
-          subtitle: Text(l10n.editAlertHint),
-          value: _alertOn,
-          onChanged: _setAlert,
-        ),
-        if (_alertOn) ...[
-          const SizedBox(height: 4),
-          TextFormField(
-            key: const ValueKey('alertPercent'),
-            controller: _alertPercent,
-            // 數字鍵盤不一定有逗號，所以用一般鍵盤，並只允許數字與分隔符號。
-            keyboardType: TextInputType.text,
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'[0-9,，、 ]')),
-            ],
-            decoration: InputDecoration(
-              labelText: l10n.editAlertPercent,
-              helperText: l10n.editAlertPercentHelper,
-              helperMaxLines: 2,
-              suffixText: '%',
-              border: const OutlineInputBorder(),
-              isDense: true,
+    switch (_step) {
+      case 0:
+        final picking = widget.initial == null && widget.fromLink == null;
+        return [
+          if (picking) ...[
+            _StepHeader(l10n.wizardTemplateTitle, l10n.wizardTemplateHint),
+            RadioGroup<_Template>(
+              groupValue: _template,
+              onChanged: (t) {
+                if (t != null) _pickTemplate(t);
+              },
+              child: OptionColumn(
+                children: [
+                  for (final (t, label) in [
+                    (_Template.daily, l10n.templateDaily),
+                    (_Template.weekly, l10n.templateWeekly),
+                    (_Template.monthly, l10n.templateMonthly),
+                    (_Template.custom, l10n.wizardTemplateCustom),
+                  ])
+                    OptionTile<_Template>(
+                      value: t,
+                      selected: _template == t,
+                      title: Text(label),
+                    ),
+                ],
+              ),
             ),
-            validator: (_) => _alertPercentsValue == null
-                ? l10n.editAlertPercentInvalid
-                : null,
+          ],
+          _nameField(context),
+        ];
+      case 1:
+        return [
+          _StepHeader(l10n.wizardPeriodTitle, l10n.wizardPeriodHint),
+          ..._periodFields(context),
+        ];
+      case 2:
+        return [
+          _StepHeader(l10n.wizardNetworkTitle, l10n.wizardNetworkHint),
+          _networkField(context),
+          _quotaField(context),
+          if (_alertAvailable) FormCard(children: _alertFields(context)),
+          _advancedCard(context),
+        ];
+      default:
+        return [
+          _StepHeader(l10n.wizardConfirmTitle, l10n.wizardConfirmHint),
+          _summary(context),
+          ..._previewBox(context),
+        ];
+    }
+  }
+
+  /// 確認頁：每一列都能點回去改。
+  Widget _summary(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final now = c.now();
+    final period = _period();
+    final name = _name.text.trim();
+    final alert = _alertOn && _alertAvailable;
+    final rows = <(String, String, String?, int)>[
+      (l10n.wizardSumName, name.isEmpty ? l10n.commonUnnamed : name, null, 0),
+      (
+        l10n.editSectionPeriod,
+        period == null
+            ? l10n.editPeriodInvalid
+            : describePeriod(
+                period,
+                resolvePeriod(period, now, zoneOffset: _offset),
+                now,
+                l10n,
+                zoneOffset: _offset,
+              ),
+        null,
+        1,
+      ),
+      (
+        l10n.editSectionNetwork,
+        _network == NetworkKind.mobile ? l10n.networkMobile : l10n.networkWifi,
+        null,
+        2,
+      ),
+      (
+        l10n.wizardSumQuota,
+        _quotaValue == null ? l10n.wizardNoQuota : '$_quotaText $_quotaUnit',
+        null,
+        2,
+      ),
+      (
+        l10n.wizardSumAlert,
+        alert
+            ? _alertPercents.map((p) => '$p%').join(l10n.commonListSeparator)
+            : l10n.wizardAlertOff,
+        alert && _alertPersistent ? l10n.editAlertPersistent : null,
+        2,
+      ),
+      (l10n.editAdvanced, _advancedSummary(l10n), null, 2),
+    ];
+    return Material(
+      color: LowbeamColors.of(context).card,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Column(
+        children: [
+          for (var i = 0; i < rows.length; i++) ...[
+            if (i > 0) const Divider(height: 1),
+            ListTile(
+              onTap: () => setState(() => _step = rows[i].$4),
+              leading: SizedBox(
+                width: 64,
+                child: Text(
+                  rows[i].$1,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              title: Text(rows[i].$2),
+              subtitle: rows[i].$3 == null ? null : Text(rows[i].$3!),
+              trailing: const Icon(Icons.chevron_right_rounded),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// 進階條件的一行摘要；全部是預設值就寫「皆為預設」。
+  String _advancedSummary(AppLocalizations l10n) {
+    final mobile = _network == NetworkKind.mobile;
+    final parts = [
+      if (_zoneMinutes != null) zoneChoiceLabel(_zoneMinutes!, l10n),
+      if (mobile && _roaming != RoamingMode.all) roamingLabel(_roaming, l10n),
+      if (_sourceMode == SourceMode.apps)
+        ...appSelectionParts(_source(), l10n)
+      else if (_sourceMode != SourceMode.all)
+        sourceModeLabel(_sourceMode, l10n),
+      if (mobile && _simKey != null) _simLabel ?? 'SIM',
+    ];
+    return parts.isEmpty
+        ? l10n.wizardMoreDefault
+        : parts.join(l10n.commonListSeparator);
+  }
+
+  // --- 兩種模式共用的欄位 -------------------------------------------------
+
+  void _pickTemplate(_Template t) {
+    switch (t) {
+      case _Template.daily:
+        _applyTemplate(t, PeriodType.cycle, quota: '1');
+      case _Template.weekly:
+        _applyTemplate(t, PeriodType.cycle, days: 7);
+      case _Template.monthly:
+        _applyTemplate(t, PeriodType.billing);
+      case _Template.custom:
+        setState(() => _template = t);
+    }
+  }
+
+  Widget _nameField(BuildContext context) {
+    final l10n = context.l10n;
+    return FieldBlock(
+      label: l10n.editNameLabel,
+      child: TextFormField(
+        controller: _name,
+        decoration: fieldDecoration(context, hint: l10n.editNameHint),
+        textInputAction: TextInputAction.done,
+      ),
+    );
+  }
+
+  Widget _networkField(BuildContext context) {
+    final l10n = context.l10n;
+    return FieldBlock(
+      label: l10n.editSectionNetwork,
+      child: SizedBox(
+        width: double.infinity,
+        child: SegmentedButton<NetworkKind>(
+          showSelectedIcon: false,
+          segments: [
+            ButtonSegment(
+              value: NetworkKind.mobile,
+              label: Text(l10n.networkMobile),
+            ),
+            ButtonSegment(
+              value: NetworkKind.wifi,
+              label: Text(l10n.networkWifi),
+            ),
+          ],
+          selected: {_network},
+          onSelectionChanged: (s) => setState(() => _network = s.first),
+        ),
+      ),
+    );
+  }
+
+  Widget _quotaField(BuildContext context) {
+    final l10n = context.l10n;
+    return FieldBlock(
+      label: l10n.editQuota,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
+        children: [
+          Expanded(
+            child: TextFormField(
+              key: const ValueKey('quota'),
+              controller: _quota,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: fieldDecoration(context),
+              // 額度有沒有填，決定提醒選項要不要出現。
+              onChanged: (_) => setState(() {}),
+              validator: (_) =>
+                  _quotaValue == null || parseQuota(_quotaValue) != null
+                  ? null
+                  : l10n.editQuotaInvalid,
+            ),
           ),
-          SwitchListTile(
-            key: const ValueKey('alertPersistent'),
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.editAlertPersistent),
-            subtitle: Text(l10n.editAlertPersistentHint),
-            value: _alertPersistent,
-            onChanged: (v) => setState(() => _alertPersistent = v),
+          // 欄位約 48dp 高、分段按鈕 40dp：往下推一點讓兩者置中對齊。
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: SegmentedButton<String>(
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(value: 'MB', label: Text('MB')),
+                ButtonSegment(value: 'GB', label: Text('GB')),
+              ],
+              selected: {_quotaUnit},
+              onSelectionChanged: (s) => setState(() => _quotaUnit = s.first),
+            ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// 額度提醒：開關、門檻（%）、是否做成消不掉的通知。
+  List<Widget> _alertFields(BuildContext context) {
+    final l10n = context.l10n;
+    return [
+      SwitchListTile(
+        key: const ValueKey('alertSwitch'),
+        contentPadding: EdgeInsets.zero,
+        title: Text(l10n.editAlert),
+        subtitle: Text(l10n.editAlertHint),
+        value: _alertOn,
+        onChanged: _setAlert,
+      ),
+      if (_alertOn) ...[
+        FieldBlock(
+          key: const ValueKey('alertPercent'),
+          label: l10n.editAlertPercent,
+          help: l10n.editAlertPercentHelper,
+          child: ThresholdChips(
+            values: _alertPercents,
+            canAdd: _alertPercents.length < kAlertMaxThresholds,
+            onRemove: (v) => setState(
+              () => _alertPercents = [
+                for (final p in _alertPercents)
+                  if (p != v) p,
+              ],
+            ),
+            onAdd: _addThreshold,
+            addLabel: l10n.editAlertAdd,
+            removeLabel: l10n.editAlertRemove,
+          ),
+        ),
+        SwitchListTile(
+          key: const ValueKey('alertPersistent'),
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.editAlertPersistent),
+          subtitle: Text(l10n.editAlertPersistentHint),
+          value: _alertPersistent,
+          onChanged: (v) => setState(() => _alertPersistent = v),
+        ),
       ],
+    ];
+  }
+
+  Future<void> _addThreshold() async {
+    final v = await showDialog<int>(
+      context: context,
+      builder: (_) => const _ThresholdDialog(),
+    );
+    if (v == null) return;
+    setState(
+      () => _alertPercents = normalizeAlertPercents([..._alertPercents, v]),
     );
   }
 
@@ -674,281 +925,288 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
     }
   }
 
-  /// 時區：預設跟著手機；用國外門號漫遊時，可以改成該門號所在地的時區。
-  Widget _zonePicker(BuildContext context) {
-    final theme = Theme.of(context);
+  /// 時區、漫遊、流量來源、SIM。有任何非預設值時一開始就展開。
+  Widget _advancedCard(BuildContext context) {
     final l10n = context.l10n;
-    final deviceMinutes = deviceOffsetMinutes(c.now());
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final theme = Theme.of(context);
+    return FormCard(
       children: [
-        DropdownButtonFormField<int>(
-          key: const ValueKey('zone'),
-          initialValue: _zoneMinutes ?? kDeviceZoneChoice,
-          isExpanded: true,
-          decoration: InputDecoration(
-            labelText: l10n.zoneLabel,
-            border: const OutlineInputBorder(),
-            isDense: true,
-          ),
-          items: [
-            DropdownMenuItem(
-              value: kDeviceZoneChoice,
-              child: Text(l10n.zoneDevice(offsetLabel(deviceMinutes))),
+        ExpansionTile(
+          title: Text(
+            l10n.editAdvanced,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w600,
             ),
-            for (final m in kOffsetChoicesMinutes)
-              DropdownMenuItem(value: m, child: Text(zoneChoiceLabel(m, l10n))),
+          ),
+          initiallyExpanded: _startAdvanced,
+          maintainState: true,
+          tilePadding: EdgeInsets.zero,
+          childrenPadding: const EdgeInsets.only(top: 8),
+          expandedCrossAxisAlignment: CrossAxisAlignment.start,
+          shape: const Border(),
+          collapsedShape: const Border(),
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 16,
+              children: [
+                _zonePicker(context),
+                if (_network == NetworkKind.mobile)
+                  FieldBlock(
+                    label: l10n.editSectionRoaming,
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<RoamingMode>(
+                        showSelectedIcon: false,
+                        segments: [
+                          for (final m in RoamingMode.values)
+                            ButtonSegment(
+                              value: m,
+                              label: Text(roamingLabel(m, l10n)),
+                            ),
+                        ],
+                        selected: {_roaming},
+                        onSelectionChanged: (s) =>
+                            setState(() => _roaming = s.first),
+                      ),
+                    ),
+                  ),
+                FieldBlock(
+                  label: l10n.editSectionSource,
+                  child: _sourceSection(context),
+                ),
+                if (_network == NetworkKind.mobile)
+                  FieldBlock(
+                    label: l10n.editSectionSim,
+                    child: _simSection(context),
+                  ),
+              ],
+            ),
           ],
-          onChanged: (v) => setState(
-            () =>
-                _zoneMinutes = (v == null || v == kDeviceZoneChoice) ? null : v,
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(top: 4, left: 4),
-          child: Text(
-            l10n.zoneHelp,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
         ),
       ],
     );
   }
 
-  Widget _periodSection(BuildContext context) {
+  /// 時區：預設跟著手機；用國外門號漫遊時，可以改成該門號所在地的時區。
+  Widget _zonePicker(BuildContext context) {
+    final l10n = context.l10n;
+    final deviceMinutes = deviceOffsetMinutes(c.now());
+    return FieldBlock(
+      label: l10n.zoneLabel,
+      help: l10n.zoneHelp,
+      child: DropdownButtonFormField<int>(
+        key: const ValueKey('zone'),
+        initialValue: _zoneMinutes ?? kDeviceZoneChoice,
+        isExpanded: true,
+        decoration: fieldDecoration(context),
+        items: [
+          DropdownMenuItem(
+            value: kDeviceZoneChoice,
+            child: Text(l10n.zoneDevice(offsetLabel(deviceMinutes))),
+          ),
+          for (final m in kOffsetChoicesMinutes)
+            DropdownMenuItem(value: m, child: Text(zoneChoiceLabel(m, l10n))),
+        ],
+        onChanged: (v) => setState(
+          () => _zoneMinutes = (v == null || v == kDeviceZoneChoice) ? null : v,
+        ),
+      ),
+    );
+  }
+
+  String _hhmm(TimeOfDay t) =>
+      '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+
+  /// 數字欄位（日、天數）：單位放在欄位裡當後綴。
+  Widget _numberField({
+    Key? key,
+    required TextEditingController controller,
+    required String suffix,
+    required int min,
+    required int max,
+  }) => TextFormField(
+    key: key,
+    controller: controller,
+    keyboardType: TextInputType.number,
+    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+    decoration: fieldDecoration(
+      context,
+      suffix: suffix.isEmpty ? null : suffix,
+    ),
+    validator: (v) {
+      final n = int.tryParse((v ?? '').trim());
+      return (n == null || n < min || n > max) ? '$min–$max' : null;
+    },
+    onChanged: (_) => setState(() {}),
+  );
+
+  List<Widget> _periodFields(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final period = _period();
+    return [
+      RadioGroup<PeriodType>(
+        groupValue: _type,
+        onChanged: (v) {
+          if (v != null) setState(() => _type = v);
+        },
+        child: OptionColumn(
+          children: [
+            for (final (t, label) in [
+              (PeriodType.billing, l10n.periodMonthly),
+              (PeriodType.cycle, l10n.periodEveryDays),
+              (PeriodType.fixed, l10n.periodTypeFixed),
+              (PeriodType.recent, l10n.periodTypeRecent),
+            ])
+              OptionTile<PeriodType>(
+                value: t,
+                selected: _type == t,
+                title: Text(label),
+              ),
+          ],
+        ),
+      ),
+      switch (_type) {
+        PeriodType.fixed => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 16,
+          children: [
+            FieldBlock(
+              label: l10n.editStart,
+              child: PickerField(
+                value: formatFullDateTime(_fixedStart),
+                icon: Icons.event_rounded,
+                onTap: _pickStart,
+              ),
+            ),
+            FieldBlock(
+              label: l10n.editEnd,
+              child: PickerField(
+                value: formatFullDateTime(_fixedEnd),
+                icon: Icons.event_rounded,
+                onTap: _pickEnd,
+              ),
+            ),
+            if (!_fixedEnd.isAfter(_fixedStart))
+              Text(
+                l10n.editEndBeforeStart,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.error,
+                ),
+              ),
+          ],
+        ),
+        PeriodType.billing => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 12,
+              children: [
+                Expanded(
+                  child: FieldBlock(
+                    label: l10n.editBillingDay,
+                    child: _numberField(
+                      controller: _billingDay,
+                      suffix: l10n.editDaySuffix,
+                      min: 1,
+                      max: 31,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: FieldBlock(
+                    label: l10n.editBillingTime,
+                    child: PickerField(
+                      value: _hhmm(_billingTime),
+                      icon: Icons.schedule_rounded,
+                      onTap: _pickBillingTime,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            Text(
+              l10n.editBillingNote,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+        PeriodType.cycle => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 16,
+          children: [
+            FieldBlock(
+              label: l10n.editCycleEvery,
+              child: _numberField(
+                key: const ValueKey('cycleDays'),
+                controller: _cycleDays,
+                suffix: l10n.editRecentSuffix,
+                min: 1,
+                max: 3650,
+              ),
+            ),
+            FieldBlock(
+              label: l10n.editCycleStart,
+              child: PickerField(
+                value: formatFullDateTime(_cycleStart),
+                icon: Icons.event_rounded,
+                onTap: _pickCycleStart,
+              ),
+            ),
+          ],
+        ),
+        PeriodType.recent => FieldBlock(
+          label: l10n.editRecentDays,
+          child: _numberField(
+            controller: _recentDays,
+            suffix: l10n.editRecentSuffix,
+            min: 1,
+            max: 3650,
+          ),
+        ),
+      },
+      ..._previewBox(context, period),
+    ];
+  }
+
+  /// 「查詢範圍」預覽；期間不合法時不顯示。
+  List<Widget> _previewBox(BuildContext context, [PeriodSpec? given]) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final now = c.now();
-    final period = _period();
-    final resolved = period == null
-        ? null
-        : resolvePeriod(period, now, zoneOffset: _offset);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: double.infinity,
-          child: SegmentedButton<PeriodType>(
-            showSelectedIcon: false,
-            segments: [
-              ButtonSegment(
-                value: PeriodType.fixed,
-                label: Text(l10n.periodTypeFixed),
-              ),
-              ButtonSegment(
-                value: PeriodType.billing,
-                label: Text(l10n.periodTypeBilling),
-              ),
-              ButtonSegment(
-                value: PeriodType.recent,
-                label: Text(l10n.periodTypeRecent),
-              ),
-            ],
-            // 「每 N 天」是帳單週期的另一種重置頻率。
-            selected: {_type == PeriodType.cycle ? PeriodType.billing : _type},
-            onSelectionChanged: (s) => setState(() => _type = s.first),
-          ),
-        ),
-        const SizedBox(height: 12),
-        if (_type == PeriodType.billing || _type == PeriodType.cycle) ...[
-          SizedBox(
-            width: double.infinity,
-            child: SegmentedButton<PeriodType>(
-              key: const ValueKey('billingFrequency'),
-              showSelectedIcon: false,
-              segments: [
-                ButtonSegment(
-                  value: PeriodType.billing,
-                  label: Text(l10n.periodMonthly),
-                ),
-                ButtonSegment(
-                  value: PeriodType.cycle,
-                  label: Text(l10n.periodEveryDays),
-                ),
-              ],
-              selected: {_type},
-              onSelectionChanged: (s) => setState(() => _type = s.first),
+    final period = given ?? _period();
+    if (period == null) return const [];
+    final resolved = resolvePeriod(period, now, zoneOffset: _offset);
+    return [
+      InfoBox(
+        children: [
+          Text(
+            l10n.editWillQuery(
+              describeRange(resolved, now, l10n, zoneOffset: _offset),
             ),
           ),
-          const SizedBox(height: 12),
+          if (isPossiblyIncomplete(resolved.start, now))
+            Text(
+              l10n.editPossiblyIncomplete(kStatsRetentionDays),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: LowbeamColors.of(context).warning,
+              ),
+            ),
         ],
-        switch (_type) {
-          PeriodType.fixed => Column(
-            children: [
-              _DateTimeTile(
-                label: l10n.editStart,
-                value: _fixedStart,
-                onTap: _pickStart,
-              ),
-              _DateTimeTile(
-                label: l10n.editEnd,
-                value: _fixedEnd,
-                onTap: _pickEnd,
-              ),
-              if (!_fixedEnd.isAfter(_fixedStart))
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 16, top: 4),
-                    child: Text(
-                      l10n.editEndBeforeStart,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.error,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          PeriodType.billing => Column(
-            children: [
-              Row(
-                children: [
-                  Flexible(child: Text(l10n.editBillingPrefix)),
-                  const SizedBox(width: 12),
-                  SizedBox(
-                    width: 72,
-                    child: TextFormField(
-                      controller: _billingDay,
-                      keyboardType: TextInputType.number,
-                      textAlign: TextAlign.center,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      decoration: const InputDecoration(
-                        border: OutlineInputBorder(),
-                        isDense: true,
-                      ),
-                      validator: (v) {
-                        final n = int.tryParse((v ?? '').trim());
-                        return (n == null || n < 1 || n > 31) ? '1–31' : null;
-                      },
-                      onChanged: (_) => setState(() {}),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Flexible(child: Text(l10n.editBillingSuffix)),
-                ],
-              ),
-              _TimeTile(
-                label: l10n.editBillingTime,
-                value: _billingTime,
-                onTap: _pickBillingTime,
-              ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  l10n.editBillingNote,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          PeriodType.cycle => Column(
-            children: [
-              Row(
-                children: [
-                  Flexible(child: Text(l10n.editCyclePrefix)),
-                  const SizedBox(width: 12),
-                  SizedBox(
-                    width: 96,
-                    child: TextFormField(
-                      key: const ValueKey('cycleDays'),
-                      controller: _cycleDays,
-                      keyboardType: TextInputType.number,
-                      textAlign: TextAlign.center,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      decoration: const InputDecoration(
-                        border: OutlineInputBorder(),
-                        isDense: true,
-                      ),
-                      validator: (v) {
-                        final n = int.tryParse((v ?? '').trim());
-                        return (n == null || n < 1 || n > 3650)
-                            ? '1–3650'
-                            : null;
-                      },
-                      onChanged: (_) => setState(() {}),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Flexible(child: Text(l10n.editCycleSuffix)),
-                ],
-              ),
-              _DateTimeTile(
-                label: l10n.editCycleStart,
-                value: _cycleStart,
-                onTap: _pickCycleStart,
-              ),
-            ],
-          ),
-          PeriodType.recent => Row(
-            children: [
-              Flexible(child: Text(l10n.editRecentPrefix)),
-              const SizedBox(width: 12),
-              SizedBox(
-                width: 96,
-                child: TextFormField(
-                  controller: _recentDays,
-                  keyboardType: TextInputType.number,
-                  textAlign: TextAlign.center,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
-                    isDense: true,
-                  ),
-                  validator: (v) {
-                    final n = int.tryParse((v ?? '').trim());
-                    return (n == null || n < 1 || n > 3650) ? '1–3650' : null;
-                  },
-                  onChanged: (_) => setState(() {}),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Flexible(child: Text(l10n.editRecentSuffix)),
-            ],
-          ),
-        },
-        const SizedBox(height: 12),
-        if (resolved != null)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceContainerHigh,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.editWillQuery(
-                    describeRange(resolved, now, l10n, zoneOffset: _offset),
-                  ),
-                  style: theme.textTheme.bodyMedium,
-                ),
-                if (isPossiblyIncomplete(resolved.start, now)) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    l10n.editPossiblyIncomplete(kStatsRetentionDays),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: LowbeamColors.of(context).warning,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-      ],
-    );
+      ),
+    ];
   }
 
   Widget _sourceSection(BuildContext context) {
     final l10n = context.l10n;
     final parts = appSelectionParts(_source(), l10n);
     return Column(
+      spacing: 8,
       children: [
         RadioGroup<SourceMode>(
           groupValue: _sourceMode,
@@ -956,13 +1214,13 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
             if (v == null) return;
             setState(() => _sourceMode = v);
           },
-          child: Column(
+          child: OptionColumn(
             children: [
               for (final mode in SourceMode.values)
-                RadioListTile<SourceMode>(
+                OptionTile<SourceMode>(
                   value: mode,
+                  selected: _sourceMode == mode,
                   title: Text(sourceModeLabel(mode, l10n)),
-                  contentPadding: EdgeInsets.zero,
                 ),
             ],
           ),
@@ -1008,18 +1266,29 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
     final shizukuKeyMissing =
         _simKey != null && _savedId == null && !activeKeys.contains(_simKey);
     final savedGone = _savedId != null && c.savedSimById(_savedId!) == null;
+    final current = _simKey ?? '';
+
+    Widget option(
+      String value, {
+      required Widget title,
+      Widget? subtitle,
+      Widget? secondary,
+      bool enabled = true,
+    }) => OptionTile<String>(
+      value: value,
+      selected: value == current,
+      enabled: enabled,
+      title: title,
+      subtitle: subtitle,
+      secondary: secondary,
+    );
 
     final options = <Widget>[
-      RadioListTile<String>(
-        value: '',
-        title: Text(l10n.simAll),
-        contentPadding: EdgeInsets.zero,
-      ),
+      option('', title: Text(l10n.simAll)),
       for (final sim in sims ?? const <SimInfo>[])
-        RadioListTile<String>(
-          value: sim.key ?? 'unavailable-${sim.subscriptionId}',
+        option(
+          sim.key ?? 'unavailable-${sim.subscriptionId}',
           enabled: shizukuReady && sim.key != null,
-          contentPadding: EdgeInsets.zero,
           title: Text(sim.label),
           subtitle: !shizukuReady
               ? Text(l10n.simNeedsShizuku)
@@ -1028,17 +1297,15 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
               : null,
         ),
       if (shizukuKeyMissing)
-        RadioListTile<String>(
-          value: _simKey!,
-          contentPadding: EdgeInsets.zero,
+        option(
+          _simKey!,
           title: Text(_simLabel ?? 'SIM'),
           subtitle: Text(sims == null ? l10n.simLoading : l10n.simNotDetected),
         ),
       // 已儲存的 SIM：輸入一次，所有設定都能選。
       for (final saved in c.savedSims)
-        RadioListTile<String>(
-          value: 'saved:${saved.id}',
-          contentPadding: EdgeInsets.zero,
+        option(
+          'saved:${saved.id}',
           title: Text(saved.name),
           subtitle: Text(imsiLabel(saved.imsi)),
           secondary: IconButton(
@@ -1048,24 +1315,20 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
           ),
         ),
       if (savedGone)
-        RadioListTile<String>(
-          value: _simKey!,
-          contentPadding: EdgeInsets.zero,
+        option(
+          _simKey!,
           title: Text(l10n.simDeletedTitle(_simLabel ?? 'SIM')),
           subtitle: Text(l10n.simDeletedSubtitle),
         ),
-      RadioListTile<String>(
-        value: _addSimToken,
-        contentPadding: EdgeInsets.zero,
-        title: Text(l10n.simAddTitle),
-      ),
+      option(_addSimToken, title: Text(l10n.simAddTitle)),
     ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
       children: [
         RadioGroup<String>(
-          groupValue: _simKey ?? '',
+          groupValue: current,
           onChanged: (v) {
             if (v == null) return;
             if (v == _addSimToken) {
@@ -1091,7 +1354,7 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
               if (match != null) _simLabel = match.label;
             });
           },
-          child: Column(children: options),
+          child: OptionColumn(children: options),
         ),
         if (_simsFailed)
           Text(l10n.simLoadFailed, style: theme.textTheme.bodySmall),
@@ -1122,67 +1385,94 @@ class _ConfigEditPageState extends State<ConfigEditPage> {
       };
 }
 
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
+/// 精靈第 1 步的方案範本。
+enum _Template { daily, weekly, monthly, custom }
 
-  final String text;
+/// 精靈每一步最上面的問題與一行說明。
+class _StepHeader extends StatelessWidget {
+  const _StepHeader(this.title, this.hint);
 
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 24, bottom: 8),
-    child: Text(
-      text,
-      style: Theme.of(context).textTheme.titleSmall
-          ?.copyWith(color: Theme.of(context).colorScheme.primary),
-    ),
-  );
-}
-
-class _DateTimeTile extends StatelessWidget {
-  const _DateTimeTile({
-    required this.label,
-    required this.value,
-    required this.onTap,
-  });
-
-  final String label;
-  final DateTime value;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => ListTile(
-    contentPadding: EdgeInsets.zero,
-    leading: const Icon(Icons.event_rounded),
-    title: Text(label),
-    trailing: Text(
-      formatFullDateTime(value),
-      style: Theme.of(context).textTheme.bodyLarge,
-    ),
-    onTap: onTap,
-  );
-}
-
-class _TimeTile extends StatelessWidget {
-  const _TimeTile({
-    required this.label,
-    required this.value,
-    required this.onTap,
-  });
-
-  final String label;
-  final TimeOfDay value;
-  final VoidCallback onTap;
+  final String title;
+  final String hint;
 
   @override
   Widget build(BuildContext context) {
-    final text =
-        '${value.hour.toString().padLeft(2, '0')}:${value.minute.toString().padLeft(2, '0')}';
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: const Icon(Icons.schedule_rounded),
-      title: Text(label),
-      trailing: Text(text, style: Theme.of(context).textTheme.bodyLarge),
-      onTap: onTap,
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 6,
+        children: [
+          Text(
+            title,
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          Text(
+            hint,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 新增一個提醒門檻（1–100 的整數）。
+class _ThresholdDialog extends StatefulWidget {
+  const _ThresholdDialog();
+
+  @override
+  State<_ThresholdDialog> createState() => _ThresholdDialogState();
+}
+
+class _ThresholdDialogState extends State<_ThresholdDialog> {
+  final _text = TextEditingController();
+  bool _invalid = false;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final n = int.tryParse(_text.text.trim());
+    if (n == null || n < kAlertPercentMin || n > kAlertPercentMax) {
+      setState(() => _invalid = true);
+      return;
+    }
+    Navigator.of(context).pop(n);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AlertDialog(
+      title: Text(l10n.editAlertAddTitle),
+      content: TextField(
+        key: const ValueKey('alertAddField'),
+        controller: _text,
+        autofocus: true,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        decoration: fieldDecoration(
+          context,
+          suffix: '%',
+        ).copyWith(errorText: _invalid ? l10n.editAlertAddInvalid : null),
+        onSubmitted: (_) => _submit(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.commonCancel),
+        ),
+        TextButton(onPressed: _submit, child: Text(l10n.commonOk)),
+      ],
     );
   }
 }

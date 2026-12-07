@@ -584,7 +584,10 @@ void main() {
       await tester.tap(find.text('観察設定を追加').last);
       await tester.pumpAndSettle();
       expect(find.text('観察設定を追加'), findsOneWidget);
-      expect(find.text('請求サイクル'), findsOneWidget);
+      expect(
+        find.text(lookupAppLocalizations(const Locale('ja')).periodEveryDays),
+        findsOneWidget,
+      );
       await openAdvanced(tester);
       expect(find.textContaining('端末のタイムゾーン'), findsOneWidget);
       expect(find.text('保存'), findsOneWidget);
@@ -840,6 +843,17 @@ void main() {
     final alertPercent = find.byKey(const ValueKey('alertPercent'));
     final alertPersistent = find.byKey(const ValueKey('alertPersistent'));
 
+    Finder threshold(int v) => find.byKey(ValueKey('threshold-$v'));
+
+    /// 按「新增」，在對話框輸入數字並確定。
+    Future<void> addThreshold(WidgetTester tester, String text) async {
+      await tester.tap(find.byKey(const ValueKey('alertAdd')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('alertAddField')), text);
+      await tester.tap(find.text('確定'));
+      await tester.pumpAndSettle();
+    }
+
     Future<AppController> openEditor(
       WidgetTester tester, {
       FakeNativeApi? api,
@@ -875,8 +889,9 @@ void main() {
       expect(api.notificationRequests, 1);
       expect(find.text('通知門檻'), findsOneWidget);
       // 預設 80%。
-      expect(find.widgetWithText(TextFormField, '80'), findsOneWidget);
-      await tester.enterText(alertPercent, '90');
+      expect(threshold(80), findsOneWidget);
+      await addThreshold(tester, '90');
+      await tester.tap(find.byTooltip('移除 80%'));
       await tester.tap(alertPersistent);
       await tester.pumpAndSettle();
       await tester.tap(find.text('儲存'));
@@ -914,35 +929,42 @@ void main() {
       expect(c.configs.single.alertPercents, [kAlertPercentDefault]);
     });
 
-    testWidgets('門檻必須是 1 到 100 的整數', (tester) async {
+    testWidgets('門檻必須是 1 到 100 的整數；不合法時對話框不會關', (tester) async {
       final c = await openEditor(tester, quota: '5GB');
       await tester.tap(alertSwitch);
       await tester.pumpAndSettle();
-      for (final bad in ['0', '101', '', ',', '10,20,30,40,50,60', '50, 101']) {
-        await tester.enterText(alertPercent, bad);
-        await tester.tap(find.text('儲存'));
+      for (final bad in ['0', '101', '']) {
+        await addThreshold(tester, bad);
+        expect(find.text('請輸入 1 到 100 的整數'), findsOneWidget, reason: bad);
+        await tester.tap(find.text('取消'));
         await tester.pumpAndSettle();
-        expect(
-          find.text('請輸入 1 到 100 的整數，最多 5 個，用逗號分隔'),
-          findsOneWidget,
-          reason: bad,
-        );
-        expect(c.configs.single.alertPercents, isEmpty);
       }
-      await tester.enterText(alertPercent, '100');
+      await addThreshold(tester, '100');
       await tester.tap(find.text('儲存'));
       await tester.pumpAndSettle();
-      expect(c.configs.single.alertPercents, [100]);
+      expect(c.configs.single.alertPercents, [80, 100]);
     });
 
-    testWidgets('可以設定多個門檻：逗號分隔，存起來會去重並由小到大', (tester) async {
+    testWidgets('可以設定多個門檻：重複的合併、由小到大，滿 5 個就不能再加', (tester) async {
       final c = await openEditor(tester, quota: '5GB');
       await tester.tap(alertSwitch);
       await tester.pumpAndSettle();
-      await tester.enterText(alertPercent, '100, 50，80 50');
+      for (final v in ['100', '50', '80', '20', '30']) {
+        await addThreshold(tester, v);
+      }
+      expect(find.byKey(const ValueKey('alertAdd')), findsNothing);
       await tester.tap(find.text('儲存'));
       await tester.pumpAndSettle();
-      expect(c.configs.single.alertPercents, [50, 80, 100]);
+      expect(c.configs.single.alertPercents, [20, 30, 50, 80, 100]);
+    });
+
+    testWidgets('只剩一個門檻時不能移除', (tester) async {
+      await openEditor(tester, quota: '5GB');
+      await tester.tap(alertSwitch);
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('移除 80%'), findsNothing);
+      await addThreshold(tester, '90');
+      expect(find.byTooltip('移除 80%'), findsOneWidget);
     });
 
     testWidgets('已有多個門檻的設定，編輯時會原樣顯示', (tester) async {
@@ -954,7 +976,9 @@ void main() {
       );
       await tester.tap(find.text('本月帳單'));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(TextFormField, '50, 80, 100'), findsOneWidget);
+      for (final v in [50, 80, 100]) {
+        expect(threshold(v), findsOneWidget);
+      }
     });
 
     testWidgets('清掉額度會一併關掉提醒', (tester) async {
@@ -971,7 +995,7 @@ void main() {
       await tester.tap(find.text('本月帳單'));
       await tester.pumpAndSettle();
       expect(alertPercent, findsOneWidget);
-      expect(find.widgetWithText(TextFormField, '70'), findsOneWidget);
+      expect(threshold(70), findsOneWidget);
       await tester.enterText(find.byKey(const ValueKey('quota')), '');
       await tester.tap(find.text('儲存'));
       await tester.pumpAndSettle();
@@ -995,6 +1019,105 @@ void main() {
       await tester.tap(find.text('儲存'));
       await tester.pumpAndSettle();
       expect(c.configs.single.alertPercents, isEmpty);
+    });
+  });
+
+  group('精靈', () {
+    final modeSwitch = find.byKey(const ValueKey('editMode'));
+    Finder inSwitch(String t) =>
+        find.descendant(of: modeSwitch, matching: find.text(t));
+    final next = find.widgetWithText(FilledButton, '下一步');
+
+    Future<AppController> openNew(WidgetTester tester) async {
+      final c = await pump(tester);
+      await tester.tap(find.text('新增設定').last);
+      await tester.pumpAndSettle();
+      return c;
+    }
+
+    testWidgets('預設是手動；切到精靈會記住，下次新增還是精靈', (tester) async {
+      final c = await openNew(tester);
+      expect(find.text('進階設定'), findsOneWidget);
+      expect(next, findsNothing);
+      await tester.tap(inSwitch('精靈'));
+      await tester.pumpAndSettle();
+      expect(c.wizardMode, isTrue);
+      expect(find.text('從哪種方案開始？'), findsOneWidget);
+      expect(find.text('1／4'), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('新增設定').last);
+      await tester.pumpAndSettle();
+      expect(find.text('從哪種方案開始？'), findsOneWidget);
+    });
+
+    testWidgets('編輯既有設定一律先用手動', (tester) async {
+      final c = await pump(tester, configs: [monthly]);
+      await c.setWizardMode(true);
+      await tester.tap(find.text('本月帳單'));
+      await tester.pumpAndSettle();
+      expect(find.text('進階設定'), findsOneWidget);
+      expect(find.text('從哪種方案開始？'), findsNothing);
+    });
+
+    testWidgets('四步走完：範本、名稱、期間、額度，確認後儲存', (tester) async {
+      final c = await openNew(tester);
+      await tester.tap(inSwitch('精靈'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('每天 1 GB'));
+      await tester.enterText(find.byType(TextFormField), 'Trip');
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+      expect(find.text('什麼時候重置？'), findsOneWidget);
+      expect(find.text('2／4'), findsOneWidget);
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+      expect(find.text('統計哪種網路？額度多少？'), findsOneWidget);
+      // 範本帶進來的額度。
+      expect(find.widgetWithText(TextFormField, '1'), findsOneWidget);
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+      expect(find.text('確認設定'), findsOneWidget);
+      expect(find.text('Trip'), findsOneWidget);
+      expect(find.text('1 GB'), findsOneWidget);
+      expect(find.text('皆為預設'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, '儲存'));
+      await tester.pumpAndSettle();
+      final saved = c.configs.single;
+      expect(saved.name, 'Trip');
+      expect(saved.quota, '1GB');
+      expect(saved.period, CyclePeriod(days: 1, start: DateTime(2026, 11, 26)));
+    });
+
+    testWidgets('這一步有欄位填錯就不能往下；上一步會保留已填的內容', (tester) async {
+      await openNew(tester);
+      await tester.tap(inSwitch('精靈'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), 'A');
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+      // 帳單日 0 不合法。
+      await tester.enterText(find.widgetWithText(TextFormField, '1'), '0');
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+      expect(find.text('什麼時候重置？'), findsOneWidget);
+      await tester.tap(find.text('上一步'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(TextFormField, 'A'), findsOneWidget);
+    });
+
+    testWidgets('確認頁點一列會回到那一步', (tester) async {
+      await openNew(tester);
+      await tester.tap(inSwitch('精靈'));
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 3; i++) {
+        await tester.tap(next);
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('確認設定'), findsOneWidget);
+      await tester.tap(find.text('額度'));
+      await tester.pumpAndSettle();
+      expect(find.text('統計哪種網路？額度多少？'), findsOneWidget);
     });
   });
 }

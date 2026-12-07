@@ -382,19 +382,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editEndBeforeStart => 'The end must be after the start';
 
   @override
-  String get editBillingPrefix => 'Resets on day';
-
-  @override
-  String get editBillingSuffix => 'of each month';
-
-  @override
   String get editBillingTime => 'Reset time';
 
   @override
   String get editBillingNote => 'Shorter months use their last day.';
-
-  @override
-  String get editRecentPrefix => 'Last';
 
   @override
   String get editRecentSuffix => 'days';
@@ -703,12 +694,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get periodEveryDays => 'Every N days';
 
   @override
-  String get editCyclePrefix => 'Resets every';
-
-  @override
-  String get editCycleSuffix => 'days';
-
-  @override
   String get editCycleStart => 'Starts at';
 
   @override
@@ -739,12 +724,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editAlertPercent => 'Alert at';
 
   @override
-  String get editAlertPercentInvalid =>
-      'Enter up to 5 whole numbers from 1 to 100, separated by commas';
-
-  @override
   String get editAlertPercentHelper =>
-      'Separate with commas, up to 5, such as 50, 80, 100';
+      'Each level notifies once per period. Up to 5.';
 
   @override
   String get editAlertPersistent => 'Keep the notification on screen';
@@ -792,4 +773,103 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get shareCopiedPartial =>
       'Link copied without the SIM and selected apps';
+
+  @override
+  String get editModeWizard => 'Guided';
+
+  @override
+  String get editModeManual => 'Manual';
+
+  @override
+  String get editModeLabel => 'Setup mode';
+
+  @override
+  String get wizardNext => 'Next';
+
+  @override
+  String get wizardBack => 'Back';
+
+  @override
+  String wizardStepOf(int step, int total) {
+    return '$step/$total';
+  }
+
+  @override
+  String get wizardTemplateTitle => 'Which plan is closest?';
+
+  @override
+  String get wizardTemplateHint =>
+      'Pick the closest one. You can change everything later.';
+
+  @override
+  String get wizardTemplateCustom => 'Start from scratch';
+
+  @override
+  String get wizardPeriodTitle => 'When does it reset?';
+
+  @override
+  String get wizardPeriodHint => 'Usage is counted again from that point.';
+
+  @override
+  String get wizardNetworkTitle => 'Which network, and how much data?';
+
+  @override
+  String get wizardNetworkHint =>
+      'No allowance? Leave it blank and just see usage.';
+
+  @override
+  String get wizardConfirmTitle => 'Review';
+
+  @override
+  String get wizardConfirmHint => 'Tap any item to change it.';
+
+  @override
+  String get wizardSumName => 'Name';
+
+  @override
+  String get wizardSumQuota => 'Allowance';
+
+  @override
+  String get wizardSumAlert => 'Alerts';
+
+  @override
+  String get wizardNoQuota => 'No limit';
+
+  @override
+  String get wizardAlertOff => 'Off';
+
+  @override
+  String get wizardMoreDefault => 'All default';
+
+  @override
+  String get editAlertAdd => 'Add';
+
+  @override
+  String get editAlertAddTitle => 'Add alert level';
+
+  @override
+  String get editAlertAddInvalid => 'Enter a whole number from 1 to 100';
+
+  @override
+  String editAlertRemove(int percent) {
+    return 'Remove $percent%';
+  }
+
+  @override
+  String get editBillingDay => 'Reset day of month';
+
+  @override
+  String get editDaySuffix => '';
+
+  @override
+  String get editCycleEvery => 'Reset every';
+
+  @override
+  String get editRecentDays => 'Look back';
+
+  @override
+  String get editSectionBasic => 'Basics';
+
+  @override
+  String get editSectionQuota => 'Data and allowance';
 }

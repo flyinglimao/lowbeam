@@ -66,6 +66,16 @@ class AppController extends ChangeNotifier {
   /// 流量顯示的進位方式（1024 或 1000），預設 1024。
   int get unitBase => _unitBase;
 
+  bool _wizardMode = false;
+
+  /// 新增設定時用精靈（逐步）還是手動（整頁表單）；記住使用者上次的選擇。
+  bool get wizardMode => _wizardMode;
+
+  Future<void> setWizardMode(bool value) async {
+    _wizardMode = value;
+    await store.saveWizardMode(value);
+  }
+
   Future<void> setUnitBase(int base) async {
     _unitBase = base == 1000 ? 1000 : 1024;
     await store.saveUnitBase(_unitBase);
@@ -155,6 +165,7 @@ class AppController extends ChangeNotifier {
     _savedSims = await store.loadSavedSims();
     await _migrateInlineImsi();
     _unitBase = await store.loadUnitBase();
+    _wizardMode = await store.loadWizardMode();
     _onboarded = await store.loadOnboarded();
     await loadLanguage();
     await loadLink();

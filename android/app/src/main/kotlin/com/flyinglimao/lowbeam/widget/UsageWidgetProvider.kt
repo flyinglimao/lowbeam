@@ -8,6 +8,7 @@ import android.content.Intent
 import com.flyinglimao.lowbeam.R
 import com.flyinglimao.lowbeam.core.WidgetModel
 import com.flyinglimao.lowbeam.core.WidgetStrings
+import com.flyinglimao.lowbeam.platform.AlertChecker
 import com.flyinglimao.lowbeam.platform.AppLanguage
 import com.flyinglimao.lowbeam.platform.ConfigUsage
 import java.time.Instant
@@ -16,17 +17,22 @@ import java.util.concurrent.Executors
 
 /**
  * 桌面 widget：一個 widget 顯示一組觀察設定的合計用量。
- * 系統每 30 分鐘（updatePeriodMillis 的下限）會叫它更新一次，App 重新整理時也會順便更新。
+ * 更新時機：App 重新整理、定期工作（每 15 分鐘，見 AlertScheduler）、系統的 updatePeriodMillis（30 分鐘，備援）、點 widget 上的重新整理。
  */
 class UsageWidgetProvider : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, appWidgetIds: IntArray) {
-        refresh(context, appWidgetIds, goAsync())
+        val pending = goAsync()
+        refresh(context, appWidgetIds) { pending.finish() }
     }
+
+    // 桌面上有了第一個／少了最後一個 widget：重新決定要不要排定期工作。
+    override fun onEnabled(context: Context) = AlertChecker.checkAsync(context)
+    override fun onDisabled(context: Context) = AlertChecker.checkAsync(context)
 
     /** 使用者調整大小：依新的大小重畫（精簡或完整的內容會跟著換）。 */
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, appWidgetId: Int, newOptions: android.os.Bundle) {
-        refresh(context, intArrayOf(appWidgetId), null)
+        refresh(context, intArrayOf(appWidgetId))
     }
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
@@ -36,7 +42,10 @@ class UsageWidgetProvider : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == ACTION_REFRESH) {
             val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
-            if (id != AppWidgetManager.INVALID_APPWIDGET_ID) refresh(context, intArrayOf(id), goAsync())
+            if (id != AppWidgetManager.INVALID_APPWIDGET_ID) {
+                val pending = goAsync()
+                refresh(context, intArrayOf(id)) { pending.finish() }
+            }
             return
         }
         super.onReceive(context, intent)
@@ -48,13 +57,15 @@ class UsageWidgetProvider : AppWidgetProvider() {
         private val executor = Executors.newSingleThreadExecutor()
 
         /** App 重新整理後呼叫：更新桌面上所有的 widget。 */
-        fun requestUpdateAll(context: Context) {
-            val manager = AppWidgetManager.getInstance(context)
-            val ids = manager.getAppWidgetIds(ComponentName(context, UsageWidgetProvider::class.java))
-            if (ids.isNotEmpty()) refresh(context, ids, null)
+        fun requestUpdateAll(context: Context, done: (() -> Unit)? = null) {
+            val ids = widgetIds(context)
+            if (ids.isNotEmpty()) refresh(context, ids, done) else done?.invoke()
         }
 
-        fun refresh(context: Context, ids: IntArray, pending: android.content.BroadcastReceiver.PendingResult?) {
+        fun widgetIds(context: Context): IntArray = AppWidgetManager.getInstance(context)
+            .getAppWidgetIds(ComponentName(context, UsageWidgetProvider::class.java))
+
+        fun refresh(context: Context, ids: IntArray, done: (() -> Unit)? = null) {
             val app = AppLanguage.wrap(context.applicationContext)
             executor.execute {
                 try {
@@ -68,7 +79,7 @@ class UsageWidgetProvider : AppWidgetProvider() {
                         manager.updateAppWidget(id, views)
                     }
                 } finally {
-                    pending?.finish()
+                    done?.invoke()
                 }
             }
         }

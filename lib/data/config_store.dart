@@ -14,6 +14,8 @@ abstract class ConfigStore {
   Future<void> saveUnitBase(int base);
   Future<bool> loadOnboarded();
   Future<void> saveOnboarded(bool value);
+  Future<bool> loadWizardMode();
+  Future<void> saveWizardMode(bool value);
 }
 
 /// 用 shared_preferences 存一份 JSON。
@@ -26,6 +28,7 @@ class SharedPrefsConfigStore implements ConfigStore {
   static const _simsKey = 'saved_sims';
   static const _unitBaseKey = 'unit_base';
   static const _onboardedKey = 'onboarded';
+  static const _wizardKey = 'edit_wizard';
   static const schemaVersion = 1;
 
   Future<SharedPreferences> get _prefs => SharedPreferences.getInstance();
@@ -68,6 +71,15 @@ class SharedPrefsConfigStore implements ConfigStore {
   @override
   Future<void> saveOnboarded(bool value) async {
     await (await _prefs).setBool(_onboardedKey, value);
+  }
+
+  @override
+  Future<bool> loadWizardMode() async =>
+      (await _prefs).getBool(_wizardKey) ?? false;
+
+  @override
+  Future<void> saveWizardMode(bool value) async {
+    await (await _prefs).setBool(_wizardKey, value);
   }
 }
 

@@ -361,19 +361,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get editEndBeforeStart => '終了は開始より後にしてください';
 
   @override
-  String get editBillingPrefix => '毎月';
-
-  @override
-  String get editBillingSuffix => '日にリセット';
-
-  @override
   String get editBillingTime => 'リセット時刻';
 
   @override
   String get editBillingNote => '日数が足りない月は月末になります。';
-
-  @override
-  String get editRecentPrefix => '直近';
 
   @override
   String get editRecentSuffix => '日間';
@@ -664,12 +655,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get periodEveryDays => 'N 日ごと';
 
   @override
-  String get editCyclePrefix => 'リセット間隔';
-
-  @override
-  String get editCycleSuffix => '日';
-
-  @override
   String get editCycleStart => '開始日時';
 
   @override
@@ -700,10 +685,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get editAlertPercent => '通知する割合';
 
   @override
-  String get editAlertPercentInvalid => '1〜100 の整数を最大 5 つ、カンマ区切りで入力してください';
-
-  @override
-  String get editAlertPercentHelper => 'カンマで区切って最大 5 つ。例：50, 80, 100';
+  String get editAlertPercentHelper => '各しきい値は1期間に1回だけ通知します。最大5つ。';
 
   @override
   String get editAlertPersistent => '消えない通知にする';
@@ -748,4 +730,101 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get shareCopiedPartial => 'SIM と指定アプリを除いたリンクをコピーしました';
+
+  @override
+  String get editModeWizard => 'ガイド';
+
+  @override
+  String get editModeManual => '手動';
+
+  @override
+  String get editModeLabel => '設定方法';
+
+  @override
+  String get wizardNext => '次へ';
+
+  @override
+  String get wizardBack => '戻る';
+
+  @override
+  String wizardStepOf(int step, int total) {
+    return '$step/$total';
+  }
+
+  @override
+  String get wizardTemplateTitle => 'どのプランに近いですか？';
+
+  @override
+  String get wizardTemplateHint => '近いものを選んでください。あとからすべて変更できます。';
+
+  @override
+  String get wizardTemplateCustom => '一から設定';
+
+  @override
+  String get wizardPeriodTitle => 'いつリセットされますか？';
+
+  @override
+  String get wizardPeriodHint => 'その時点から使用量を数え直します。';
+
+  @override
+  String get wizardNetworkTitle => 'どのネットワーク？データ量は？';
+
+  @override
+  String get wizardNetworkHint => '上限がなければ空欄でも構いません。';
+
+  @override
+  String get wizardConfirmTitle => '設定の確認';
+
+  @override
+  String get wizardConfirmHint => '項目をタップすると戻って修正できます。';
+
+  @override
+  String get wizardSumName => '名前';
+
+  @override
+  String get wizardSumQuota => '上限';
+
+  @override
+  String get wizardSumAlert => '通知';
+
+  @override
+  String get wizardNoQuota => '上限なし';
+
+  @override
+  String get wizardAlertOff => 'オフ';
+
+  @override
+  String get wizardMoreDefault => 'すべて初期値';
+
+  @override
+  String get editAlertAdd => '追加';
+
+  @override
+  String get editAlertAddTitle => 'しきい値を追加';
+
+  @override
+  String get editAlertAddInvalid => '1〜100 の整数を入力してください';
+
+  @override
+  String editAlertRemove(int percent) {
+    return '$percent% を削除';
+  }
+
+  @override
+  String get editBillingDay => '毎月のリセット日';
+
+  @override
+  String get editDaySuffix => '日';
+
+  @override
+  String get editCycleEvery => 'リセット間隔';
+
+  @override
+  String get editRecentDays => 'さかのぼる日数';
+
+  @override
+  String get editSectionBasic => '基本';
+
+  @override
+  String get editSectionQuota => 'データ量と上限';
 }
