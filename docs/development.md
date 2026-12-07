@@ -194,9 +194,20 @@ App 在 Play 上還沒發布過任何版本時（草稿 App），`status` 只能
 - 網站在 `site/`：首頁（`index.html`、`en/`、`ja/` 三份靜態頁面，共用 `style.css`，改文案要三份一起改）和分享連結頁 `add/`。本機預覽用 `python3 -m http.server -d site`。`privacy/` 是部署時由 `scripts/build-privacy.py` 從 `PRIVACY.md` 產生的（不進版控；本機要看就先跑一次，需要登入過的 `gh`）。推到 `main` 時由 `.github/workflows/pages.yml` 部署。需要：repo 的 Pages 來源設為 GitHub Actions、自訂網域 `lowbeam.limaois.me`、DNS CNAME 指向 `<帳號>.github.io`。
 - Android 只有在 `site/.well-known/assetlinks.json` 的指紋和已安裝 App 的簽章相同時，才會直接用 App 開啟 https 連結。換簽署金鑰（含 Play App Signing）要一起更新。
 
+## 編輯畫面：手動與精靈
+
+`lib/ui/config_edit_page.dart` 有兩種排版，共用同一份狀態和欄位，切換時已填的內容不會丟：
+
+- 手動：一頁四張卡片（基本、期間、流量與額度、進階設定）。
+- 精靈：四步（範本與名稱、期間、網路與額度、確認）；每一步按「下一步」才驗證該步的欄位。
+
+只有「新增」會採用上次的選擇（`AppController.wizardMode`，預設手動）；編輯既有設定和分享連結一律先用手動。
+欄位外觀統一放在 `lib/ui/widgets/form_kit.dart`（標籤在上、說明在下、單位放欄位裡當後綴；選項少用分段按鈕，多或需要說明用 `OptionTile`），新增欄位請用這些元件。
+提醒門檻是一顆顆可移除的晶片（至少留一個、最多 `kAlertMaxThresholds` 個），不是逗號分隔的文字欄。
+
 ## 時區
 
-每組設定可以指定時區（編輯畫面的「期間」區塊），預設是「裝置時區」。
+每組設定可以指定時區（編輯畫面的「進階設定」區塊），預設是「裝置時區」。
 例如手機在台灣、用日本門號，把時區設成 UTC+09:00，帳單週期的「每月 1 日 00:00 重置」就是日本時間的 00:00；
 固定區間輸入的時間、卡片與選擇應用畫面上顯示的日期，也都用這個時區。卡片上會標示 `（UTC+09:00）`。
 

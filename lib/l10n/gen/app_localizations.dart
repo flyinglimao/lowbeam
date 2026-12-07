@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -79,8 +79,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -88,9 +87,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -754,18 +751,6 @@ abstract class AppLocalizations {
   /// **'結束時間必須晚於開始時間'**
   String get editEndBeforeStart;
 
-  /// No description provided for @editBillingPrefix.
-  ///
-  /// In zh, this message translates to:
-  /// **'每月第'**
-  String get editBillingPrefix;
-
-  /// No description provided for @editBillingSuffix.
-  ///
-  /// In zh, this message translates to:
-  /// **'日重置'**
-  String get editBillingSuffix;
-
   /// No description provided for @editBillingTime.
   ///
   /// In zh, this message translates to:
@@ -777,12 +762,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'超過當月天數時以月底計。'**
   String get editBillingNote;
-
-  /// No description provided for @editRecentPrefix.
-  ///
-  /// In zh, this message translates to:
-  /// **'最近'**
-  String get editRecentPrefix;
 
   /// No description provided for @editRecentSuffix.
   ///
@@ -1258,18 +1237,6 @@ abstract class AppLocalizations {
   /// **'每 N 天'**
   String get periodEveryDays;
 
-  /// No description provided for @editCyclePrefix.
-  ///
-  /// In zh, this message translates to:
-  /// **'每'**
-  String get editCyclePrefix;
-
-  /// No description provided for @editCycleSuffix.
-  ///
-  /// In zh, this message translates to:
-  /// **'天重置'**
-  String get editCycleSuffix;
-
   /// No description provided for @editCycleStart.
   ///
   /// In zh, this message translates to:
@@ -1312,16 +1279,10 @@ abstract class AppLocalizations {
   /// **'通知門檻'**
   String get editAlertPercent;
 
-  /// No description provided for @editAlertPercentInvalid.
-  ///
-  /// In zh, this message translates to:
-  /// **'請輸入 1 到 100 的整數，最多 5 個，用逗號分隔'**
-  String get editAlertPercentInvalid;
-
   /// No description provided for @editAlertPercentHelper.
   ///
   /// In zh, this message translates to:
-  /// **'用逗號分隔，最多 5 個，例如 50, 80, 100'**
+  /// **'每個比例每一期只通知一次，最多 5 個。'**
   String get editAlertPercentHelper;
 
   /// No description provided for @editAlertPersistent.
@@ -1401,6 +1362,192 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'已複製連結，不含 SIM 和指定應用'**
   String get shareCopiedPartial;
+
+  /// No description provided for @editModeWizard.
+  ///
+  /// In zh, this message translates to:
+  /// **'精靈'**
+  String get editModeWizard;
+
+  /// No description provided for @editModeManual.
+  ///
+  /// In zh, this message translates to:
+  /// **'手動'**
+  String get editModeManual;
+
+  /// No description provided for @editModeLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'設定方式'**
+  String get editModeLabel;
+
+  /// No description provided for @wizardNext.
+  ///
+  /// In zh, this message translates to:
+  /// **'下一步'**
+  String get wizardNext;
+
+  /// No description provided for @wizardBack.
+  ///
+  /// In zh, this message translates to:
+  /// **'上一步'**
+  String get wizardBack;
+
+  /// No description provided for @wizardStepOf.
+  ///
+  /// In zh, this message translates to:
+  /// **'{step}／{total}'**
+  String wizardStepOf(int step, int total);
+
+  /// No description provided for @wizardTemplateTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'從哪種方案開始？'**
+  String get wizardTemplateTitle;
+
+  /// No description provided for @wizardTemplateHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'選最接近的一個，之後每一項都能再調整。'**
+  String get wizardTemplateHint;
+
+  /// No description provided for @wizardTemplateCustom.
+  ///
+  /// In zh, this message translates to:
+  /// **'自己設定'**
+  String get wizardTemplateCustom;
+
+  /// No description provided for @wizardPeriodTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'什麼時候重置？'**
+  String get wizardPeriodTitle;
+
+  /// No description provided for @wizardPeriodHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'用量會從這個時間點重新計算。'**
+  String get wizardPeriodHint;
+
+  /// No description provided for @wizardNetworkTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'統計哪種網路？額度多少？'**
+  String get wizardNetworkTitle;
+
+  /// No description provided for @wizardNetworkHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'沒有額度也可以略過，只看用量。'**
+  String get wizardNetworkHint;
+
+  /// No description provided for @wizardConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'確認設定'**
+  String get wizardConfirmTitle;
+
+  /// No description provided for @wizardConfirmHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'點任一項可以回去修改。'**
+  String get wizardConfirmHint;
+
+  /// No description provided for @wizardSumName.
+  ///
+  /// In zh, this message translates to:
+  /// **'名稱'**
+  String get wizardSumName;
+
+  /// No description provided for @wizardSumQuota.
+  ///
+  /// In zh, this message translates to:
+  /// **'額度'**
+  String get wizardSumQuota;
+
+  /// No description provided for @wizardSumAlert.
+  ///
+  /// In zh, this message translates to:
+  /// **'提醒'**
+  String get wizardSumAlert;
+
+  /// No description provided for @wizardNoQuota.
+  ///
+  /// In zh, this message translates to:
+  /// **'不設上限'**
+  String get wizardNoQuota;
+
+  /// No description provided for @wizardAlertOff.
+  ///
+  /// In zh, this message translates to:
+  /// **'未開啟'**
+  String get wizardAlertOff;
+
+  /// No description provided for @wizardMoreDefault.
+  ///
+  /// In zh, this message translates to:
+  /// **'皆為預設'**
+  String get wizardMoreDefault;
+
+  /// No description provided for @editAlertAdd.
+  ///
+  /// In zh, this message translates to:
+  /// **'新增'**
+  String get editAlertAdd;
+
+  /// No description provided for @editAlertAddTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'新增門檻'**
+  String get editAlertAddTitle;
+
+  /// No description provided for @editAlertAddInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'請輸入 1 到 100 的整數'**
+  String get editAlertAddInvalid;
+
+  /// No description provided for @editAlertRemove.
+  ///
+  /// In zh, this message translates to:
+  /// **'移除 {percent}%'**
+  String editAlertRemove(int percent);
+
+  /// No description provided for @editBillingDay.
+  ///
+  /// In zh, this message translates to:
+  /// **'每月幾號重置'**
+  String get editBillingDay;
+
+  /// No description provided for @editDaySuffix.
+  ///
+  /// In zh, this message translates to:
+  /// **'日'**
+  String get editDaySuffix;
+
+  /// No description provided for @editCycleEvery.
+  ///
+  /// In zh, this message translates to:
+  /// **'每幾天重置'**
+  String get editCycleEvery;
+
+  /// No description provided for @editRecentDays.
+  ///
+  /// In zh, this message translates to:
+  /// **'往前推幾天'**
+  String get editRecentDays;
+
+  /// No description provided for @editSectionBasic.
+  ///
+  /// In zh, this message translates to:
+  /// **'基本'**
+  String get editSectionBasic;
+
+  /// No description provided for @editSectionQuota.
+  ///
+  /// In zh, this message translates to:
+  /// **'流量與額度'**
+  String get editSectionQuota;
 }
 
 class _AppLocalizationsDelegate

@@ -109,11 +109,8 @@
   "editStart": "Start",
   "editEnd": "End",
   "editEndBeforeStart": "The end must be after the start",
-  "editBillingPrefix": "Resets on day",
-  "editBillingSuffix": "of each month",
   "editBillingTime": "Reset time",
   "editBillingNote": "Shorter months use their last day.",
-  "editRecentPrefix": "Last",
   "editRecentSuffix": "days",
   "editWillQuery": "Range: {range}",
   "editPossiblyIncomplete": "The start is more than {days} days ago, so the data may be incomplete.",
@@ -193,8 +190,6 @@
   "failTitleBody": "{title}: {body}",
   "periodMonthly": "Monthly",
   "periodEveryDays": "Every N days",
-  "editCyclePrefix": "Resets every",
-  "editCycleSuffix": "days",
   "editCycleStart": "Starts at",
   "periodCycleDesc": "{days, plural, =1{Resets daily at {time} · {start} – {end}} other{Resets every {days} days at {time} · {start} – {end}}}",
   "editQuota": "Data allowance (optional)",
@@ -202,8 +197,7 @@
   "editAlert": "Usage alert",
   "editAlertHint": "Notify when usage reaches each percentage below, once per period for each. You can set several. Usage is checked about every 15 minutes, and the system may delay it to save battery.",
   "editAlertPercent": "Alert at",
-  "editAlertPercentInvalid": "Enter up to 5 whole numbers from 1 to 100, separated by commas",
-  "editAlertPercentHelper": "Separate with commas, up to 5, such as 50, 80, 100",
+  "editAlertPercentHelper": "Each level notifies once per period. Up to 5.",
   "editAlertPersistent": "Keep the notification on screen",
   "editAlertPersistentHint": "It stays until usage drops below the threshold, such as when a new period starts. Android 14 and later let you swipe it away, and it comes back.",
   "editAlertNoPermission": "Notifications aren’t allowed, so the alert won’t show.",
@@ -216,5 +210,53 @@
   "linkInvalid": "This link can’t be used. Check that it’s complete and update Lowbeam.",
   "homeShare": "Copy share link",
   "shareCopied": "Link copied",
-  "shareCopiedPartial": "Link copied without the SIM and selected apps"
+  "shareCopiedPartial": "Link copied without the SIM and selected apps",
+  "editModeWizard": "Guided",
+  "editModeManual": "Manual",
+  "editModeLabel": "Setup mode",
+  "wizardNext": "Next",
+  "wizardBack": "Back",
+  "wizardStepOf": "{step}/{total}",
+  "@wizardStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "wizardTemplateTitle": "Which plan is closest?",
+  "wizardTemplateHint": "Pick the closest one. You can change everything later.",
+  "wizardTemplateCustom": "Start from scratch",
+  "wizardPeriodTitle": "When does it reset?",
+  "wizardPeriodHint": "Usage is counted again from that point.",
+  "wizardNetworkTitle": "Which network, and how much data?",
+  "wizardNetworkHint": "No allowance? Leave it blank and just see usage.",
+  "wizardConfirmTitle": "Review",
+  "wizardConfirmHint": "Tap any item to change it.",
+  "wizardSumName": "Name",
+  "wizardSumQuota": "Allowance",
+  "wizardSumAlert": "Alerts",
+  "wizardNoQuota": "No limit",
+  "wizardAlertOff": "Off",
+  "wizardMoreDefault": "All default",
+  "editAlertAdd": "Add",
+  "editAlertAddTitle": "Add alert level",
+  "editAlertAddInvalid": "Enter a whole number from 1 to 100",
+  "editAlertRemove": "Remove {percent}%",
+  "@editAlertRemove": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "editBillingDay": "Reset day of month",
+  "editDaySuffix": "",
+  "editCycleEvery": "Reset every",
+  "editRecentDays": "Look back",
+  "editSectionBasic": "Basics",
+  "editSectionQuota": "Data and allowance"
 }

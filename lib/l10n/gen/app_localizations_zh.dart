@@ -361,19 +361,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get editEndBeforeStart => '結束時間必須晚於開始時間';
 
   @override
-  String get editBillingPrefix => '每月第';
-
-  @override
-  String get editBillingSuffix => '日重置';
-
-  @override
   String get editBillingTime => '重置時間';
 
   @override
   String get editBillingNote => '超過當月天數時以月底計。';
-
-  @override
-  String get editRecentPrefix => '最近';
 
   @override
   String get editRecentSuffix => '天';
@@ -661,12 +652,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get periodEveryDays => '每 N 天';
 
   @override
-  String get editCyclePrefix => '每';
-
-  @override
-  String get editCycleSuffix => '天重置';
-
-  @override
   String get editCycleStart => '起算時間';
 
   @override
@@ -697,10 +682,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get editAlertPercent => '通知門檻';
 
   @override
-  String get editAlertPercentInvalid => '請輸入 1 到 100 的整數，最多 5 個，用逗號分隔';
-
-  @override
-  String get editAlertPercentHelper => '用逗號分隔，最多 5 個，例如 50, 80, 100';
+  String get editAlertPercentHelper => '每個比例每一期只通知一次，最多 5 個。';
 
   @override
   String get editAlertPersistent => '消不掉的通知';
@@ -745,4 +727,101 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shareCopiedPartial => '已複製連結，不含 SIM 和指定應用';
+
+  @override
+  String get editModeWizard => '精靈';
+
+  @override
+  String get editModeManual => '手動';
+
+  @override
+  String get editModeLabel => '設定方式';
+
+  @override
+  String get wizardNext => '下一步';
+
+  @override
+  String get wizardBack => '上一步';
+
+  @override
+  String wizardStepOf(int step, int total) {
+    return '$step／$total';
+  }
+
+  @override
+  String get wizardTemplateTitle => '從哪種方案開始？';
+
+  @override
+  String get wizardTemplateHint => '選最接近的一個，之後每一項都能再調整。';
+
+  @override
+  String get wizardTemplateCustom => '自己設定';
+
+  @override
+  String get wizardPeriodTitle => '什麼時候重置？';
+
+  @override
+  String get wizardPeriodHint => '用量會從這個時間點重新計算。';
+
+  @override
+  String get wizardNetworkTitle => '統計哪種網路？額度多少？';
+
+  @override
+  String get wizardNetworkHint => '沒有額度也可以略過，只看用量。';
+
+  @override
+  String get wizardConfirmTitle => '確認設定';
+
+  @override
+  String get wizardConfirmHint => '點任一項可以回去修改。';
+
+  @override
+  String get wizardSumName => '名稱';
+
+  @override
+  String get wizardSumQuota => '額度';
+
+  @override
+  String get wizardSumAlert => '提醒';
+
+  @override
+  String get wizardNoQuota => '不設上限';
+
+  @override
+  String get wizardAlertOff => '未開啟';
+
+  @override
+  String get wizardMoreDefault => '皆為預設';
+
+  @override
+  String get editAlertAdd => '新增';
+
+  @override
+  String get editAlertAddTitle => '新增門檻';
+
+  @override
+  String get editAlertAddInvalid => '請輸入 1 到 100 的整數';
+
+  @override
+  String editAlertRemove(int percent) {
+    return '移除 $percent%';
+  }
+
+  @override
+  String get editBillingDay => '每月幾號重置';
+
+  @override
+  String get editDaySuffix => '日';
+
+  @override
+  String get editCycleEvery => '每幾天重置';
+
+  @override
+  String get editRecentDays => '往前推幾天';
+
+  @override
+  String get editSectionBasic => '基本';
+
+  @override
+  String get editSectionQuota => '流量與額度';
 }

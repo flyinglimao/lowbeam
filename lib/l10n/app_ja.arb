@@ -109,11 +109,8 @@
   "editStart": "開始",
   "editEnd": "終了",
   "editEndBeforeStart": "終了は開始より後にしてください",
-  "editBillingPrefix": "毎月",
-  "editBillingSuffix": "日にリセット",
   "editBillingTime": "リセット時刻",
   "editBillingNote": "日数が足りない月は月末になります。",
-  "editRecentPrefix": "直近",
   "editRecentSuffix": "日間",
   "editWillQuery": "照会範囲：{range}",
   "editPossiblyIncomplete": "開始日時が {days} 日より前のため、データが不完全な可能性があります。",
@@ -193,8 +190,6 @@
   "failTitleBody": "{title}：{body}",
   "periodMonthly": "毎月",
   "periodEveryDays": "N 日ごと",
-  "editCyclePrefix": "リセット間隔",
-  "editCycleSuffix": "日",
   "editCycleStart": "開始日時",
   "periodCycleDesc": "{days, plural, =1{毎日 {time} にリセット · {start} – {end}} other{{days} 日ごとの {time} にリセット · {start} – {end}}}",
   "editQuota": "データ容量（任意）",
@@ -202,8 +197,7 @@
   "editAlert": "使用量のお知らせ",
   "editAlertHint": "使用量が下の割合に達するたびに通知します（割合ごとに 1 期間 1 回）。複数設定できます。確認は約 15 分ごとで、省電力のため遅れることがあります。",
   "editAlertPercent": "通知する割合",
-  "editAlertPercentInvalid": "1〜100 の整数を最大 5 つ、カンマ区切りで入力してください",
-  "editAlertPercentHelper": "カンマで区切って最大 5 つ。例：50, 80, 100",
+  "editAlertPercentHelper": "各しきい値は1期間に1回だけ通知します。最大5つ。",
   "editAlertPersistent": "消えない通知にする",
   "editAlertPersistentHint": "使用量がしきい値を下回る（新しい期間が始まるなど）まで表示し続けます。Android 14 以降ではスワイプで消せますが、消しても再表示されます。",
   "editAlertNoPermission": "通知が許可されていないため、お知らせは表示されません。",
@@ -216,5 +210,53 @@
   "linkInvalid": "このリンクは使えません。リンクが完全か確認し、Lowbeam を更新してください。",
   "homeShare": "共有リンクをコピー",
   "shareCopied": "リンクをコピーしました",
-  "shareCopiedPartial": "SIM と指定アプリを除いたリンクをコピーしました"
+  "shareCopiedPartial": "SIM と指定アプリを除いたリンクをコピーしました",
+  "editModeWizard": "ガイド",
+  "editModeManual": "手動",
+  "editModeLabel": "設定方法",
+  "wizardNext": "次へ",
+  "wizardBack": "戻る",
+  "wizardStepOf": "{step}/{total}",
+  "@wizardStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "wizardTemplateTitle": "どのプランに近いですか？",
+  "wizardTemplateHint": "近いものを選んでください。あとからすべて変更できます。",
+  "wizardTemplateCustom": "一から設定",
+  "wizardPeriodTitle": "いつリセットされますか？",
+  "wizardPeriodHint": "その時点から使用量を数え直します。",
+  "wizardNetworkTitle": "どのネットワーク？データ量は？",
+  "wizardNetworkHint": "上限がなければ空欄でも構いません。",
+  "wizardConfirmTitle": "設定の確認",
+  "wizardConfirmHint": "項目をタップすると戻って修正できます。",
+  "wizardSumName": "名前",
+  "wizardSumQuota": "上限",
+  "wizardSumAlert": "通知",
+  "wizardNoQuota": "上限なし",
+  "wizardAlertOff": "オフ",
+  "wizardMoreDefault": "すべて初期値",
+  "editAlertAdd": "追加",
+  "editAlertAddTitle": "しきい値を追加",
+  "editAlertAddInvalid": "1〜100 の整数を入力してください",
+  "editAlertRemove": "{percent}% を削除",
+  "@editAlertRemove": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "editBillingDay": "毎月のリセット日",
+  "editDaySuffix": "日",
+  "editCycleEvery": "リセット間隔",
+  "editRecentDays": "さかのぼる日数",
+  "editSectionBasic": "基本",
+  "editSectionQuota": "データ量と上限"
 }

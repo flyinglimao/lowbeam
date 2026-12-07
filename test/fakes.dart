@@ -16,6 +16,7 @@ class MemoryConfigStore implements ConfigStore {
   List<SavedSim> sims;
   int unitBase = 1024;
   bool onboarded;
+  bool wizard = false;
 
   @override
   Future<List<WatchConfig>> loadConfigs() async => List.of(configs);
@@ -42,6 +43,12 @@ class MemoryConfigStore implements ConfigStore {
 
   @override
   Future<void> saveOnboarded(bool value) async => onboarded = value;
+
+  @override
+  Future<bool> loadWizardMode() async => wizard;
+
+  @override
+  Future<void> saveWizardMode(bool value) async => wizard = value;
 }
 
 class FakeNativeApi implements NativeApi {
