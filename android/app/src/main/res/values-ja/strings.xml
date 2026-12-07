@@ -49,4 +49,6 @@
     <string name="alert_title">%1$s：容量の %2$d%% を使用</string>
     <string name="alert_text_left">%2$s 中 %1$s を使用・残り %3$s</string>
     <string name="alert_text_over">%2$s 中 %1$s を使用・%3$s 超過</string>
+    <string name="widget_updated_at">%1$s 更新</string>
+    <string name="widget_quota_of_left">残り %2$s／%1$s</string>
 </resources>

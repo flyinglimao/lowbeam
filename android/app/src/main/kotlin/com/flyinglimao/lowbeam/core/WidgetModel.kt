@@ -34,6 +34,10 @@ data class WidgetState(
     val overQuota: Boolean = false,
     /** 大字要用警示色（顯示剩餘量而已經超出額度）。 */
     val warnTotal: Boolean = false,
+    /** 已用量占額度的比例（超出時大於 1）；沒設額度或查不到時為 null。 */
+    val progress: Float? = null,
+    /** 這份資料是什麼時候查的，畫在「最後更新」。 */
+    val updatedAt: Instant? = null,
 )
 
 object WidgetModel {
@@ -117,7 +121,7 @@ object WidgetModel {
         val name = config.name.ifEmpty { strings.get(R.string.widget_unnamed) }
         val chips = chips(config, savedSims, strings)
         return when (outcome) {
-            is UsageOutcome.Fail -> WidgetState(name, periodText, null, chips, failureMessage(outcome, strings), true)
+            is UsageOutcome.Fail -> WidgetState(name, periodText, null, chips, failureMessage(outcome, strings), true, updatedAt = now)
             is UsageOutcome.Ok -> {
                 val note = when {
                     outcome.warning == "carrier_mismatch" -> strings.get(R.string.widget_note_carrier_mismatch)
@@ -140,10 +144,11 @@ object WidgetModel {
                         remaining && over -> strings.get(R.string.widget_quota_exceeded, fmt(it))
                         remaining -> strings.get(R.string.widget_quota_used, fmt(used), fmt(it))
                         over -> strings.get(R.string.widget_quota_over, fmt(used - it), fmt(it))
-                        else -> strings.get(R.string.widget_quota_of, fmt(it))
+                        else -> strings.get(R.string.widget_quota_of_left, fmt(it), fmt(it - used))
                     }
                 }
-                WidgetState(name, periodText, total, chips, note, false, quotaText, over, remaining && over)
+                val progress = quota?.let { used.toFloat() / it }
+                WidgetState(name, periodText, total, chips, note, false, quotaText, over, remaining && over, progress, now)
             }
         }
     }

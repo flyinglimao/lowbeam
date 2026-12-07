@@ -17,9 +17,28 @@ class WidgetLayoutTest {
     }
 
     @Test
-    fun refreshMovesToTheTopOnlyInSmallAndWideEnoughWidgets() {
-        assertTrue(WidgetLayout.refreshOnTop(WidgetTier.ROW, 250))
-        assertFalse(WidgetLayout.refreshOnTop(WidgetTier.ROW, 180))
-        assertFalse(WidgetLayout.refreshOnTop(WidgetTier.FULL, 400))
+    fun compactShowsRefreshOnlyWhenWideEnough() {
+        assertTrue(WidgetLayout.compactRefresh(250))
+        assertFalse(WidgetLayout.compactRefresh(180))
+    }
+
+    @Test
+    fun narrowOrTallWidgetsUseTheTallShape() {
+        assertEquals(WidgetShape.WIDE, WidgetLayout.shape(0, 0))
+        assertEquals(WidgetShape.WIDE, WidgetLayout.shape(250, 146))
+        assertEquals(WidgetShape.WIDE, WidgetLayout.shape(250, 222))
+        assertEquals(WidgetShape.WIDE, WidgetLayout.shape(250, 60))
+        assertEquals(WidgetShape.WIDE, WidgetLayout.shape(110, 60))
+        assertEquals(WidgetShape.TALL, WidgetLayout.shape(160, 222))
+        assertEquals(WidgetShape.TALL, WidgetLayout.shape(110, 110))
+        assertEquals(WidgetShape.TALL, WidgetLayout.shape(180, 296))
+    }
+
+    @Test
+    fun tallDropsDetailsWhenShort() {
+        assertFalse(WidgetLayout.tallShowsQuota(150))
+        assertTrue(WidgetLayout.tallShowsQuota(222))
+        assertFalse(WidgetLayout.tallShowsChips(222))
+        assertTrue(WidgetLayout.tallShowsChips(296))
     }
 }
