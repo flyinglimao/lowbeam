@@ -75,13 +75,24 @@
         <receiver
             android:name=".widget.UsageWidgetProvider"
             android:exported="true"
-            android:label="Lowbeam">
+            android:label="@string/widget_label_wide">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/usage_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.UsageWidgetTallProvider"
+            android:exported="true"
+            android:label="@string/widget_label_tall">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/usage_widget_tall_info" />
         </receiver>
         <activity
             android:name=".widget.WidgetConfigActivity"

@@ -30,7 +30,9 @@ object WidgetLayout {
     /** 精簡版沒有底下那一列，重新整理鈕放在右邊；太窄就不放，免得名稱被擠沒。 */
     fun compactRefresh(widthDp: Int): Boolean = widthDp >= 220
 
-    /** 直式：很矮就省掉額度那一行；很高才放標籤。 */
+    /** 直式：窄（約兩格）或矮的時候連期間也省掉（跟精簡橫式一樣）；很矮就省掉額度那一行；很高才放標籤。 */
+    fun tallNarrow(widthDp: Int): Boolean = widthDp in 1..159
+    fun tallShowsPeriod(widthDp: Int, heightDp: Int): Boolean = !tallNarrow(widthDp) && (heightDp <= 0 || heightDp >= 190)
     fun tallShowsQuota(heightDp: Int): Boolean = heightDp <= 0 || heightDp >= 190
     fun tallShowsChips(heightDp: Int): Boolean = heightDp >= 260
 }

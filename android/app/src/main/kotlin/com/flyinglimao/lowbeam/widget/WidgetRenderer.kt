@@ -128,7 +128,7 @@ object WidgetRenderer {
         val showChips = WidgetLayout.tallShowsChips(size.height)
         views.setViewPadding(R.id.w_root, dp(ctx, 14), dp(ctx, 12), dp(ctx, 12), dp(ctx, 8))
         views.setTextViewText(R.id.w_name, state.name)
-        views.setTextViewText(R.id.w_period, state.periodText)
+        bindText(views, R.id.w_period, if (WidgetLayout.tallShowsPeriod(size.width, size.height)) state.periodText else null)
         views.setInt(R.id.w_period, "setMaxLines", if (showChips) 2 else 1)
 
         val progress = state.progress
@@ -154,17 +154,20 @@ object WidgetRenderer {
         }
         bindText(views, R.id.w_message, state.message)
         // 沒設額度時，這一行也當作「大數字是什麼」的提示，所以不依高度省略。
-        val quota = if (showQuota || progress == null) state.quotaText else null
+        val quota = (if (showQuota || progress == null) state.quotaText else null)?.let(::keepUnits)
         bindPair(views, R.id.w_quota, R.id.w_quota_warn, quota, state.overQuota)
         bindChips(views, state)
         views.setViewVisibility(R.id.w_chips, if (showChips) View.VISIBLE else View.GONE)
-        bindUpdated(ctx, views, state)
+        bindUpdated(ctx, views, state, timeOnly = WidgetLayout.tallNarrow(size.width))
         return views
     }
 
     // ---- 共用的小零件 ----
 
     private fun dp(ctx: Context, v: Int) = (v * ctx.resources.displayMetrics.density).toInt()
+
+    /** 數字和單位之間不換行，窄的時候才會斷在「剩 194 MB ／ 500 MB」而不是把單位單獨丟到下一行。 */
+    private fun keepUnits(text: String) = text.replace(Regex("(\\d) (?=[KMGT]?i?B\\b)"), "$1\u00A0")
 
     private fun percent(progress: Float) = "${(progress * 100).roundToInt()}%"
 
@@ -190,12 +193,13 @@ object WidgetRenderer {
     private fun bindTotal(views: RemoteViews, normal: Int, warn: Int, state: WidgetState) =
         bindPair(views, normal, warn, state.total, state.overQuota || state.warnTotal)
 
-    private fun bindUpdated(ctx: Context, views: RemoteViews, state: WidgetState) {
+    /** timeOnly：太窄放不下「更新」字樣時只顯示時間，旁邊的重新整理鈕已經說明它是更新時間。 */
+    private fun bindUpdated(ctx: Context, views: RemoteViews, state: WidgetState, timeOnly: Boolean = false) {
         val at = state.updatedAt
         views.setViewVisibility(R.id.w_updated, if (at == null) View.GONE else View.VISIBLE)
         if (at != null) {
             val time = DateFormat.getTimeFormat(ctx).format(Date.from(at))
-            views.setTextViewText(R.id.w_updated, ctx.getString(R.string.widget_updated_at, time))
+            views.setTextViewText(R.id.w_updated, if (timeOnly) time else ctx.getString(R.string.widget_updated_at, time))
         }
     }
 
