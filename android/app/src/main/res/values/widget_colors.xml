@@ -1,16 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="widget_bg">#FFFFFF</color>
+    <color name="widget_bg">#F3F6FC</color>
     <color name="widget_text">#16181D</color>
-    <color name="widget_text_secondary">#5B6270</color>
+    <color name="widget_text_secondary">#566070</color>
+    <color name="widget_refresh_bg">#1F1F5FBF</color>
     <color name="widget_primary">#1F5FBF</color>
     <color name="widget_warning">#9A4410</color>
-    <color name="widget_chip_sim_bg">#EAF0FA</color>
+    <color name="widget_chip_sim_bg">#E1EAF9</color>
     <color name="widget_chip_sim_fg">#174A94</color>
     <color name="widget_chip_roaming_bg">#FCEEE3</color>
     <color name="widget_chip_roaming_fg">#9A4410</color>
     <color name="widget_chip_tether_bg">#E6F1EF</color>
     <color name="widget_chip_tether_fg">#1D5E55</color>
-    <color name="widget_chip_neutral_bg">#EEF0F3</color>
+    <color name="widget_chip_neutral_bg">#E8EBF0</color>
     <color name="widget_chip_neutral_fg">#3D434F</color>
+    <!-- 進度環與進度條是更新時畫成圖片的，深淺色切換時不會重畫，所以用兩種背景上都看得清楚的顏色。 -->
+    <color name="widget_ring_track">#40808A9A</color>
+    <color name="widget_ring_accent">#3F82EE</color>
+    <color name="widget_ring_warn">#E0702A</color>
 </resources>

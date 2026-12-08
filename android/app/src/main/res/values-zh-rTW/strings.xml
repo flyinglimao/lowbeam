@@ -49,4 +49,6 @@
     <string name="alert_title">%1$s：已用額度的 %2$d%%</string>
     <string name="alert_text_left">已用 %1$s／%2$s，剩 %3$s</string>
     <string name="alert_text_over">已用 %1$s／%2$s，超出 %3$s</string>
+    <string name="widget_updated_at">%1$s 更新</string>
+    <string name="widget_quota_of_left">剩 %2$s／%1$s</string>
 </resources>

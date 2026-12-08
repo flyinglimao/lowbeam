@@ -147,6 +147,9 @@ Dart 端的期間計算（帳單週期、最近 N 天）在 `lib/logic/period_ca
 
 - 點 widget 開啟 App；點右下角的圖示只重新整理這一個。
 - 系統約每 30 分鐘更新一次（這是 Android 允許的最短間隔），App 重新整理或刪除設定時也會一起通知 widget 更新。
+- widget 有三種版面，依桌面回報的大小切換（`WidgetLayout.shape`／`tier`）：橫式（兩列以上，左邊用量、右邊額度進度環）、精簡（一到兩列高，底下一條進度條）、直式（窄而高，環在中間）。每個版面都有「最後更新」時間和重新整理鈕。
+- 進度環與進度條是用 Bitmap 畫的（RemoteViews 不能畫圓弧），顏色寫死在 `widget_ring_*`，要在深淺兩種背景上都看得清楚；系統切換深淺色時不會通知 widget，所以不能在更新時才決定顏色。同樣原因，文字的一般色與警示色各用一個 TextView（`w_total` / `w_total_warn`…），不用 `setTextColor`。
+- RemoteViews 只能用 layout 白名單裡的 view，純 `View` 不行（會整個顯示「無法載入 widget」），要撐開空間用 `LinearLayout`。
 - widget 的更新：App 重新整理、每 15 分鐘的定期工作（`AlertScheduler`，有提醒或桌面上有 widget 就會排程）、系統的 30 分鐘 `updatePeriodMillis`（備援）、點 widget 的重新整理。Android 不允許沒有前景服務就即時更新，所以不會比 15 分鐘更頻繁。
 - widget 在 App 沒開的時候自己讀取同一份設定與 SIM 清單，並自己計算期間，所以期間計算（帳單週期、最近 N 天、時區）在 Kotlin 端有一份和 Dart 端相同規則的實作，各有單元測試。
 - 指定 SIM 的設定在 widget 上的規則和 App 相同：用手動輸入的 IMSI 不需要 Shizuku；用 Shizuku 讀的 SIM 則需要 Shizuku 正在執行。

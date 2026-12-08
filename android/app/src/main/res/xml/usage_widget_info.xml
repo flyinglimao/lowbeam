@@ -5,7 +5,7 @@
     android:initialLayout="@layout/widget_usage"
     android:minWidth="180dp"
     android:minHeight="110dp"
-    android:minResizeWidth="180dp"
+    android:minResizeWidth="110dp"
     android:minResizeHeight="40dp"
     android:targetCellWidth="3"
     android:targetCellHeight="2"

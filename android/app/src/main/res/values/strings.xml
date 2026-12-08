@@ -49,4 +49,6 @@
     <string name="alert_title">%1$s: %2$d%% of allowance used</string>
     <string name="alert_text_left">%1$s of %2$s used · %3$s left</string>
     <string name="alert_text_over">%1$s of %2$s used · %3$s over</string>
+    <string name="widget_updated_at">Updated %1$s</string>
+    <string name="widget_quota_of_left">%2$s left of %1$s</string>
 </resources>

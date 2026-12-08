@@ -3,6 +3,7 @@
     <color name="widget_bg">#1A1F29</color>
     <color name="widget_text">#E4E6EB</color>
     <color name="widget_text_secondary">#A3A9B6</color>
+    <color name="widget_refresh_bg">#298AB4F8</color>
     <color name="widget_primary">#8AB4F8</color>
     <color name="widget_warning">#FFB784</color>
     <color name="widget_chip_sim_bg">#1F3A66</color>

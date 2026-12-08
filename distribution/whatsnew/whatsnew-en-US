@@ -1,3 +1,4 @@
 • New setup wizard: a step-by-step way to add a plan, with a switch back to the manual form
 • A tidier, more consistent form for editing plans; alert thresholds are now chips
+• Redesigned widget: quota ring, last-updated time, a new tall layout, and it can shrink to 2 cells wide
 • The widget now refreshes itself about every 15 minutes in the background

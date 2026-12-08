@@ -3,8 +3,13 @@ package com.flyinglimao.lowbeam.widget
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.Context
-import android.content.res.Configuration
 import android.content.Intent
+import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
+import android.text.format.DateFormat
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
@@ -12,107 +17,190 @@ import com.flyinglimao.lowbeam.MainActivity
 import com.flyinglimao.lowbeam.R
 import com.flyinglimao.lowbeam.core.ChipKind
 import com.flyinglimao.lowbeam.core.WidgetLayout
+import com.flyinglimao.lowbeam.core.WidgetShape
 import com.flyinglimao.lowbeam.core.WidgetState
 import com.flyinglimao.lowbeam.core.WidgetTier
+import java.util.Date
+import kotlin.math.roundToInt
 
-/** 把 [WidgetState] 畫到 RemoteViews 上。 */
+/**
+ * 把 [WidgetState] 畫到 RemoteViews 上。三種版面：
+ * 橫式（兩列以上）、精簡（一到兩列高）、直式（窄而高）。進度環與進度條用 Bitmap 畫，
+ * 因為 RemoteViews 不能在執行時改 view 的大小或畫圓弧。
+ */
 object WidgetRenderer {
 
     private val chipSlots = listOf(R.id.w_chip_sim, R.id.w_chip_roaming, R.id.w_chip_tether, R.id.w_chip_n1, R.id.w_chip_n2)
 
-    /** 各種大小的字級（sp）與內距（dp）。 */
-    private class Look(val padH: Int, val padV: Int, val name: Int, val total: Int, val secondary: Int, val quota: Int)
+    /** 桌面回報的大小（dp）；不知道就是 0。 */
+    private class Size(val width: Int, val height: Int)
 
-    private fun look(tier: WidgetTier) = when (tier) {
-        WidgetTier.ROW -> Look(12, 6, 14, 18, 11, 13)
-        WidgetTier.TWO_LINE -> Look(12, 8, 14, 20, 11, 13)
-        WidgetTier.FULL -> Look(14, 14, 14, 24, 11, 13)
-        WidgetTier.LARGE -> Look(16, 16, 17, 32, 12, 15)
-    }
-
-    fun render(ctx: Context, widgetId: Int, state: WidgetState): RemoteViews {
-        val views = RemoteViews(ctx.packageName, R.layout.widget_usage)
+    private fun size(ctx: Context, widgetId: Int): Size {
         val options = AppWidgetManager.getInstance(ctx).getAppWidgetOptions(widgetId)
         // 桌面回報的是直向與橫向兩種大小：直向用「最小寬、最大高」，橫向相反。
         val landscape = ctx.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val width = options.getInt(if (landscape) AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH else AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
         val height = options.getInt(if (landscape) AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT else AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
-        val tier = WidgetLayout.tier(height)
-        val full = tier >= WidgetTier.FULL
-        val look = look(tier)
-        val density = ctx.resources.displayMetrics.density
-        fun dp(v: Int) = (v * density).toInt()
-        fun sp(id: Int, size: Int) = views.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, size.toFloat())
+        return Size(width, height)
+    }
 
-        views.setViewPadding(R.id.w_root, dp(look.padH), dp(look.padV), dp(look.padH), dp(look.padV))
+    fun render(ctx: Context, widgetId: Int, state: WidgetState): RemoteViews {
+        val size = size(ctx, widgetId)
+        val tier = WidgetLayout.tier(size.height)
+        val views = when {
+            WidgetLayout.shape(size.width, size.height) == WidgetShape.TALL -> tall(ctx, state, size)
+            tier < WidgetTier.FULL -> compact(ctx, state, size, tier)
+            else -> wide(ctx, state, size)
+        }
+        views.setOnClickPendingIntent(R.id.w_root, openApp(ctx))
+        views.setOnClickPendingIntent(R.id.w_refresh, refreshIntent(ctx, widgetId))
+        return views
+    }
+
+    // ---- 三種版面 ----
+
+    private fun wide(ctx: Context, state: WidgetState, size: Size): RemoteViews {
+        val views = RemoteViews(ctx.packageName, R.layout.widget_usage)
+        val large = WidgetLayout.tier(size.height) == WidgetTier.LARGE
+        val pad = if (large) 16 else 14
+        views.setViewPadding(R.id.w_root, dp(ctx, pad), dp(ctx, pad), dp(ctx, pad), dp(ctx, pad - 4))
         views.setTextViewText(R.id.w_name, state.name)
-        sp(R.id.w_name, look.name)
-        // layout 裡的字串由桌面依系統語言解析，這裡用 App 的語言蓋掉。
-        views.setContentDescription(R.id.w_refresh, ctx.getString(R.string.widget_refresh))
-        views.setContentDescription(R.id.w_refresh_top, ctx.getString(R.string.widget_refresh))
-        views.setTextViewText(R.id.w_total, state.total.orEmpty())
-        sp(R.id.w_total, look.total)
-        views.setTextColor(R.id.w_total, ctx.getColor(if (state.warnTotal) R.color.widget_warning else R.color.widget_primary))
-        views.setViewVisibility(R.id.w_total, if (state.total == null) View.GONE else View.VISIBLE)
+        views.setTextViewText(R.id.w_period, state.periodText)
+        // 高度夠就讓期間與額度各佔兩行，免得被截掉。
+        val roomy = size.height >= 170
+        views.setInt(R.id.w_period, "setMaxLines", if (roomy) 2 else 1)
+        views.setInt(R.id.w_quota, "setMaxLines", if (roomy) 2 else 1)
+        bindTotal(views, R.id.w_total, R.id.w_total_warn, state)
+        bindPair(views, R.id.w_quota, R.id.w_quota_warn, state.quotaText, state.overQuota)
+        // 失敗原因或附註放在大數字上面，一次只會有一個。
+        bindText(views, R.id.w_message, state.message)
 
-        // 名稱底下那一行：完整版是期間；精簡版只留最重要的一件事（失敗原因，其次是額度），期間（含重置時間）省略。
-        val line: String?
-        val lineColor: Int
-        when {
-            full -> {
-                line = state.periodText
-                lineColor = R.color.widget_text_secondary
-            }
-            state.isFailure -> {
-                line = state.message
-                lineColor = R.color.widget_warning
-            }
-            tier == WidgetTier.TWO_LINE && state.quotaText != null -> {
-                line = state.quotaText
-                lineColor = if (state.overQuota) R.color.widget_warning else R.color.widget_text_secondary
-            }
-            tier == WidgetTier.TWO_LINE -> {
-                line = state.periodText
-                lineColor = R.color.widget_text_secondary
-            }
-            else -> {
-                line = null
-                lineColor = R.color.widget_text_secondary
-            }
-        }
-        views.setTextViewText(R.id.w_period, line.orEmpty())
-        views.setTextColor(R.id.w_period, ctx.getColor(lineColor))
-        sp(R.id.w_period, look.secondary)
-        views.setViewVisibility(R.id.w_period, if (line == null) View.GONE else View.VISIBLE)
-        views.setInt(R.id.w_period, "setMaxLines", if (tier == WidgetTier.LARGE) 2 else 1)
-
-        if (!full || state.quotaText == null) {
-            views.setViewVisibility(R.id.w_quota, View.GONE)
+        val progress = state.progress
+        if (progress == null) {
+            views.setViewVisibility(R.id.w_ring_box, View.GONE)
         } else {
-            // 超出時換成警示色；每次都要設，RemoteViews 會重用既有的 view。
-            val color = if (state.overQuota) R.color.widget_warning else R.color.widget_text
-            views.setTextViewText(R.id.w_quota, state.quotaText)
-            views.setTextColor(R.id.w_quota, ctx.getColor(color))
-            sp(R.id.w_quota, look.quota)
-            views.setViewVisibility(R.id.w_quota, View.VISIBLE)
+            // 環的大小隨高度：兩列約 70dp，很高時最大到 112dp。
+            val diameter = (size.height - 76).coerceIn(56, 112).let { if (size.height <= 0) 70 else it }
+            views.setViewVisibility(R.id.w_ring_box, View.VISIBLE)
+            views.setImageViewBitmap(R.id.w_ring, ring(ctx, diameter, progress, state.overQuota))
+            views.setTextViewText(R.id.w_ring_text, percent(progress))
+            views.setTextViewTextSize(R.id.w_ring_text, TypedValue.COMPLEX_UNIT_SP, if (diameter >= 90) 18f else 15f)
         }
+        bindChips(views, state)
+        bindUpdated(ctx, views, state)
+        return views
+    }
 
-        if (!full || state.message == null) {
-            views.setViewVisibility(R.id.w_message, View.GONE)
+    private fun compact(ctx: Context, state: WidgetState, size: Size, tier: WidgetTier): RemoteViews {
+        val views = RemoteViews(ctx.packageName, R.layout.widget_usage_compact)
+        val row = tier == WidgetTier.ROW
+        views.setViewPadding(R.id.w_root, dp(ctx, 16), dp(ctx, if (row) 6 else 10), dp(ctx, 10), dp(ctx, if (row) 6 else 10))
+        views.setTextViewText(R.id.w_name, state.name)
+        bindTotal(views, R.id.w_total, R.id.w_total_warn, state)
+        listOf(R.id.w_total, R.id.w_total_warn).forEach { views.setTextViewTextSize(it, TypedValue.COMPLEX_UNIT_SP, if (row) 18f else 20f) }
+
+        // 名稱底下那一行只留最重要的一件事：失敗原因，其次是額度，再其次是期間；最矮的一列都省略。
+        val (line, warn) = when {
+            row -> null to false
+            state.isFailure -> state.message to true
+            state.quotaText != null -> state.quotaText to state.overQuota
+            else -> state.periodText to false
+        }
+        bindPair(views, R.id.w_period, R.id.w_period_warn, line, warn)
+        if (row) views.setViewVisibility(R.id.w_updated, View.GONE) else bindUpdated(ctx, views, state)
+
+        val progress = state.progress
+        val barWidthDp = (if (size.width > 0) size.width else 250) - 26
+        if (progress == null || row) {
+            views.setViewVisibility(R.id.w_bar, View.GONE)
         } else {
-            views.setTextViewText(R.id.w_message, state.message)
-            views.setViewVisibility(R.id.w_message, View.VISIBLE)
+            views.setViewVisibility(R.id.w_bar, View.VISIBLE)
+            views.setImageViewBitmap(R.id.w_bar, bar(ctx, barWidthDp, 5, progress, state.overQuota))
         }
+        val refresh = WidgetLayout.compactRefresh(if (size.width <= 0) Int.MAX_VALUE else size.width)
+        views.setViewVisibility(R.id.w_refresh, if (refresh) View.VISIBLE else View.GONE)
+        return views
+    }
 
-        // 標籤與底下那一列只在完整版以上出現。
-        val footer = if (full) View.VISIBLE else View.GONE
-        views.setViewVisibility(R.id.w_footer, footer)
-        // 大尺寸不把標籤推到最底，整組內容垂直置中，免得中間一大塊空白。
-        views.setViewVisibility(R.id.w_spacer, if (tier == WidgetTier.FULL) View.VISIBLE else View.GONE)
-        val refreshOnTop = WidgetLayout.refreshOnTop(tier, if (width <= 0) Int.MAX_VALUE else width)
-        views.setViewVisibility(R.id.w_refresh_top, if (refreshOnTop) View.VISIBLE else View.GONE)
+    private fun tall(ctx: Context, state: WidgetState, size: Size): RemoteViews {
+        val views = RemoteViews(ctx.packageName, R.layout.widget_usage_tall)
+        val showQuota = WidgetLayout.tallShowsQuota(size.height)
+        val showChips = WidgetLayout.tallShowsChips(size.height)
+        views.setViewPadding(R.id.w_root, dp(ctx, 14), dp(ctx, 12), dp(ctx, 12), dp(ctx, 8))
+        views.setTextViewText(R.id.w_name, state.name)
+        views.setTextViewText(R.id.w_period, state.periodText)
+        views.setInt(R.id.w_period, "setMaxLines", if (showChips) 2 else 1)
 
-        // 每種標籤有固定樣式的欄位：SIM、漫遊、熱點分享各一個，其他（灰）最多兩個。
+        val progress = state.progress
+        val failed = state.total == null
+        if (progress != null && !failed) {
+            // 環的直徑：受寬度和剩下的高度限制。
+            val widthDp = if (size.width > 0) size.width else 150
+            val heightDp = if (size.height > 0) size.height else 222
+            val reserved = 22 + 33 + 32 + 8 + (if (showQuota) 24 else 0) + (if (showChips) 28 else 0)
+            val diameter = minOf(widthDp - 26, heightDp - reserved).coerceIn(56, 130)
+            views.setViewVisibility(R.id.w_ring_box, View.VISIBLE)
+            views.setImageViewBitmap(R.id.w_ring, ring(ctx, diameter, progress, state.overQuota))
+            bindPair(views, R.id.w_ring_total, R.id.w_ring_total_warn, state.total, state.overQuota)
+            // 環裡能放的寬度約直徑的 0.6；字依字數縮小，最大 22sp。
+            val chars = (state.total?.length ?: 1).coerceAtLeast(3)
+            val totalSize = minOf(22f, diameter * 0.6f / (chars * 0.62f)).coerceAtLeast(9f)
+            listOf(R.id.w_ring_total, R.id.w_ring_total_warn).forEach { views.setTextViewTextSize(it, TypedValue.COMPLEX_UNIT_SP, totalSize) }
+            views.setTextViewText(R.id.w_ring_text, percent(progress))
+            bindPair(views, R.id.w_total, R.id.w_total_warn, null, false)
+        } else {
+            views.setViewVisibility(R.id.w_ring_box, View.GONE)
+            bindTotal(views, R.id.w_total, R.id.w_total_warn, state)
+        }
+        bindText(views, R.id.w_message, state.message)
+        // 沒設額度時，這一行也當作「大數字是什麼」的提示，所以不依高度省略。
+        val quota = if (showQuota || progress == null) state.quotaText else null
+        bindPair(views, R.id.w_quota, R.id.w_quota_warn, quota, state.overQuota)
+        bindChips(views, state)
+        views.setViewVisibility(R.id.w_chips, if (showChips) View.VISIBLE else View.GONE)
+        bindUpdated(ctx, views, state)
+        return views
+    }
+
+    // ---- 共用的小零件 ----
+
+    private fun dp(ctx: Context, v: Int) = (v * ctx.resources.displayMetrics.density).toInt()
+
+    private fun percent(progress: Float) = "${(progress * 100).roundToInt()}%"
+
+    private fun bindText(views: RemoteViews, id: Int, text: String?) {
+        views.setViewVisibility(id, if (text == null) View.GONE else View.VISIBLE)
+        if (text != null) views.setTextViewText(id, text)
+    }
+
+    /**
+     * 一般與警示色各用一個 TextView，依狀況顯示其中一個。顏色寫在 layout 裡，由桌面依深淺色解析；
+     * 用 setTextColor 的話顏色會在更新那一刻定下來，系統切換深淺色時不會跟著換。
+     */
+    private fun bindPair(views: RemoteViews, normal: Int, warn: Int, text: String?, isWarn: Boolean) {
+        views.setViewVisibility(normal, if (text != null && !isWarn) View.VISIBLE else View.GONE)
+        views.setViewVisibility(warn, if (text != null && isWarn) View.VISIBLE else View.GONE)
+        if (text != null) {
+            views.setTextViewText(normal, text)
+            views.setTextViewText(warn, text)
+        }
+    }
+
+    /** 大數字：超出額度用警示色；查不到時整個藏起來。 */
+    private fun bindTotal(views: RemoteViews, normal: Int, warn: Int, state: WidgetState) =
+        bindPair(views, normal, warn, state.total, state.overQuota || state.warnTotal)
+
+    private fun bindUpdated(ctx: Context, views: RemoteViews, state: WidgetState) {
+        val at = state.updatedAt
+        views.setViewVisibility(R.id.w_updated, if (at == null) View.GONE else View.VISIBLE)
+        if (at != null) {
+            val time = DateFormat.getTimeFormat(ctx).format(Date.from(at))
+            views.setTextViewText(R.id.w_updated, ctx.getString(R.string.widget_updated_at, time))
+        }
+    }
+
+    /** 每種標籤有固定樣式的欄位：SIM、漫遊、熱點分享各一個，其他（灰）最多兩個。 */
+    private fun bindChips(views: RemoteViews, state: WidgetState) {
         chipSlots.forEach { views.setViewVisibility(it, View.GONE) }
         var neutralUsed = 0
         for (chip in state.chips) {
@@ -129,24 +217,65 @@ object WidgetRenderer {
             views.setTextViewText(slot, chip.label)
             views.setViewVisibility(slot, View.VISIBLE)
         }
-
-        // 點 widget 開啟 App；點右下角的重新整理圖示只更新這一個 widget。
-        val open = PendingIntent.getActivity(
-            ctx, 0, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
-        views.setOnClickPendingIntent(R.id.w_root, open)
-        val refresh = PendingIntent.getBroadcast(
-            ctx, widgetId,
-            Intent(ctx, UsageWidgetProvider::class.java)
-                .setAction(UsageWidgetProvider.ACTION_REFRESH)
-                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
-        views.setOnClickPendingIntent(R.id.w_refresh, refresh)
-        views.setOnClickPendingIntent(R.id.w_refresh_top, refresh)
-        return views
     }
+
+    private fun accent(ctx: Context, over: Boolean) = ctx.getColor(if (over) R.color.widget_ring_warn else R.color.widget_ring_accent)
+
+    /** 進度環：底圈加一段圓弧；超出額度整圈變警示色。 */
+    private fun ring(ctx: Context, diameterDp: Int, progress: Float, over: Boolean): Bitmap {
+        val density = ctx.resources.displayMetrics.density
+        val px = (diameterDp * density).roundToInt()
+        val stroke = diameterDp * 0.13f * density
+        val bitmap = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = stroke
+            strokeCap = Paint.Cap.ROUND
+        }
+        val inset = stroke / 2
+        val box = RectF(inset, inset, px - inset, px - inset)
+        paint.color = if (over) accent(ctx, true) else ctx.getColor(R.color.widget_ring_track)
+        canvas.drawOval(box, paint)
+        if (!over && progress > 0f) {
+            paint.color = accent(ctx, false)
+            canvas.drawArc(box, -90f, 360f * progress.coerceAtMost(1f), false, paint)
+        }
+        return bitmap
+    }
+
+    /** 進度條：底色加一段填色；寬度用 widget 目前的寬度，才不會被拉伸變形。 */
+    private fun bar(ctx: Context, widthDp: Int, heightDp: Int, progress: Float, over: Boolean): Bitmap {
+        val density = ctx.resources.displayMetrics.density
+        val w = (widthDp * density).roundToInt().coerceAtLeast(1)
+        val h = (heightDp * density).roundToInt().coerceAtLeast(1)
+        val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val r = h / 2f
+        paint.color = ctx.getColor(R.color.widget_ring_track)
+        canvas.drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()), r, r, paint)
+        if (progress > 0f) {
+            paint.color = accent(ctx, over)
+            val fill = (w * progress.coerceAtMost(1f)).coerceAtLeast(h.toFloat())
+            canvas.drawRoundRect(RectF(0f, 0f, fill, h.toFloat()), r, r, paint)
+        }
+        return bitmap
+    }
+
+    // 點 widget 開啟 App；點重新整理圖示只更新這一個 widget。
+    private fun openApp(ctx: Context) = PendingIntent.getActivity(
+        ctx, 0, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
+    private fun refreshIntent(ctx: Context, widgetId: Int) = PendingIntent.getBroadcast(
+        ctx, widgetId,
+        Intent(ctx, UsageWidgetProvider::class.java)
+            .setAction(UsageWidgetProvider.ACTION_REFRESH)
+            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
 
     /** 沒有（或找不到）對應設定時顯示的內容。 */
     fun missing(ctx: Context, widgetId: Int, message: String): RemoteViews = render(
