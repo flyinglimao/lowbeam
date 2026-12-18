@@ -45,7 +45,7 @@ Requires Android 8.0 or later.
 
 Sign up to test the Google Play version. You need an Android phone and a Google account, and we hope you can stay in for at least 14 days in a row.
 
-**[Join the testing group](https://groups.google.com/g/lowbeam-testing)** with the account you use on Google Play on your phone. The test invitation link will be posted here when it opens.
+**[Join the testing group](https://groups.google.com/g/lowbeam-testing/about)** with the account you use on Google Play on your phone. The test invitation link will be posted here when it opens.
 
 ## How accurate is it?
 

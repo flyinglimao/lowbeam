@@ -45,7 +45,7 @@ Android 8.0 以降が必要です。
 
 Google Play 版のテスターを募集しています。Android スマートフォンと Google アカウントが必要です。14日以上続けて参加していただけると助かります。
 
-**[テストグループに参加する](https://groups.google.com/g/lowbeam-testing)**：スマートフォンの Google Play で使っているアカウントで参加してください。テスト参加用リンクは、公開後ここに掲載します。
+**[テストグループに参加する](https://groups.google.com/g/lowbeam-testing/about)**：スマートフォンの Google Play で使っているアカウントで参加してください。テスト参加用リンクは、公開後ここに掲載します。
 
 ## 数値の正確さ
 
