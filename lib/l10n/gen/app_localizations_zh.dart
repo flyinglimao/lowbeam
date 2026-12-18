@@ -124,7 +124,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get permPhoneTitle => '電話';
 
   @override
-  String get permPhoneDesc => '用來辨識插著的 SIM，不會撥打或讀取通話。';
+  String get permPhoneDesc => '選用。只有要從插著的 SIM 挑一張時才需要，不會撥打或讀取通話。';
 
   @override
   String get permBadgeGranted => '已允許';

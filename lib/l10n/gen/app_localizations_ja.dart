@@ -124,7 +124,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get permPhoneTitle => '電話';
 
   @override
-  String get permPhoneDesc => '挿入中の SIM の識別に使います。発信や通話履歴の読み取りはしません。';
+  String get permPhoneDesc => '任意。挿入中の SIM を一覧から選ぶときだけ必要です。発信や通話履歴の読み取りはしません。';
 
   @override
   String get permBadgeGranted => '許可済み';
