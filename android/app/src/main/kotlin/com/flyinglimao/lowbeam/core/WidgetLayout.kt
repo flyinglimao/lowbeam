@@ -7,6 +7,9 @@ enum class WidgetTier { ROW, TWO_LINE, FULL, LARGE }
 enum class WidgetShape { WIDE, TALL }
 
 object WidgetLayout {
+    /** 寬度小於這個值（dp）就算窄：約兩格寬。三格寬在大多數手機上都超過這個值。 */
+    const val NARROW_DP = 200
+
     /**
      * 目前方向下的高度（dp）；0 = 不知道，當作一般大小。
      * 桌面一列約 75–115dp：一列放兩行字，兩列放完整內容，三列以上再放大字。
@@ -23,6 +26,8 @@ object WidgetLayout {
     fun shape(widthDp: Int, heightDp: Int): WidgetShape = when {
         widthDp <= 0 || heightDp <= 0 -> WidgetShape.WIDE
         widthDp < 150 && heightDp >= 100 -> WidgetShape.TALL
+        // 兩格寬、兩列高（約 170×190dp）放不下橫式的「左字右環」，會擠成一團。
+        widthDp < NARROW_DP && heightDp >= 150 -> WidgetShape.TALL
         heightDp >= 150 && heightDp >= widthDp * 1.15 -> WidgetShape.TALL
         else -> WidgetShape.WIDE
     }
@@ -31,7 +36,7 @@ object WidgetLayout {
     fun compactRefresh(widthDp: Int): Boolean = widthDp >= 220
 
     /** 直式：窄（約兩格）或矮的時候連期間也省掉（跟精簡橫式一樣）；很矮就省掉額度那一行；很高才放標籤。 */
-    fun tallNarrow(widthDp: Int): Boolean = widthDp in 1..159
+    fun tallNarrow(widthDp: Int): Boolean = widthDp in 1 until NARROW_DP
     fun tallShowsPeriod(widthDp: Int, heightDp: Int): Boolean = !tallNarrow(widthDp) && (heightDp <= 0 || heightDp >= 190)
     fun tallShowsQuota(heightDp: Int): Boolean = heightDp <= 0 || heightDp >= 190
     fun tallShowsChips(heightDp: Int): Boolean = heightDp >= 260

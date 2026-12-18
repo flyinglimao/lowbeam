@@ -35,11 +35,11 @@ class WidgetStringsTest {
         )
         val en = build("values")
         assertEquals("Untitled", en.name)
-        assertEquals("Last 1 day · 11/25 – 11/26 (UTC+09:00)", en.periodText)
+        assertEquals("Last 1 day (UTC+09:00)", en.periodText)
         assertEquals(listOf("All SIMs", "Roaming only", "1 app"), en.chips.map { it.label })
         assertEquals("Usage access isn’t allowed yet", en.message)
         val ja = build("values-ja")
-        assertEquals("直近 1 日間 · 11/25 – 11/26（UTC+09:00）", ja.periodText)
+        assertEquals("直近 1 日間（UTC+09:00）", ja.periodText)
         assertEquals(listOf("すべての SIM", "ローミングのみ", "1 個のアプリ"), ja.chips.map { it.label })
     }
 }

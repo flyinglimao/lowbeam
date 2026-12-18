@@ -32,6 +32,11 @@ class WidgetLayoutTest {
         assertEquals(WidgetShape.TALL, WidgetLayout.shape(160, 222))
         assertEquals(WidgetShape.TALL, WidgetLayout.shape(110, 110))
         assertEquals(WidgetShape.TALL, WidgetLayout.shape(180, 296))
+        // 兩格寬、兩列高 → 直式；三格寬、兩列高 → 橫式
+        assertEquals(WidgetShape.TALL, WidgetLayout.shape(168, 191))
+        assertEquals(WidgetShape.TALL, WidgetLayout.shape(186, 213))
+        assertEquals(WidgetShape.WIDE, WidgetLayout.shape(258, 191))
+        assertEquals(WidgetShape.WIDE, WidgetLayout.shape(205, 160))
     }
 
     @Test
@@ -45,8 +50,9 @@ class WidgetLayoutTest {
     @Test
     fun tallDropsThePeriodWhenSmall() {
         assertTrue(WidgetLayout.tallShowsPeriod(0, 0))
-        assertFalse(WidgetLayout.tallShowsPeriod(180, 120))
+        assertFalse(WidgetLayout.tallShowsPeriod(200, 120))
         assertFalse(WidgetLayout.tallShowsPeriod(134, 223))
-        assertTrue(WidgetLayout.tallShowsPeriod(180, 222))
+        assertFalse(WidgetLayout.tallShowsPeriod(186, 222))
+        assertTrue(WidgetLayout.tallShowsPeriod(220, 222))
     }
 }
