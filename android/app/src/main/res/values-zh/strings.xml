@@ -34,8 +34,8 @@
     <string name="widget_note_incomplete">資料可能不完整</string>
     <string name="widget_period_fixed">固定區間 · %1$s – %2$s</string>
     <string name="widget_period_billing">每月 %1$d 日 %2$s 重置 · %3$s – %4$s</string>
-    <string name="widget_period_recent_one">最近 %1$d 天 · %2$s – %3$s</string>
-    <string name="widget_period_recent_other">最近 %1$d 天 · %2$s – %3$s</string>
+    <string name="widget_period_recent_one">最近 %1$d 天</string>
+    <string name="widget_period_recent_other">最近 %1$d 天</string>
     <string name="widget_zone_suffix">（%1$s）</string>
     <string name="widget_period_cycle_one">每天 %2$s 重置 · %3$s – %4$s</string>
     <string name="widget_period_cycle_other">每 %1$d 天 %2$s 重置 · %3$s – %4$s</string>
@@ -52,7 +52,7 @@
     <string name="alert_text_left">已用 %1$s／%2$s，剩 %3$s</string>
     <string name="alert_text_over">已用 %1$s／%2$s，超出 %3$s</string>
     <string name="widget_updated_at">%1$s 更新</string>
-    <string name="widget_quota_of_left">剩 %2$s／%1$s</string>
+    <string name="widget_quota_of_left">%2$s／%1$s</string>
     <string name="widget_layout_title">版面</string>
     <string name="widget_preset_auto">自動（依 widget 大小決定）</string>
     <string name="widget_preset_full">完整（一律顯示全部）</string>

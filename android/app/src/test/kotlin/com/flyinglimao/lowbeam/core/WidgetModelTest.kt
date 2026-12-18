@@ -141,7 +141,7 @@ class WidgetModelTest {
     fun used_isTheBigNumberAndQuotaIsContext() {
         val ok = withQuota("1GB", 700_000_000L, WidgetDisplay.USED)
         assertEquals("668 MB", ok.total)
-        assertEquals("剩 356 MB／1.00 GB", ok.quotaText)
+        assertEquals("356 MB／1.00 GB", ok.quotaText)
         assertEquals(0.65f, ok.progress!!, 0.01f)
         assertEquals(now, ok.updatedAt)
         assertEquals(false, ok.overQuota)

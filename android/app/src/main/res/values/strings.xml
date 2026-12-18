@@ -34,8 +34,8 @@
     <string name="widget_note_incomplete">Data may be incomplete</string>
     <string name="widget_period_fixed">Fixed range · %1$s – %2$s</string>
     <string name="widget_period_billing">Resets on day %1$d at %2$s · %3$s – %4$s</string>
-    <string name="widget_period_recent_one">Last %1$d day · %2$s – %3$s</string>
-    <string name="widget_period_recent_other">Last %1$d days · %2$s – %3$s</string>
+    <string name="widget_period_recent_one">Last %1$d day</string>
+    <string name="widget_period_recent_other">Last %1$d days</string>
     <string name="widget_zone_suffix">" (%1$s)"</string>
     <string name="widget_period_cycle_one">Resets daily at %2$s · %3$s – %4$s</string>
     <string name="widget_period_cycle_other">Resets every %1$d days at %2$s · %3$s – %4$s</string>
@@ -52,7 +52,7 @@
     <string name="alert_text_left">%1$s of %2$s used · %3$s left</string>
     <string name="alert_text_over">%1$s of %2$s used · %3$s over</string>
     <string name="widget_updated_at">Updated %1$s</string>
-    <string name="widget_quota_of_left">%2$s left of %1$s</string>
+    <string name="widget_quota_of_left">%2$s / %1$s</string>
     <string name="widget_layout_title">Layout</string>
     <string name="widget_preset_auto">Auto (fits the widget size)</string>
     <string name="widget_preset_full">Full (always show everything)</string>

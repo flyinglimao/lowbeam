@@ -34,8 +34,8 @@
     <string name="widget_note_incomplete">データが不完全な可能性があります</string>
     <string name="widget_period_fixed">固定期間 · %1$s – %2$s</string>
     <string name="widget_period_billing">毎月 %1$d 日 %2$s にリセット · %3$s – %4$s</string>
-    <string name="widget_period_recent_one">直近 %1$d 日間 · %2$s – %3$s</string>
-    <string name="widget_period_recent_other">直近 %1$d 日間 · %2$s – %3$s</string>
+    <string name="widget_period_recent_one">直近 %1$d 日間</string>
+    <string name="widget_period_recent_other">直近 %1$d 日間</string>
     <string name="widget_zone_suffix">（%1$s）</string>
     <string name="widget_period_cycle_one">毎日 %2$s にリセット · %3$s – %4$s</string>
     <string name="widget_period_cycle_other">%1$d 日ごとの %2$s にリセット · %3$s – %4$s</string>
@@ -52,7 +52,7 @@
     <string name="alert_text_left">%2$s 中 %1$s を使用・残り %3$s</string>
     <string name="alert_text_over">%2$s 中 %1$s を使用・%3$s 超過</string>
     <string name="widget_updated_at">%1$s 更新</string>
-    <string name="widget_quota_of_left">残り %2$s／%1$s</string>
+    <string name="widget_quota_of_left">%2$s／%1$s</string>
     <string name="widget_layout_title">レイアウト</string>
     <string name="widget_preset_auto">自動（ウィジェットの大きさに合わせる）</string>
     <string name="widget_preset_full">すべて表示（常にすべて表示）</string>

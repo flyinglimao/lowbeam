@@ -89,7 +89,8 @@ object WidgetRenderer {
             views.setTextViewTextSize(R.id.w_ring_text, TypedValue.COMPLEX_UNIT_SP, if (diameter >= 90) 18f else 15f)
         }
         bindChips(views, state)
-        views.setViewVisibility(R.id.w_chips, if (items.chips) View.VISIBLE else View.GONE)
+        // INVISIBLE 而不是 GONE：標籤這一塊在底列負責把更新時間與重新整理鈕推到右邊（weight）。
+        views.setViewVisibility(R.id.w_chips, if (items.chips) View.VISIBLE else View.INVISIBLE)
         bindUpdated(ctx, views, state, show = items.updated)
         return views
     }

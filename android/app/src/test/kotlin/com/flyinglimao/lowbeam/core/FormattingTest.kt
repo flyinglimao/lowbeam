@@ -64,7 +64,7 @@ class FormattingTest {
         )
         val recent = PeriodSpec.Recent(30)
         assertEquals(
-            "最近 30 天 · 10/27 – 11/26",
+            "最近 30 天",
             Formatting.describePeriod(recent, PeriodCalc.resolve(recent, now, zone), now, zone, null, zh),
         )
     }
