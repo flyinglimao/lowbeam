@@ -28,7 +28,9 @@ class QueryPlannerTest {
 
     @Test
     fun missingPhonePermission_isReported() {
-        assertEquals(UsageError.PHONE_PERMISSION, check(phone = false))
+        assertEquals(UsageError.PHONE_PERMISSION, check(phone = false, sim = SimRequest.Specific("x")))
+        // 全部 SIM、手動輸入的 IMSI 都不需要電話權限
+        assertNull(check(phone = false))
     }
 
     @Test
@@ -77,10 +79,10 @@ class QueryPlannerTest {
     }
 
     @Test
-    fun specificSim_withManualImsi_stillNeedsThePermissionsFirst() {
+    fun specificSim_withManualImsi_needsUsageAccessButNotThePhonePermission() {
         val sim = SimRequest.Specific("k", imsi = "440101234567890")
         assertEquals(UsageError.USAGE_ACCESS, check(usage = false, sim = sim))
-        assertEquals(UsageError.PHONE_PERMISSION, check(phone = false, sim = sim))
+        assertNull(check(phone = false, sim = sim, shizuku = ShizukuState.NOT_INSTALLED))
     }
 
     @Test

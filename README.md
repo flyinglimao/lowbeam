@@ -38,7 +38,7 @@ Lowbeam 是 Android 的流量查看工具。設好你在意的期間和條件，
 需要 Android 8.0 以上。
 
 1. 到 [最新版本](https://github.com/flyinglimao/lowbeam/releases/latest) 下載 APK 並安裝。手機詢問時，允許安裝這個來源的 App。
-2. 打開 Lowbeam，依畫面提示允許「查看使用情況」和「電話」權限。
+2. 打開 Lowbeam，依畫面提示允許「查看使用情況」權限（「電話」權限是選用，只有要從插著的 SIM 挑一張時才需要）。
 3. 建立第一組觀察。
 
 ## 報名 Google Play 測試

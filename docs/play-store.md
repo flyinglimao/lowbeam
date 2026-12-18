@@ -98,5 +98,5 @@ Any installed package can consume data, including packages without a launcher ic
 ## 給審查人員的測試說明（App access）
 
 ```
-No account or login is needed. On first launch, grant "Usage access" and "Phone", then tap "Get started" and save the first watch. Shizuku is optional and only needed to count a single SIM; all other features work without it.
+No account or login is needed. On first launch, grant "Usage access", then tap "Get started" and save the first watch. The "Phone" permission is optional (only for picking an inserted SIM from a list). Shizuku is optional and only needed to count a single SIM; all other features work without it.
 ```

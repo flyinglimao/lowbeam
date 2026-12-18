@@ -316,7 +316,7 @@ abstract class AppLocalizations {
   /// No description provided for @permPhoneDesc.
   ///
   /// In zh, this message translates to:
-  /// **'用來辨識插著的 SIM，不會撥打或讀取通話。'**
+  /// **'選用。只有要從插著的 SIM 挑一張時才需要，不會撥打或讀取通話。'**
   String get permPhoneDesc;
 
   /// No description provided for @permBadgeGranted.

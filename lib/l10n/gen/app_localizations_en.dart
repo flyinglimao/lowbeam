@@ -127,7 +127,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permPhoneDesc =>
-      'Used to identify inserted SIMs. It never makes calls or reads call history.';
+      'Optional. Only needed to pick an inserted SIM by name. It never makes calls or reads call history.';
 
   @override
   String get permBadgeGranted => 'Allowed';
