@@ -45,6 +45,11 @@ nav { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-co
 .secondary { color: #fff; }
 .actions a:hover { filter: brightness(1.08); }
 .secondary:hover { background: #ffffff1a; }
+.joined { margin-top: 1.25rem; font-size: .95rem; color: #c9dbff; }
+.joined a { color: #fff; text-underline-offset: .2em; }
+.steps { margin: 1.5rem 0 0; padding-left: 1.4rem; max-width: 40rem; color: var(--muted); font-size: 1.1rem; }
+.steps li { margin-top: .6rem; }
+.steps + .note { margin-top: 1.25rem; }
 .req { margin-top: 1.5rem; font-size: .9rem; color: #c9dbff; }
 
 .phone { display: block; width: 100%; max-width: 19rem; height: auto; justify-self: center; border-radius: 1.75rem; border: 7px solid #0b1424; box-shadow: 0 24px 60px -20px #00000080; }

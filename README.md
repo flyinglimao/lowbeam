@@ -45,7 +45,7 @@ Lowbeam 是 Android 的流量查看工具。設好你在意的期間和條件，
 
 Google Play 版開放報名測試。你需要一支 Android 手機和 Google 帳號，並希望你能連續參加至少 14 天。
 
-**[加入測試群組](https://groups.google.com/g/lowbeam-testing)**：請使用手機上 Google Play 登入的帳號。測試加入連結開放後會放在這裡。
+**[加入測試群組](https://groups.google.com/g/lowbeam-testing)**：請使用手機上 Google Play 登入的帳號。加入群組後，還要開啟[測試頁面](https://play.google.com/apps/testing/com.flyinglimao.lowbeam)按「成為測試人員」，才能從 Google Play 下載。
 
 ## 數字準不準？
 

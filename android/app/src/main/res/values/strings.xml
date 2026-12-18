@@ -53,4 +53,13 @@
     <string name="alert_text_over">%1$s of %2$s used · %3$s over</string>
     <string name="widget_updated_at">Updated %1$s</string>
     <string name="widget_quota_of_left">%2$s left of %1$s</string>
+    <string name="widget_layout_title">Layout</string>
+    <string name="widget_preset_auto">Auto (fits the widget size)</string>
+    <string name="widget_preset_full">Full (always show everything)</string>
+    <string name="widget_preset_compact">Compact (usage and allowance only)</string>
+    <string name="widget_advanced">Advanced</string>
+    <string name="widget_item_period">Period</string>
+    <string name="widget_item_quota">Allowance line</string>
+    <string name="widget_item_chips">Tags</string>
+    <string name="widget_item_updated">Last updated</string>
 </resources>
