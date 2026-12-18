@@ -44,6 +44,12 @@
     <string name="widget_quota_exceeded">超過 · 容量 %1$s</string>
     <string name="widget_display_used">使用量</string>
     <string name="widget_display_remaining">残り（容量の設定が必要）</string>
+    <string name="widget_quota_left">残り %1$s</string>
+    <string name="widget_quota_line_title">容量の行</string>
+    <string name="widget_quota_line_auto">自動（大きい数字に合わせる）</string>
+    <string name="widget_quota_line_allowance">容量</string>
+    <string name="widget_quota_line_left">残り</string>
+    <string name="widget_quota_line_used_of">使用量／容量</string>
     <string name="widget_quota_over">%1$s 超過／%2$s</string>
     <string name="alert_channel_name">データ容量のお知らせ</string>
     <string name="alert_channel_quiet_name">データ容量のお知らせ（サイレント）</string>
@@ -52,7 +58,6 @@
     <string name="alert_text_left">%2$s 中 %1$s を使用・残り %3$s</string>
     <string name="alert_text_over">%2$s 中 %1$s を使用・%3$s 超過</string>
     <string name="widget_updated_at">%1$s 更新</string>
-    <string name="widget_quota_of_left">%2$s／%1$s</string>
     <string name="widget_layout_title">レイアウト</string>
     <string name="widget_preset_auto">自動（ウィジェットの大きさに合わせる）</string>
     <string name="widget_preset_full">すべて表示（常にすべて表示）</string>

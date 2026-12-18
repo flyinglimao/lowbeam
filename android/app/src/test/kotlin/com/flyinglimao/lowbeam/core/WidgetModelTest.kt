@@ -141,7 +141,7 @@ class WidgetModelTest {
     fun used_isTheBigNumberAndQuotaIsContext() {
         val ok = withQuota("1GB", 700_000_000L, WidgetDisplay.USED)
         assertEquals("668 MB", ok.total)
-        assertEquals("356 MB／1.00 GB", ok.quotaText)
+        assertEquals("額度 1.00 GB", ok.quotaText)
         assertEquals(0.65f, ok.progress!!, 0.01f)
         assertEquals(now, ok.updatedAt)
         assertEquals(false, ok.overQuota)
@@ -152,6 +152,21 @@ class WidgetModelTest {
         assertNull(withQuota(null, 1, WidgetDisplay.USED).quotaText)
         assertNull(withQuota(null, 1, WidgetDisplay.USED).progress)
         assertEquals(3.26f, over.progress!!, 0.01f)
+    }
+
+    @Test
+    fun quotaLine_canBeChosen() {
+        fun line(l: QuotaLine, d: WidgetDisplay = WidgetDisplay.USED) = WidgetModel.build(
+            config().copy(quota = "1GB"), emptyList(), 1024, now, utc, UsageOutcome.Ok(700_000_000L, 0), zh, d, l,
+        ).quotaText
+        assertEquals("剩 356 MB", line(QuotaLine.LEFT))
+        assertEquals("已用 668 MB／1.00 GB", line(QuotaLine.USED_OF))
+        assertEquals("額度 1.00 GB", line(QuotaLine.ALLOWANCE, WidgetDisplay.REMAINING))
+        // 超出額度時一律寫超出多少，不受選項影響
+        val over = WidgetModel.build(
+            config().copy(quota = "1GB"), emptyList(), 1024, now, utc, UsageOutcome.Ok(3_500_000_000L, 0), zh, WidgetDisplay.USED, QuotaLine.LEFT,
+        )
+        assertEquals("超出 2.26 GB／1.00 GB", over.quotaText)
     }
 
     @Test

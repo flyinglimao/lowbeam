@@ -17,6 +17,7 @@ import android.widget.RadioGroup
 import android.widget.TextView
 import com.flyinglimao.lowbeam.MainActivity
 import com.flyinglimao.lowbeam.R
+import com.flyinglimao.lowbeam.core.QuotaLine
 import com.flyinglimao.lowbeam.core.WidgetDisplay
 import com.flyinglimao.lowbeam.core.WidgetItems
 import com.flyinglimao.lowbeam.core.WidgetOptions
@@ -99,9 +100,21 @@ class WidgetConfigActivity : Activity() {
                 R.string.widget_item_chips to { i: WidgetItems -> i.chips },
                 R.string.widget_item_updated to { i: WidgetItems -> i.updated },
             ).map { (text, get) -> CheckBox(this).apply { setText(text) } to get }
+            val lines = listOf(
+                QuotaLine.AUTO to R.string.widget_quota_line_auto,
+                QuotaLine.ALLOWANCE to R.string.widget_quota_line_allowance,
+                QuotaLine.LEFT to R.string.widget_quota_line_left,
+                QuotaLine.USED_OF to R.string.widget_quota_line_used_of,
+            ).map { (l, text) -> l to RadioButton(this).apply { id = View.generateViewId(); setText(text) } }
+            val lineGroup = RadioGroup(this).apply {
+                lines.forEach { addView(it.second) }
+                check(lines.first { it.first == WidgetStore.quotaLine(this@WidgetConfigActivity, widgetId) }.second.id)
+            }
             val advanced = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 boxes.forEach { addView(it.first) }
+                addView(label(R.string.widget_quota_line_title))
+                addView(lineGroup)
             }
             var syncing = false
             fun sync() {
@@ -156,6 +169,7 @@ class WidgetConfigActivity : Activity() {
                     if (display.checkedRadioButtonId == remaining.id) WidgetDisplay.REMAINING else WidgetDisplay.USED,
                 )
                 WidgetStore.setOptions(this, widgetId, WidgetOptions(preset, custom))
+                WidgetStore.setQuotaLine(this, widgetId, lines.first { it.second.id == lineGroup.checkedRadioButtonId }.first)
                 // 有設定畫面的 widget，系統不會自動呼叫 onUpdate，要自己更新一次。
                 UsageWidgetProvider.refresh(this, intArrayOf(widgetId), null)
                 setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId))

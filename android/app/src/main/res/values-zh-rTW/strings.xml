@@ -44,6 +44,12 @@
     <string name="widget_quota_exceeded">已超出 · 額度 %1$s</string>
     <string name="widget_display_used">已用量</string>
     <string name="widget_display_remaining">剩餘量（需設額度）</string>
+    <string name="widget_quota_left">剩 %1$s</string>
+    <string name="widget_quota_line_title">額度那一行</string>
+    <string name="widget_quota_line_auto">自動（跟著大字）</string>
+    <string name="widget_quota_line_allowance">額度</string>
+    <string name="widget_quota_line_left">剩餘</string>
+    <string name="widget_quota_line_used_of">已用／額度</string>
     <string name="widget_quota_over">超出 %1$s／%2$s</string>
     <string name="alert_channel_name">流量額度提醒</string>
     <string name="alert_channel_quiet_name">流量額度提醒（靜音）</string>
@@ -52,7 +58,6 @@
     <string name="alert_text_left">已用 %1$s／%2$s，剩 %3$s</string>
     <string name="alert_text_over">已用 %1$s／%2$s，超出 %3$s</string>
     <string name="widget_updated_at">%1$s 更新</string>
-    <string name="widget_quota_of_left">%2$s／%1$s</string>
     <string name="widget_layout_title">版面</string>
     <string name="widget_preset_auto">自動（依 widget 大小決定）</string>
     <string name="widget_preset_full">完整（一律顯示全部）</string>
