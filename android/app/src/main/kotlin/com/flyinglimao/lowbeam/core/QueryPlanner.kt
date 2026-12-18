@@ -46,7 +46,8 @@ object QueryPlanner {
         shizuku: ShizukuState,
     ): UsageError? = when {
         !usageAccess -> UsageError.USAGE_ACCESS
-        !phoneState -> UsageError.PHONE_PERMISSION
+        // 電話權限只有「從插著的 SIM 挑一張」才需要；全部 SIM、Wi-Fi、手動輸入 IMSI 都用不到。
+        !phoneState && sim is SimRequest.Specific && sim.imsi == null -> UsageError.PHONE_PERMISSION
         sim is SimRequest.Specific && sim.imsi == null && shizuku != ShizukuState.READY ->
             UsageError.SHIZUKU_REQUIRED
         else -> null

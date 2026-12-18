@@ -36,7 +36,7 @@
   "permUsageTitle": "使用状況へのアクセス",
   "permUsageDesc": "アプリごとの通信量を読み取ります。一覧の Lowbeam をオンにしてください。",
   "permPhoneTitle": "電話",
-  "permPhoneDesc": "挿入中の SIM の識別に使います。発信や通話履歴の読み取りはしません。",
+  "permPhoneDesc": "任意。挿入中の SIM を一覧から選ぶときだけ必要です。発信や通話履歴の読み取りはしません。",
   "permBadgeGranted": "許可済み",
   "permBadgeRequiredMissing": "必須・未許可",
   "permBadgeMissing": "未許可",

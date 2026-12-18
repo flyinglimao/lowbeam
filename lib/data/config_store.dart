@@ -75,7 +75,7 @@ class SharedPrefsConfigStore implements ConfigStore {
 
   @override
   Future<bool> loadWizardMode() async =>
-      (await _prefs).getBool(_wizardKey) ?? false;
+      (await _prefs).getBool(_wizardKey) ?? true;
 
   @override
   Future<void> saveWizardMode(bool value) async {

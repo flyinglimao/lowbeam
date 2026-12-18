@@ -31,7 +31,8 @@ class PermissionState {
   final ShizukuStatus shizuku;
 
   /// 兩個必要權限都有了。
-  bool get requiredGranted => usageAccess && phoneState;
+  /// 電話權限只有要從插著的 SIM 挑一張時才需要，不算必要。
+  bool get requiredGranted => usageAccess;
 
   bool get shizukuReady => shizuku == ShizukuStatus.ready;
 

@@ -36,7 +36,7 @@
   "permUsageTitle": "Usage access",
   "permUsageDesc": "Used to read each app’s data usage. Find Lowbeam in the list and turn it on.",
   "permPhoneTitle": "Phone",
-  "permPhoneDesc": "Used to identify inserted SIMs. It never makes calls or reads call history.",
+  "permPhoneDesc": "Optional. Only needed to pick an inserted SIM by name. It never makes calls or reads call history.",
   "permBadgeGranted": "Allowed",
   "permBadgeRequiredMissing": "Required · Not allowed",
   "permBadgeMissing": "Not allowed",

@@ -57,7 +57,7 @@
   "permUsageTitle": "查看使用情況",
   "permUsageDesc": "用來讀取各應用的流量。在清單中找到 Lowbeam 並開啟。",
   "permPhoneTitle": "電話",
-  "permPhoneDesc": "用來辨識插著的 SIM，不會撥打或讀取通話。",
+  "permPhoneDesc": "選用。只有要從插著的 SIM 挑一張時才需要，不會撥打或讀取通話。",
   "permBadgeGranted": "已允許",
   "permBadgeRequiredMissing": "必要・未允許",
   "permBadgeMissing": "未允許",

@@ -138,7 +138,6 @@ class _PermissionPageState extends State<PermissionPage>
                     _PermissionCard(
                       icon: Icons.sim_card_outlined,
                       title: l10n.permPhoneTitle,
-                      requiredTag: true,
                       granted: p.phoneState,
                       description: l10n.permPhoneDesc,
                       actionLabel: l10n.commonAllow,
