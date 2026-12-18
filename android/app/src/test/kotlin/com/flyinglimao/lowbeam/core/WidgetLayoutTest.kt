@@ -41,4 +41,12 @@ class WidgetLayoutTest {
         assertFalse(WidgetLayout.tallShowsChips(222))
         assertTrue(WidgetLayout.tallShowsChips(296))
     }
+
+    @Test
+    fun tallDropsThePeriodWhenSmall() {
+        assertTrue(WidgetLayout.tallShowsPeriod(0, 0))
+        assertFalse(WidgetLayout.tallShowsPeriod(180, 120))
+        assertFalse(WidgetLayout.tallShowsPeriod(134, 223))
+        assertTrue(WidgetLayout.tallShowsPeriod(180, 222))
+    }
 }

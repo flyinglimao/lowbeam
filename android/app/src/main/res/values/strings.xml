@@ -2,6 +2,8 @@
 <!-- 預設（中文、日文以外的語言）：English -->
 <resources>
     <string name="widget_description">Data usage for one watch</string>
+    <string name="widget_label_wide">Lowbeam (wide)</string>
+    <string name="widget_label_tall">Lowbeam (tall)</string>
     <string name="widget_pick_title">Which watch should this widget show?</string>
     <string name="widget_no_config">No watches yet. Create one in Lowbeam first.</string>
     <string name="widget_open_app">Open Lowbeam</string>
@@ -51,4 +53,13 @@
     <string name="alert_text_over">%1$s of %2$s used · %3$s over</string>
     <string name="widget_updated_at">Updated %1$s</string>
     <string name="widget_quota_of_left">%2$s left of %1$s</string>
+    <string name="widget_layout_title">Layout</string>
+    <string name="widget_preset_auto">Auto (fits the widget size)</string>
+    <string name="widget_preset_full">Full (always show everything)</string>
+    <string name="widget_preset_compact">Compact (usage and allowance only)</string>
+    <string name="widget_advanced">Advanced</string>
+    <string name="widget_item_period">Period</string>
+    <string name="widget_item_quota">Allowance line</string>
+    <string name="widget_item_chips">Tags</string>
+    <string name="widget_item_updated">Last updated</string>
 </resources>

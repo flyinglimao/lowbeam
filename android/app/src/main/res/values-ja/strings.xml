@@ -2,6 +2,8 @@
 <!-- 日本語 -->
 <resources>
     <string name="widget_description">1つの観察設定の通信量</string>
+    <string name="widget_label_wide">Lowbeam（横長）</string>
+    <string name="widget_label_tall">Lowbeam（縦長）</string>
     <string name="widget_pick_title">どの観察設定を表示しますか？</string>
     <string name="widget_no_config">先に Lowbeam で観察設定を追加してください。</string>
     <string name="widget_open_app">Lowbeam を開く</string>
@@ -51,4 +53,13 @@
     <string name="alert_text_over">%2$s 中 %1$s を使用・%3$s 超過</string>
     <string name="widget_updated_at">%1$s 更新</string>
     <string name="widget_quota_of_left">残り %2$s／%1$s</string>
+    <string name="widget_layout_title">レイアウト</string>
+    <string name="widget_preset_auto">自動（ウィジェットの大きさに合わせる）</string>
+    <string name="widget_preset_full">すべて表示（常にすべて表示）</string>
+    <string name="widget_preset_compact">コンパクト（使用量と容量のみ）</string>
+    <string name="widget_advanced">詳細設定</string>
+    <string name="widget_item_period">期間</string>
+    <string name="widget_item_quota">容量の行</string>
+    <string name="widget_item_chips">タグ</string>
+    <string name="widget_item_updated">最終更新</string>
 </resources>

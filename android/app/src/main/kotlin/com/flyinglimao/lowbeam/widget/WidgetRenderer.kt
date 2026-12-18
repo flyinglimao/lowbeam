@@ -17,6 +17,7 @@ import com.flyinglimao.lowbeam.MainActivity
 import com.flyinglimao.lowbeam.R
 import com.flyinglimao.lowbeam.core.ChipKind
 import com.flyinglimao.lowbeam.core.WidgetLayout
+import com.flyinglimao.lowbeam.core.WidgetOptions
 import com.flyinglimao.lowbeam.core.WidgetShape
 import com.flyinglimao.lowbeam.core.WidgetState
 import com.flyinglimao.lowbeam.core.WidgetTier
@@ -44,13 +45,13 @@ object WidgetRenderer {
         return Size(width, height)
     }
 
-    fun render(ctx: Context, widgetId: Int, state: WidgetState): RemoteViews {
+    fun render(ctx: Context, widgetId: Int, state: WidgetState, options: WidgetOptions = WidgetOptions()): RemoteViews {
         val size = size(ctx, widgetId)
         val tier = WidgetLayout.tier(size.height)
         val views = when {
-            WidgetLayout.shape(size.width, size.height) == WidgetShape.TALL -> tall(ctx, state, size)
-            tier < WidgetTier.FULL -> compact(ctx, state, size, tier)
-            else -> wide(ctx, state, size)
+            WidgetLayout.shape(size.width, size.height) == WidgetShape.TALL -> tall(ctx, state, size, options)
+            tier < WidgetTier.FULL -> compact(ctx, state, size, tier, options)
+            else -> wide(ctx, state, size, options)
         }
         views.setOnClickPendingIntent(R.id.w_root, openApp(ctx))
         views.setOnClickPendingIntent(R.id.w_refresh, refreshIntent(ctx, widgetId))
@@ -59,19 +60,20 @@ object WidgetRenderer {
 
     // ---- 三種版面 ----
 
-    private fun wide(ctx: Context, state: WidgetState, size: Size): RemoteViews {
+    private fun wide(ctx: Context, state: WidgetState, size: Size, options: WidgetOptions): RemoteViews {
+        val items = options.items
         val views = RemoteViews(ctx.packageName, R.layout.widget_usage)
         val large = WidgetLayout.tier(size.height) == WidgetTier.LARGE
         val pad = if (large) 16 else 14
         views.setViewPadding(R.id.w_root, dp(ctx, pad), dp(ctx, pad), dp(ctx, pad), dp(ctx, pad - 4))
         views.setTextViewText(R.id.w_name, state.name)
-        views.setTextViewText(R.id.w_period, state.periodText)
+        bindText(views, R.id.w_period, if (items.period) state.periodText else null)
         // 高度夠就讓期間與額度各佔兩行，免得被截掉。
         val roomy = size.height >= 170
         views.setInt(R.id.w_period, "setMaxLines", if (roomy) 2 else 1)
         views.setInt(R.id.w_quota, "setMaxLines", if (roomy) 2 else 1)
         bindTotal(views, R.id.w_total, R.id.w_total_warn, state)
-        bindPair(views, R.id.w_quota, R.id.w_quota_warn, state.quotaText, state.overQuota)
+        bindPair(views, R.id.w_quota, R.id.w_quota_warn, state.quotaText.takeIf { items.quota }, state.overQuota)
         // 失敗原因或附註放在大數字上面，一次只會有一個。
         bindText(views, R.id.w_message, state.message)
 
@@ -87,11 +89,13 @@ object WidgetRenderer {
             views.setTextViewTextSize(R.id.w_ring_text, TypedValue.COMPLEX_UNIT_SP, if (diameter >= 90) 18f else 15f)
         }
         bindChips(views, state)
-        bindUpdated(ctx, views, state)
+        views.setViewVisibility(R.id.w_chips, if (items.chips) View.VISIBLE else View.GONE)
+        bindUpdated(ctx, views, state, show = items.updated)
         return views
     }
 
-    private fun compact(ctx: Context, state: WidgetState, size: Size, tier: WidgetTier): RemoteViews {
+    private fun compact(ctx: Context, state: WidgetState, size: Size, tier: WidgetTier, options: WidgetOptions): RemoteViews {
+        val items = options.items
         val views = RemoteViews(ctx.packageName, R.layout.widget_usage_compact)
         val row = tier == WidgetTier.ROW
         views.setViewPadding(R.id.w_root, dp(ctx, 16), dp(ctx, if (row) 6 else 10), dp(ctx, 10), dp(ctx, if (row) 6 else 10))
@@ -103,11 +107,12 @@ object WidgetRenderer {
         val (line, warn) = when {
             row -> null to false
             state.isFailure -> state.message to true
-            state.quotaText != null -> state.quotaText to state.overQuota
-            else -> state.periodText to false
+            items.quota && state.quotaText != null -> state.quotaText to state.overQuota
+            items.period -> state.periodText to false
+            else -> null to false
         }
         bindPair(views, R.id.w_period, R.id.w_period_warn, line, warn)
-        if (row) views.setViewVisibility(R.id.w_updated, View.GONE) else bindUpdated(ctx, views, state)
+        if (row) views.setViewVisibility(R.id.w_updated, View.GONE) else bindUpdated(ctx, views, state, show = items.updated)
 
         val progress = state.progress
         val barWidthDp = (if (size.width > 0) size.width else 250) - 26
@@ -122,13 +127,15 @@ object WidgetRenderer {
         return views
     }
 
-    private fun tall(ctx: Context, state: WidgetState, size: Size): RemoteViews {
+    private fun tall(ctx: Context, state: WidgetState, size: Size, options: WidgetOptions): RemoteViews {
+        val items = options.items
+        val forced = options.forced
         val views = RemoteViews(ctx.packageName, R.layout.widget_usage_tall)
-        val showQuota = WidgetLayout.tallShowsQuota(size.height)
-        val showChips = WidgetLayout.tallShowsChips(size.height)
+        val showQuota = items.quota && (forced || WidgetLayout.tallShowsQuota(size.height))
+        val showChips = items.chips && (forced || WidgetLayout.tallShowsChips(size.height))
         views.setViewPadding(R.id.w_root, dp(ctx, 14), dp(ctx, 12), dp(ctx, 12), dp(ctx, 8))
         views.setTextViewText(R.id.w_name, state.name)
-        views.setTextViewText(R.id.w_period, state.periodText)
+        bindText(views, R.id.w_period, if (items.period && (forced || WidgetLayout.tallShowsPeriod(size.width, size.height))) state.periodText else null)
         views.setInt(R.id.w_period, "setMaxLines", if (showChips) 2 else 1)
 
         val progress = state.progress
@@ -154,17 +161,20 @@ object WidgetRenderer {
         }
         bindText(views, R.id.w_message, state.message)
         // 沒設額度時，這一行也當作「大數字是什麼」的提示，所以不依高度省略。
-        val quota = if (showQuota || progress == null) state.quotaText else null
+        val quota = (if (showQuota || (progress == null && items.quota)) state.quotaText else null)?.let(::keepUnits)
         bindPair(views, R.id.w_quota, R.id.w_quota_warn, quota, state.overQuota)
         bindChips(views, state)
         views.setViewVisibility(R.id.w_chips, if (showChips) View.VISIBLE else View.GONE)
-        bindUpdated(ctx, views, state)
+        bindUpdated(ctx, views, state, timeOnly = WidgetLayout.tallNarrow(size.width), show = items.updated)
         return views
     }
 
     // ---- 共用的小零件 ----
 
     private fun dp(ctx: Context, v: Int) = (v * ctx.resources.displayMetrics.density).toInt()
+
+    /** 數字和單位之間不換行，窄的時候才會斷在「剩 194 MB ／ 500 MB」而不是把單位單獨丟到下一行。 */
+    private fun keepUnits(text: String) = text.replace(Regex("(\\d) (?=[KMGT]?i?B\\b)"), "$1\u00A0")
 
     private fun percent(progress: Float) = "${(progress * 100).roundToInt()}%"
 
@@ -190,12 +200,13 @@ object WidgetRenderer {
     private fun bindTotal(views: RemoteViews, normal: Int, warn: Int, state: WidgetState) =
         bindPair(views, normal, warn, state.total, state.overQuota || state.warnTotal)
 
-    private fun bindUpdated(ctx: Context, views: RemoteViews, state: WidgetState) {
-        val at = state.updatedAt
+    /** timeOnly：太窄放不下「更新」字樣時只顯示時間，旁邊的重新整理鈕已經說明它是更新時間。 */
+    private fun bindUpdated(ctx: Context, views: RemoteViews, state: WidgetState, timeOnly: Boolean = false, show: Boolean = true) {
+        val at = state.updatedAt.takeIf { show }
         views.setViewVisibility(R.id.w_updated, if (at == null) View.GONE else View.VISIBLE)
         if (at != null) {
             val time = DateFormat.getTimeFormat(ctx).format(Date.from(at))
-            views.setTextViewText(R.id.w_updated, ctx.getString(R.string.widget_updated_at, time))
+            views.setTextViewText(R.id.w_updated, if (timeOnly) time else ctx.getString(R.string.widget_updated_at, time))
         }
     }
 

@@ -5,6 +5,7 @@ import com.flyinglimao.lowbeam.core.ConfigJson
 import com.flyinglimao.lowbeam.core.SavedSimConfig
 import com.flyinglimao.lowbeam.core.WatchConfigModel
 import com.flyinglimao.lowbeam.core.WidgetDisplay
+import com.flyinglimao.lowbeam.core.WidgetOptions
 
 /**
  * widget 的資料來源。設定與 SIM 清單是 Dart 端用 shared_preferences 存的
@@ -49,9 +50,16 @@ object WidgetStore {
             .putString("d$widgetId", display.name.lowercase()).apply()
     }
 
+    fun options(ctx: Context, widgetId: Int): WidgetOptions =
+        WidgetOptions.decode(ctx.getSharedPreferences(BINDINGS, Context.MODE_PRIVATE).getString("o$widgetId", null))
+
+    fun setOptions(ctx: Context, widgetId: Int, options: WidgetOptions) {
+        ctx.getSharedPreferences(BINDINGS, Context.MODE_PRIVATE).edit().putString("o$widgetId", options.encode()).apply()
+    }
+
     fun unbind(ctx: Context, widgetIds: IntArray) {
         val edit = ctx.getSharedPreferences(BINDINGS, Context.MODE_PRIVATE).edit()
-        widgetIds.forEach { edit.remove("w$it").remove("d$it") }
+        widgetIds.forEach { edit.remove("w$it").remove("d$it").remove("o$it") }
         edit.apply()
     }
 }

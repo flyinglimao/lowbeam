@@ -3,6 +3,7 @@
     android:configure="com.flyinglimao.lowbeam.widget.WidgetConfigActivity"
     android:description="@string/widget_description"
     android:initialLayout="@layout/widget_usage"
+    android:previewImage="@drawable/widget_preview_wide"
     android:minWidth="180dp"
     android:minHeight="110dp"
     android:minResizeWidth="110dp"

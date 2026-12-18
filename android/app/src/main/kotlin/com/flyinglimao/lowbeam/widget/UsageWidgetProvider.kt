@@ -19,7 +19,7 @@ import java.util.concurrent.Executors
  * 桌面 widget：一個 widget 顯示一組觀察設定的合計用量。
  * 更新時機：App 重新整理、定期工作（每 15 分鐘，見 AlertScheduler）、系統的 updatePeriodMillis（30 分鐘，備援）、點 widget 上的重新整理。
  */
-class UsageWidgetProvider : AppWidgetProvider() {
+open class UsageWidgetProvider : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, appWidgetIds: IntArray) {
         val pending = goAsync()
@@ -62,8 +62,12 @@ class UsageWidgetProvider : AppWidgetProvider() {
             if (ids.isNotEmpty()) refresh(context, ids, done) else done?.invoke()
         }
 
-        fun widgetIds(context: Context): IntArray = AppWidgetManager.getInstance(context)
-            .getAppWidgetIds(ComponentName(context, UsageWidgetProvider::class.java))
+        fun widgetIds(context: Context): IntArray {
+            val manager = AppWidgetManager.getInstance(context)
+            return listOf(UsageWidgetProvider::class.java, UsageWidgetTallProvider::class.java)
+                .flatMap { manager.getAppWidgetIds(ComponentName(context, it)).toList() }
+                .toIntArray()
+        }
 
         fun refresh(context: Context, ids: IntArray, done: (() -> Unit)? = null) {
             val app = AppLanguage.wrap(context.applicationContext)
@@ -95,7 +99,7 @@ class UsageWidgetProvider : AppWidgetProvider() {
             val outcome = ConfigUsage.query(ctx, config, savedSims, now, deviceZone)
             val strings = WidgetStrings { id, args -> ctx.getString(id, *args) }
             val state = WidgetModel.build(config, savedSims, WidgetStore.unitBase(ctx), now, deviceZone, outcome, strings, WidgetStore.display(ctx, widgetId))
-            return WidgetRenderer.render(ctx, widgetId, state)
+            return WidgetRenderer.render(ctx, widgetId, state, WidgetStore.options(ctx, widgetId))
         }
     }
 }
