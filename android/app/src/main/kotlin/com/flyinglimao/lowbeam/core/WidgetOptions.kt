@@ -8,6 +8,9 @@ data class WidgetItems(
     val updated: Boolean = true,
 )
 
+/** 額度那一行寫什麼。AUTO 跟著大字走：大字是已用就寫額度，大字是剩餘就寫已用／額度。 */
+enum class QuotaLine { AUTO, ALLOWANCE, LEFT, USED_OF }
+
 /**
  * AUTO：全部項目，依 widget 大小自動省略放不下的（預設）。
  * FULL：全部項目，不因為太小而省略。

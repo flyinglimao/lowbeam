@@ -98,7 +98,7 @@ open class UsageWidgetProvider : AppWidgetProvider() {
             val deviceZone = ZoneId.systemDefault()
             val outcome = ConfigUsage.query(ctx, config, savedSims, now, deviceZone)
             val strings = WidgetStrings { id, args -> ctx.getString(id, *args) }
-            val state = WidgetModel.build(config, savedSims, WidgetStore.unitBase(ctx), now, deviceZone, outcome, strings, WidgetStore.display(ctx, widgetId))
+            val state = WidgetModel.build(config, savedSims, WidgetStore.unitBase(ctx), now, deviceZone, outcome, strings, WidgetStore.display(ctx, widgetId), WidgetStore.quotaLine(ctx, widgetId))
             return WidgetRenderer.render(ctx, widgetId, state, WidgetStore.options(ctx, widgetId))
         }
     }

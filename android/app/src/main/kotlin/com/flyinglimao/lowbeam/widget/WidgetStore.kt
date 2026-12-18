@@ -4,6 +4,7 @@ import android.content.Context
 import com.flyinglimao.lowbeam.core.ConfigJson
 import com.flyinglimao.lowbeam.core.SavedSimConfig
 import com.flyinglimao.lowbeam.core.WatchConfigModel
+import com.flyinglimao.lowbeam.core.QuotaLine
 import com.flyinglimao.lowbeam.core.WidgetDisplay
 import com.flyinglimao.lowbeam.core.WidgetOptions
 
@@ -50,6 +51,14 @@ object WidgetStore {
             .putString("d$widgetId", display.name.lowercase()).apply()
     }
 
+    fun quotaLine(ctx: Context, widgetId: Int): QuotaLine =
+        QuotaLine.entries.firstOrNull { it.name.equals(ctx.getSharedPreferences(BINDINGS, Context.MODE_PRIVATE).getString("q$widgetId", null), true) }
+            ?: QuotaLine.AUTO
+
+    fun setQuotaLine(ctx: Context, widgetId: Int, line: QuotaLine) {
+        ctx.getSharedPreferences(BINDINGS, Context.MODE_PRIVATE).edit().putString("q$widgetId", line.name.lowercase()).apply()
+    }
+
     fun options(ctx: Context, widgetId: Int): WidgetOptions =
         WidgetOptions.decode(ctx.getSharedPreferences(BINDINGS, Context.MODE_PRIVATE).getString("o$widgetId", null))
 
@@ -59,7 +68,7 @@ object WidgetStore {
 
     fun unbind(ctx: Context, widgetIds: IntArray) {
         val edit = ctx.getSharedPreferences(BINDINGS, Context.MODE_PRIVATE).edit()
-        widgetIds.forEach { edit.remove("w$it").remove("d$it").remove("o$it") }
+        widgetIds.forEach { edit.remove("w$it").remove("d$it").remove("o$it").remove("q$it") }
         edit.apply()
     }
 }

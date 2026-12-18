@@ -114,6 +114,7 @@ object WidgetModel {
         outcome: UsageOutcome,
         strings: WidgetStrings,
         display: WidgetDisplay = WidgetDisplay.USED,
+        quotaLine: QuotaLine = QuotaLine.AUTO,
     ): WidgetState {
         val zone = PeriodCalc.zoneFor(config.utcOffsetMinutes, deviceZone)
         val period = PeriodCalc.resolve(config.period, now, zone)
@@ -138,13 +139,15 @@ object WidgetModel {
                     over -> "\u2212" + fmt(used - quota!!)
                     else -> fmt(quota!! - used)
                 }
-                // 說明另一半：大字是已用就補額度，大字是剩餘就補已用。
+                // 額度那行：預設是大字的另一半（已用就補額度，剩餘就補已用／額度），也可以自己選。
+                val line = if (quotaLine != QuotaLine.AUTO) quotaLine else if (remaining) QuotaLine.USED_OF else QuotaLine.ALLOWANCE
                 val quotaText = quota?.let {
                     when {
                         remaining && over -> strings.get(R.string.widget_quota_exceeded, fmt(it))
-                        remaining -> strings.get(R.string.widget_quota_used, fmt(used), fmt(it))
                         over -> strings.get(R.string.widget_quota_over, fmt(used - it), fmt(it))
-                        else -> strings.get(R.string.widget_quota_of_left, fmt(it), fmt(it - used))
+                        line == QuotaLine.LEFT -> strings.get(R.string.widget_quota_left, fmt(it - used))
+                        line == QuotaLine.USED_OF -> strings.get(R.string.widget_quota_used, fmt(used), fmt(it))
+                        else -> strings.get(R.string.widget_quota_of, fmt(it))
                     }
                 }
                 val progress = quota?.let { used.toFloat() / it }
