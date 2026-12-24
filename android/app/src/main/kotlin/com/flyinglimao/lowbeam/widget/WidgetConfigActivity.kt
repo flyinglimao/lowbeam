@@ -4,7 +4,13 @@ import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Bundle
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.widget.HorizontalScrollView
+import android.widget.SeekBar
 import android.view.Gravity
 import android.view.View
 import android.widget.ArrayAdapter
@@ -17,7 +23,10 @@ import android.widget.RadioGroup
 import android.widget.TextView
 import com.flyinglimao.lowbeam.MainActivity
 import com.flyinglimao.lowbeam.R
+import com.flyinglimao.lowbeam.core.Accent
 import com.flyinglimao.lowbeam.core.QuotaLine
+import com.flyinglimao.lowbeam.core.WidgetLook
+import com.flyinglimao.lowbeam.core.WidgetTheme
 import com.flyinglimao.lowbeam.core.WidgetDisplay
 import com.flyinglimao.lowbeam.core.WidgetItems
 import com.flyinglimao.lowbeam.core.WidgetOptions
@@ -116,6 +125,7 @@ class WidgetConfigActivity : Activity() {
                 addView(label(R.string.widget_quota_line_title))
                 addView(lineGroup)
             }
+            var look = WidgetStore.look(this, widgetId)
             var syncing = false
             fun sync() {
                 syncing = true
@@ -149,6 +159,7 @@ class WidgetConfigActivity : Activity() {
             header.addView(presetGroup)
             header.addView(toggle)
             header.addView(advanced)
+            header.addView(lookSection(widgetId, ::label) { look = it })
             header.addView(TextView(this).apply {
                 setText(R.string.widget_pick_title)
                 textSize = 18f
@@ -169,6 +180,7 @@ class WidgetConfigActivity : Activity() {
                     if (display.checkedRadioButtonId == remaining.id) WidgetDisplay.REMAINING else WidgetDisplay.USED,
                 )
                 WidgetStore.setOptions(this, widgetId, WidgetOptions(preset, custom))
+                WidgetStore.setLook(this, widgetId, look)
                 WidgetStore.setQuotaLine(this, widgetId, lines.first { it.second.id == lineGroup.checkedRadioButtonId }.first)
                 // 有設定畫面的 widget，系統不會自動呼叫 onUpdate，要自己更新一次。
                 UsageWidgetProvider.refresh(this, intArrayOf(widgetId), null)
@@ -178,5 +190,73 @@ class WidgetConfigActivity : Activity() {
             root.addView(list)
         }
         setContentView(root)
+    }
+
+    /** 外觀：深淺色（Android 12 以上才能固定）與主色（色盤或色相滑桿）。每次變動都回報目前的選擇。 */
+    private fun lookSection(widgetId: Int, label: (Int) -> TextView, onChange: (WidgetLook) -> Unit): View {
+        var look = WidgetStore.look(this, widgetId)
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        fun update(next: WidgetLook) { look = next; onChange(next) }
+        val dp = resources.displayMetrics.density
+
+        box.addView(label(R.string.widget_look_title))
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val themes = listOf(
+                WidgetTheme.AUTO to R.string.widget_theme_auto,
+                WidgetTheme.LIGHT to R.string.widget_theme_light,
+                WidgetTheme.DARK to R.string.widget_theme_dark,
+            ).map { (t, text) -> t to RadioButton(this).apply { id = View.generateViewId(); setText(text) } }
+            box.addView(RadioGroup(this).apply {
+                themes.forEach { addView(it.second) }
+                check(themes.first { it.first == look.theme }.second.id)
+                setOnCheckedChangeListener { _, checked -> update(look.copy(theme = themes.first { it.second.id == checked }.first)) }
+            })
+        }
+
+        box.addView(label(R.string.widget_accent_title))
+        val swatches = mutableListOf<Pair<Int, View>>()
+        fun paint() = swatches.forEach { (rgb, view) ->
+            // 第一個（預設藍）代表「不自訂」。
+            val selected = if (rgb == Accent.presets.first()) look.accent == null else look.accent == rgb
+            view.background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(0xFF000000.toInt() or rgb)
+                if (selected) setStroke((3 * dp).toInt(), getColor(android.R.color.darker_gray))
+            }
+        }
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, (4 * dp).toInt(), 0, (4 * dp).toInt()) }
+        Accent.presets.forEachIndexed { index, rgb ->
+            val view = View(this).apply {
+                layoutParams = LinearLayout.LayoutParams((30 * dp).toInt(), (30 * dp).toInt()).apply { marginEnd = (6 * dp).toInt() }
+                setOnClickListener {
+                    update(look.copy(accent = if (index == 0) null else rgb))
+                    paint()
+                }
+            }
+            swatches += rgb to view
+            row.addView(view)
+        }
+        box.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(row) })
+        // 色相滑桿：想要色盤以外的顏色時拖一下。軌道是一條彩虹。
+        val hues = IntArray(7) { 0xFF000000.toInt() or Accent.fromHue(it * 60f) }
+        box.addView(SeekBar(this).apply {
+            max = 359
+            progress = look.accent?.let { Accent.hueOf(it).toInt() } ?: 0
+            progressDrawable = ColorDrawable(Color.TRANSPARENT)
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, hues).apply { cornerRadius = 4 * dp }
+            setPadding((12 * dp).toInt(), 0, (12 * dp).toInt(), 0)
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (16 * dp).toInt()).apply { topMargin = (6 * dp).toInt(); bottomMargin = (6 * dp).toInt() }
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(bar: SeekBar, value: Int, fromUser: Boolean) {
+                    if (!fromUser) return
+                    update(look.copy(accent = Accent.fromHue(value.toFloat())))
+                    paint()
+                }
+                override fun onStartTrackingTouch(bar: SeekBar) = Unit
+                override fun onStopTrackingTouch(bar: SeekBar) = Unit
+            })
+        })
+        paint()
+        return box
     }
 }

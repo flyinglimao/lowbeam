@@ -1,10 +1,13 @@
 package com.flyinglimao.lowbeam.widget
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.content.res.Configuration
+import android.os.Build
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -15,11 +18,14 @@ import android.view.View
 import android.widget.RemoteViews
 import com.flyinglimao.lowbeam.MainActivity
 import com.flyinglimao.lowbeam.R
+import com.flyinglimao.lowbeam.core.Accent
 import com.flyinglimao.lowbeam.core.ChipKind
 import com.flyinglimao.lowbeam.core.WidgetLayout
+import com.flyinglimao.lowbeam.core.WidgetLook
 import com.flyinglimao.lowbeam.core.WidgetOptions
 import com.flyinglimao.lowbeam.core.WidgetShape
 import com.flyinglimao.lowbeam.core.WidgetState
+import com.flyinglimao.lowbeam.core.WidgetTheme
 import com.flyinglimao.lowbeam.core.WidgetTier
 import java.util.Date
 import kotlin.math.roundToInt
@@ -45,13 +51,13 @@ object WidgetRenderer {
         return Size(width, height)
     }
 
-    fun render(ctx: Context, widgetId: Int, state: WidgetState, options: WidgetOptions = WidgetOptions()): RemoteViews {
+    fun render(ctx: Context, widgetId: Int, state: WidgetState, options: WidgetOptions = WidgetOptions(), look: WidgetLook = WidgetLook()): RemoteViews {
         val size = size(ctx, widgetId)
         val tier = WidgetLayout.tier(size.height)
         val views = when {
-            WidgetLayout.shape(size.width, size.height) == WidgetShape.TALL -> tall(ctx, state, size, options)
-            tier < WidgetTier.FULL -> compact(ctx, state, size, tier, options)
-            else -> wide(ctx, state, size, options)
+            WidgetLayout.shape(size.width, size.height) == WidgetShape.TALL -> tall(ctx, state, size, options, look)
+            tier < WidgetTier.FULL -> compact(ctx, state, size, tier, options, look)
+            else -> wide(ctx, state, size, options, look)
         }
         views.setOnClickPendingIntent(R.id.w_root, openApp(ctx))
         views.setOnClickPendingIntent(R.id.w_refresh, refreshIntent(ctx, widgetId))
@@ -60,7 +66,7 @@ object WidgetRenderer {
 
     // ---- 三種版面 ----
 
-    private fun wide(ctx: Context, state: WidgetState, size: Size, options: WidgetOptions): RemoteViews {
+    private fun wide(ctx: Context, state: WidgetState, size: Size, options: WidgetOptions, look: WidgetLook): RemoteViews {
         val items = options.items
         val views = RemoteViews(ctx.packageName, R.layout.widget_usage)
         val large = WidgetLayout.tier(size.height) == WidgetTier.LARGE
@@ -84,7 +90,7 @@ object WidgetRenderer {
             // 環的大小隨高度：兩列約 70dp，很高時最大到 112dp。
             val diameter = (size.height - 76).coerceIn(56, 112).let { if (size.height <= 0) 70 else it }
             views.setViewVisibility(R.id.w_ring_box, View.VISIBLE)
-            views.setImageViewBitmap(R.id.w_ring, ring(ctx, diameter, progress, state.overQuota))
+            views.setImageViewBitmap(R.id.w_ring, ring(ctx, diameter, progress, state.overQuota, look))
             views.setTextViewText(R.id.w_ring_text, percent(progress))
             views.setTextViewTextSize(R.id.w_ring_text, TypedValue.COMPLEX_UNIT_SP, if (diameter >= 90) 18f else 15f)
         }
@@ -92,10 +98,10 @@ object WidgetRenderer {
         // INVISIBLE 而不是 GONE：標籤這一塊在底列負責把更新時間與重新整理鈕推到右邊（weight）。
         views.setViewVisibility(R.id.w_chips, if (items.chips) View.VISIBLE else View.INVISIBLE)
         bindUpdated(ctx, views, state, show = items.updated)
-        return views
+        return skin(ctx, views, look)
     }
 
-    private fun compact(ctx: Context, state: WidgetState, size: Size, tier: WidgetTier, options: WidgetOptions): RemoteViews {
+    private fun compact(ctx: Context, state: WidgetState, size: Size, tier: WidgetTier, options: WidgetOptions, look: WidgetLook): RemoteViews {
         val items = options.items
         val views = RemoteViews(ctx.packageName, R.layout.widget_usage_compact)
         val row = tier == WidgetTier.ROW
@@ -121,14 +127,14 @@ object WidgetRenderer {
             views.setViewVisibility(R.id.w_bar, View.GONE)
         } else {
             views.setViewVisibility(R.id.w_bar, View.VISIBLE)
-            views.setImageViewBitmap(R.id.w_bar, bar(ctx, barWidthDp, 5, progress, state.overQuota))
+            views.setImageViewBitmap(R.id.w_bar, bar(ctx, barWidthDp, 5, progress, state.overQuota, look))
         }
         val refresh = WidgetLayout.compactRefresh(if (size.width <= 0) Int.MAX_VALUE else size.width)
         views.setViewVisibility(R.id.w_refresh, if (refresh) View.VISIBLE else View.GONE)
-        return views
+        return skin(ctx, views, look)
     }
 
-    private fun tall(ctx: Context, state: WidgetState, size: Size, options: WidgetOptions): RemoteViews {
+    private fun tall(ctx: Context, state: WidgetState, size: Size, options: WidgetOptions, look: WidgetLook): RemoteViews {
         val items = options.items
         val forced = options.forced
         val views = RemoteViews(ctx.packageName, R.layout.widget_usage_tall)
@@ -148,7 +154,7 @@ object WidgetRenderer {
             val reserved = 22 + 33 + 32 + 8 + (if (showQuota) 24 else 0) + (if (showChips) 28 else 0)
             val diameter = minOf(widthDp - 26, heightDp - reserved).coerceIn(56, 130)
             views.setViewVisibility(R.id.w_ring_box, View.VISIBLE)
-            views.setImageViewBitmap(R.id.w_ring, ring(ctx, diameter, progress, state.overQuota))
+            views.setImageViewBitmap(R.id.w_ring, ring(ctx, diameter, progress, state.overQuota, look))
             bindPair(views, R.id.w_ring_total, R.id.w_ring_total_warn, state.total, state.overQuota)
             // 環裡能放的寬度約直徑的 0.6；字依字數縮小，最大 22sp。
             val chars = (state.total?.length ?: 1).coerceAtLeast(3)
@@ -167,7 +173,7 @@ object WidgetRenderer {
         bindChips(views, state)
         views.setViewVisibility(R.id.w_chips, if (showChips) View.VISIBLE else View.GONE)
         bindUpdated(ctx, views, state, timeOnly = WidgetLayout.tallNarrow(size.width), show = items.updated)
-        return views
+        return skin(ctx, views, look, ringTextSecondary = true)
     }
 
     // ---- 共用的小零件 ----
@@ -231,10 +237,102 @@ object WidgetRenderer {
         }
     }
 
-    private fun accent(ctx: Context, over: Boolean) = ctx.getColor(if (over) R.color.widget_ring_warn else R.color.widget_ring_accent)
+    private fun accent(ctx: Context, over: Boolean, look: WidgetLook) = when {
+        over -> ctx.getColor(R.color.widget_ring_warn)
+        look.accent != null -> 0xFF000000.toInt() or Accent.shades(look.accent).graphic
+        else -> ctx.getColor(R.color.widget_ring_accent)
+    }
+
+    // ---- 外觀（深淺色與主色）----
+
+    /** 把資源檔裡的顏色用指定的深淺色解析（不跟著系統）。 */
+    private class Colors(ctx: Context, night: Boolean, accent: Int?) {
+        private val c = ctx.createConfigurationContext(
+            Configuration(ctx.resources.configuration).apply {
+                uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or
+                    if (night) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+            },
+        )
+        private fun get(id: Int) = c.getColor(id)
+        private val shades = accent?.let(Accent::shades)
+        private val tint = shades?.let { 0xFF000000.toInt() or (if (night) it.onDark else it.onLight) }
+
+        val bg = get(R.color.widget_bg)
+        val text = get(R.color.widget_text)
+        val secondary = get(R.color.widget_text_secondary)
+        val warning = get(R.color.widget_warning)
+        val primary = tint ?: get(R.color.widget_primary)
+        /** 重新整理鈕的底：半透明在資源檔的 alpha，這裡給不透明的色，讓 drawable 自己的 alpha 生效。 */
+        val refreshBg = tint ?: (get(R.color.widget_primary) or 0xFF000000.toInt())
+        val simBg = if (tint != null) (tint and 0xFFFFFF) or (if (night) 0x40000000 else 0x24000000) else get(R.color.widget_chip_sim_bg)
+        val simFg = tint ?: get(R.color.widget_chip_sim_fg)
+        val roamingBg = get(R.color.widget_chip_roaming_bg)
+        val roamingFg = get(R.color.widget_chip_roaming_fg)
+        val tetherBg = get(R.color.widget_chip_tether_bg)
+        val tetherFg = get(R.color.widget_chip_tether_fg)
+        val neutralBg = get(R.color.widget_chip_neutral_bg)
+        val neutralFg = get(R.color.widget_chip_neutral_fg)
+    }
+
+    /**
+     * 套用自訂外觀。預設外觀（跟隨系統、預設藍）什麼都不做，沿用 layout 裡由桌面依深淺色解析的顏色。
+     * Android 12 以上用 ColorStateList 同時給淺色與深色兩組，系統切換深淺色時桌面自己換；
+     * 更舊的版本只能照目前的深淺色設定，且不支援固定深淺色（背景無法改色），只套用主色。
+     */
+    @SuppressLint("NewApi") // 新的 API 都在 modern（SDK_INT >= S）的分支裡，lint 看不出來。
+    private fun skin(ctx: Context, views: RemoteViews, look: WidgetLook, ringTextSecondary: Boolean = false): RemoteViews {
+        if (look.isDefault) return views
+        val systemNight = ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        val modern = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        val theme = if (modern) look.theme else WidgetTheme.AUTO
+        val light = Colors(ctx, night = theme == WidgetTheme.DARK, accent = look.accent)
+        val dark = if (theme == WidgetTheme.AUTO) Colors(ctx, night = true, accent = look.accent) else light
+        val now = if (theme == WidgetTheme.AUTO && systemNight) dark else light
+
+        fun text(id: Int, pick: (Colors) -> Int) {
+            if (modern) {
+                views.setColorStateList(id, "setTextColor", ColorStateList.valueOf(pick(light)), ColorStateList.valueOf(pick(dark)))
+            } else {
+                views.setTextColor(id, pick(now))
+            }
+        }
+        // 主色只影響這幾個：大數字、SIM 標籤、重新整理鈕、環與條（圖片，另外畫）。
+        listOf(R.id.w_total, R.id.w_ring_total).forEach { text(it) { c -> c.primary } }
+        if (theme == WidgetTheme.AUTO && look.accent != null) {
+            if (modern) {
+                views.setColorStateList(R.id.w_chip_sim, "setTextColor", ColorStateList.valueOf(light.simFg), ColorStateList.valueOf(dark.simFg))
+                views.setColorStateList(R.id.w_chip_sim, "setBackgroundTintList", ColorStateList.valueOf(light.simBg), ColorStateList.valueOf(dark.simBg))
+                views.setColorStateList(R.id.w_refresh, "setBackgroundTintList", ColorStateList.valueOf(light.refreshBg), ColorStateList.valueOf(dark.refreshBg))
+            } else {
+                views.setTextColor(R.id.w_chip_sim, now.simFg)
+            }
+            return views
+        }
+        if (!modern) return views
+
+        // 固定深淺色：其餘的字、背景、標籤也都改成指定的那一組。
+        text(R.id.w_name) { it.text }
+        text(R.id.w_ring_text) { if (ringTextSecondary) it.secondary else it.text }
+        listOf(R.id.w_period, R.id.w_quota, R.id.w_updated).forEach { text(it) { c -> c.secondary } }
+        listOf(R.id.w_message, R.id.w_total_warn, R.id.w_quota_warn, R.id.w_period_warn, R.id.w_ring_total_warn).forEach { text(it) { c -> c.warning } }
+        fun tint(id: Int, pick: (Colors) -> Int) =
+            views.setColorStateList(id, "setBackgroundTintList", ColorStateList.valueOf(pick(light)), ColorStateList.valueOf(pick(dark)))
+        tint(R.id.w_root) { it.bg }
+        tint(R.id.w_refresh) { it.refreshBg }
+        views.setColorStateList(R.id.w_refresh, "setImageTintList", ColorStateList.valueOf(light.secondary), ColorStateList.valueOf(dark.secondary))
+        tint(R.id.w_chip_sim) { it.simBg }
+        tint(R.id.w_chip_roaming) { it.roamingBg }
+        tint(R.id.w_chip_tether) { it.tetherBg }
+        listOf(R.id.w_chip_n1, R.id.w_chip_n2).forEach { tint(it) { c -> c.neutralBg } }
+        text(R.id.w_chip_sim) { it.simFg }
+        text(R.id.w_chip_roaming) { it.roamingFg }
+        text(R.id.w_chip_tether) { it.tetherFg }
+        listOf(R.id.w_chip_n1, R.id.w_chip_n2).forEach { text(it) { c -> c.neutralFg } }
+        return views
+    }
 
     /** 進度環：底圈加一段圓弧；超出額度整圈變警示色。 */
-    private fun ring(ctx: Context, diameterDp: Int, progress: Float, over: Boolean): Bitmap {
+    private fun ring(ctx: Context, diameterDp: Int, progress: Float, over: Boolean, look: WidgetLook): Bitmap {
         val density = ctx.resources.displayMetrics.density
         val px = (diameterDp * density).roundToInt()
         val stroke = diameterDp * 0.13f * density
@@ -247,17 +345,17 @@ object WidgetRenderer {
         }
         val inset = stroke / 2
         val box = RectF(inset, inset, px - inset, px - inset)
-        paint.color = if (over) accent(ctx, true) else ctx.getColor(R.color.widget_ring_track)
+        paint.color = if (over) accent(ctx, true, look) else ctx.getColor(R.color.widget_ring_track)
         canvas.drawOval(box, paint)
         if (!over && progress > 0f) {
-            paint.color = accent(ctx, false)
+            paint.color = accent(ctx, false, look)
             canvas.drawArc(box, -90f, 360f * progress.coerceAtMost(1f), false, paint)
         }
         return bitmap
     }
 
     /** 進度條：底色加一段填色；寬度用 widget 目前的寬度，才不會被拉伸變形。 */
-    private fun bar(ctx: Context, widthDp: Int, heightDp: Int, progress: Float, over: Boolean): Bitmap {
+    private fun bar(ctx: Context, widthDp: Int, heightDp: Int, progress: Float, over: Boolean, look: WidgetLook): Bitmap {
         val density = ctx.resources.displayMetrics.density
         val w = (widthDp * density).roundToInt().coerceAtLeast(1)
         val h = (heightDp * density).roundToInt().coerceAtLeast(1)
@@ -268,7 +366,7 @@ object WidgetRenderer {
         paint.color = ctx.getColor(R.color.widget_ring_track)
         canvas.drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()), r, r, paint)
         if (progress > 0f) {
-            paint.color = accent(ctx, over)
+            paint.color = accent(ctx, over, look)
             val fill = (w * progress.coerceAtMost(1f)).coerceAtLeast(h.toFloat())
             canvas.drawRoundRect(RectF(0f, 0f, fill, h.toFloat()), r, r, paint)
         }

@@ -1,5 +1,5 @@
-• New setup wizard: a step-by-step way to add a plan, with a switch back to the manual form
-• Guided setup is now the default for new plans; the Phone permission is optional
-• Redesigned widget: quota ring, last-updated time and a new tall layout; the widget picker now lists wide and tall separately
-• Choose a widget layout (Auto, Full, Compact), the items to show, and what the quota line says under Advanced
-• The widget now refreshes itself about every 15 minutes in the background
+• New setup wizard, now the default for new plans; the Phone permission is optional
+• Redesigned widget: a ring showing how much quota is left, last-updated time, and a tall layout (wide and tall are listed separately in the picker)
+• Choose a widget layout (Auto, Full, Compact), the items to show and what the quota line says under Advanced
+• Pick light or dark and an accent color for each widget
+• Widgets refresh themselves about every 15 minutes

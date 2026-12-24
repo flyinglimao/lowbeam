@@ -67,4 +67,9 @@
     <string name="widget_item_quota">額度行</string>
     <string name="widget_item_chips">標籤</string>
     <string name="widget_item_updated">最後更新</string>
+    <string name="widget_look_title">外觀</string>
+    <string name="widget_theme_auto">跟隨系統</string>
+    <string name="widget_theme_light">淺色</string>
+    <string name="widget_theme_dark">深色</string>
+    <string name="widget_accent_title">主色</string>
 </resources>

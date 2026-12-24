@@ -67,4 +67,9 @@
     <string name="widget_item_quota">容量の行</string>
     <string name="widget_item_chips">タグ</string>
     <string name="widget_item_updated">最終更新</string>
+    <string name="widget_look_title">外観</string>
+    <string name="widget_theme_auto">システムに合わせる</string>
+    <string name="widget_theme_light">ライト</string>
+    <string name="widget_theme_dark">ダーク</string>
+    <string name="widget_accent_title">アクセントカラー</string>
 </resources>
