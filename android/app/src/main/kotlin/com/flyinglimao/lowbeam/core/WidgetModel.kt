@@ -34,7 +34,7 @@ data class WidgetState(
     val overQuota: Boolean = false,
     /** 大字要用警示色（顯示剩餘量而已經超出額度）。 */
     val warnTotal: Boolean = false,
-    /** 已用量占額度的比例（超出時大於 1）；沒設額度或查不到時為 null。 */
+    /** 額度還剩下的比例（0 到 1，超出額度時是 0）；沒設額度或查不到時為 null。 */
     val progress: Float? = null,
     /** 這份資料是什麼時候查的，畫在「最後更新」。 */
     val updatedAt: Instant? = null,
@@ -150,7 +150,8 @@ object WidgetModel {
                         else -> strings.get(R.string.widget_quota_of, fmt(it))
                     }
                 }
-                val progress = quota?.let { used.toFloat() / it }
+                // 進度環與進度條表示「還剩多少」：一開始是滿的，越用越短；超出額度時是 0。
+                val progress = quota?.let { ((it - used).toFloat() / it).coerceAtLeast(0f) }
                 WidgetState(name, periodText, total, chips, note, false, quotaText, over, remaining && over, progress, now)
             }
         }

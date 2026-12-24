@@ -6,6 +6,7 @@ import com.flyinglimao.lowbeam.core.SavedSimConfig
 import com.flyinglimao.lowbeam.core.WatchConfigModel
 import com.flyinglimao.lowbeam.core.QuotaLine
 import com.flyinglimao.lowbeam.core.WidgetDisplay
+import com.flyinglimao.lowbeam.core.WidgetLook
 import com.flyinglimao.lowbeam.core.WidgetOptions
 
 /**
@@ -66,9 +67,16 @@ object WidgetStore {
         ctx.getSharedPreferences(BINDINGS, Context.MODE_PRIVATE).edit().putString("o$widgetId", options.encode()).apply()
     }
 
+    fun look(ctx: Context, widgetId: Int): WidgetLook =
+        WidgetLook.decode(ctx.getSharedPreferences(BINDINGS, Context.MODE_PRIVATE).getString("l$widgetId", null))
+
+    fun setLook(ctx: Context, widgetId: Int, look: WidgetLook) {
+        ctx.getSharedPreferences(BINDINGS, Context.MODE_PRIVATE).edit().putString("l$widgetId", look.encode()).apply()
+    }
+
     fun unbind(ctx: Context, widgetIds: IntArray) {
         val edit = ctx.getSharedPreferences(BINDINGS, Context.MODE_PRIVATE).edit()
-        widgetIds.forEach { edit.remove("w$it").remove("d$it").remove("o$it").remove("q$it") }
+        widgetIds.forEach { edit.remove("w$it").remove("d$it").remove("o$it").remove("q$it").remove("l$it") }
         edit.apply()
     }
 }
